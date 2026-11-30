@@ -116,6 +116,13 @@ add("D06", "datos", "pozos del pliegue 0 (validación fija)", f"{(pool.fold == 0
 add("D07", "datos", "pozos de entrenamiento (pliegues 1–4)", f"{(pool.fold != 0).sum()}",
     "pozos con fold 1–4", "etapa4_particion.csv")
 
+step = pd.read_parquet(src("paralelo/etapa7/pred_pliegue0_cnn_s0.parquet")).groupby("WELL").DEPTH_MD.diff().round(4).mode()[0]
+add("D09", "datos", "paso de muestreo en profundidad", f"{step:.3f} m",
+    "diferencia de profundidad más frecuente entre filas consecutivas (pozos del pliegue 0)",
+    "paralelo/etapa7/pred_pliegue0_cnn_s0.parquet", step)
+add("D10", "datos", "filas por pozo, promedio", f"{cons['filas'] / cons['pozos']:,.0f}",
+    "aritmética de D02 / D01", "manifiesto_datos.json", cons["filas"] / cons["pozos"])
+
 reg = load("registro_prueba.json")[0]
 add("D08", "datos", "filas de prueba", f"{reg['filas']:,}", "filas evaluadas en la prueba",
     "registro_prueba.json")

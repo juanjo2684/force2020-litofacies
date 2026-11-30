@@ -6,6 +6,8 @@ D04,datos,"pozos de prueba (reservados, uso único)",22,pozos con split = test,e
 D05,datos,pozos del pool de diseño,96,pozos con split = cv,etapa4_particion.csv,c55dc4d0,
 D06,datos,pozos del pliegue 0 (validación fija),20,pozos con fold = 0,etapa4_particion.csv,c55dc4d0,
 D07,datos,pozos de entrenamiento (pliegues 1–4),76,pozos con fold 1–4,etapa4_particion.csv,c55dc4d0,
+D09,datos,paso de muestreo en profundidad,0.152 m,diferencia de profundidad más frecuente entre filas consecutivas (pozos del pliegue 0),paralelo/etapa7/pred_pliegue0_cnn_s0.parquet,ea453cf0,0.152
+D10,datos,"filas por pozo, promedio","12,116",aritmética de D02 / D01,manifiesto_datos.json,790b2fe9,12116.050847457627
 D08,datos,filas de prueba,"242,918",filas evaluadas en la prueba,Drive paralelo/etapa9/prueba/registro_prueba.json,28a2c732,
 W01,ventana,ventana W_ref,339 filas (51.5 m),"largo del recorte de entrenamiento, fijado en la Etapa 3 antes de modelar; paso de 0.1524 m de FORCE 2020",paralelo/etapa6/representacion.json,3cf52a35,
 W02,ventana,W con los contactos de la etiqueta (pliegues 1–4),"563 filas [431, 741]",mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos,paralelo/etapa5/matriz_transicion/verificacion_W.json,f4c9f36a,

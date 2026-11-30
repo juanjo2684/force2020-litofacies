@@ -1,6 +1,8 @@
 \documentclass[11pt,a4paper]{article}
 
 % --- PAQUETES PRINCIPALES ---
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[spanish,es-tabla]{babel} % Idioma español
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
@@ -44,10 +46,25 @@ Andrés Velasco \quad Daniel Pareja \quad Juan Morales \quad Santiago Molano \qu
 \maketitle
 
 \begin{abstract}
-\noindent El presente documento constituye el informe técnico del proyecto integrador enfocado en la predicción automática de litofacies mediante series temporales multivariadas indexadas por profundidad a partir de registros geofísicos de pozos petroleros. Utilizando el conjunto de datos estandarizado FORCE 2020 (Mar del Norte), se abordan los desafíos de dependencia secuencial vertical, desbalance de clases extremo y generalización hacia pozos no vistos. Se integra un marco metodológico estructurado que abarca análisis estadístico avanzado de series temporales, arquitecturas de aprendizaje profundo (LSTM y Transformers) y principios de MLOps para un despliegue operativo en la nube.
+\noindent Este informe evalúa si el contexto vertical mejora la predicción automática del tipo de roca (litofacies) en pozos que el modelo nunca vio. Usamos los registros de 118 pozos públicos del Mar del Norte (FORCE 2020) y reservamos 22 pozos completos para una única evaluación final. El análisis de series de tiempo fijó el contexto en 339 muestras (51.5~m). Con el mismo protocolo comparamos un modelo constante, una regresión logística sin contexto, un modelo de Markov oculto y tres redes: una CNN dilatada y una BiLSTM con contexto, y una CNN sin contexto como control. En los pozos de prueba, la CNN con contexto supera con claridad al constante (+0.386 en el puntaje de FORCE), pero no se distingue de la regresión logística (+0.050, IC~95\,\% [$-0.134$, 0.190]) ni de la misma red sin contexto (+0.0004). El contexto vertical no mostró un aporte medible en pozos nuevos. El flujo es reproducible: en AWS, las predicciones de la prueba se reprodujeron en CPU con concordancia 1.0 y el modelo quedó registrado y versionado.
 \end{abstract}
 
 \tableofcontents
+\newpage
+
+\section*{Glosario}
+\begin{description}[leftmargin=0pt, itemsep=2pt]
+\item[Litofacies.] Tipo de roca que un geólogo asigna a cada profundidad. Aquí es una de 12 clases.
+\item[Registro de pozo.] Conjunto de curvas de propiedades físicas medidas a lo largo del pozo, una muestra cada 0.152~m.
+\item[Sub-tramo.] Tramo continuo de un pozo, sin saltos de profundidad. Es la unidad sobre la que trabajan los modelos.
+\item[Contexto vertical.] Las muestras de arriba y de abajo que un modelo usa para decidir una profundidad.
+\item[Campo receptivo.] Número de muestras que influyen en una predicción de la red: 339 en la CNN con contexto y 1 en la CNN sin contexto.
+\item[Pliegue.] Grupo de pozos completos. El pliegue~0 (20 pozos) se usa para tomar las decisiones de diseño y los pliegues 1 a 4 (76 pozos) para entrenar.
+\item[Prueba.] 22 pozos que no intervinieron en ninguna decisión y se evaluaron una sola vez, al final.
+\item[Puntaje.] Métrica de FORCE 2020 con matriz de penalización: cada error cuesta según qué tan distintas son las dos rocas, de modo que confundir arenisca con arenisca arcillosa cuesta menos que confundirla con sal. Se promedia por pozo. 0 es perfecto y más alto es mejor.
+\item[Intervalo de confianza (IC~95\,\%).] Rango de valores compatibles con los datos, obtenido remuestreando pozos (bootstrap). Una diferencia es real si su IC no incluye el 0.
+\item[Huella.] Código SHA-256 que identifica un archivo. Cambia si cambia un solo byte.
+\end{description}
 \newpage
 
 % ==========================================
@@ -57,15 +74,13 @@ Andrés Velasco \quad Daniel Pareja \quad Juan Morales \quad Santiago Molano \qu
 
 \subsection{Contexto del problema}
 
-Para conocer qué hay bajo la superficie, la industria de los hidrocarburos perfora pozos, agujeros de entre unos 15 y 66 centímetros de diámetro que pueden superar los cinco kilómetros de profundidad. El subsuelo que atraviesa un pozo está formado por capas de roca apiladas unas sobre otras, depositadas a lo largo de millones de años, y cada capa tiene su propio tipo de roca y su propio espesor. Saber qué roca hay a cada profundidad es la base de decisiones como dónde se encuentra un yacimiento, cómo construir su modelo y dónde perforar el siguiente pozo.
+Saber qué roca hay a cada profundidad de un pozo es la base para decidir dónde está un yacimiento y dónde perforar el siguiente pozo. Un pozo es un agujero de 15 a 66~cm de diámetro que puede superar los cinco kilómetros de profundidad. Atraviesa capas de roca apiladas, cada una con su tipo de roca y su espesor.
 
-Para saber qué roca atraviesa un pozo existen dos vías. La más directa es recuperar cilindros de roca, llamados núcleos o testigos, pero hacerlo obliga a interrumpir la perforación y en un pozo en el mar eso resulta muy costoso, por lo que solo se toman en tramos cortos de especial interés. A lo largo de todo el pozo, la información principal proviene de herramientas que lo recorren midiendo de forma continua propiedades físicas de la roca, como su radiactividad natural, su densidad, la facilidad con que conduce la electricidad o la velocidad con que la atraviesa el sonido. Cada propiedad registrada a lo largo de la profundidad forma una curva, y el conjunto de curvas de un pozo se conoce como registro de pozo. En los datos de este proyecto hay una medición cada 0.152~m, unos 15~cm, de modo que un pozo reúne en promedio unas 12\,100 profundidades medidas (Figura~\ref{fig:contexto}).
+La roca casi nunca se observa directamente. Extraer cilindros de roca, llamados núcleos, obliga a detener la perforación y en el mar es muy costoso, así que solo se hace en tramos cortos. A lo largo de todo el pozo, la información viene de herramientas que miden de forma continua propiedades físicas de la roca: su radiactividad natural, su densidad, cuánto conduce la electricidad y qué tan rápido la atraviesa el sonido. Cada propiedad forma una curva a lo largo de la profundidad, y el conjunto de curvas de un pozo es su registro de pozo. En estos datos hay una medición cada 0.152~m, unas 12\,100 por pozo en promedio (Figura~\ref{fig:contexto}).
 
-Ninguna de estas curvas basta por sí sola para saber qué roca hay. Lo que permite reconocerla es su combinación, del mismo modo que un médico llega a un diagnóstico leyendo juntos varios exámenes y no uno solo. Con esa lectura, un geólogo asigna a cada profundidad un tipo de roca, como arenisca, lutita o caliza, y a ese tipo de roca interpretado lo llamamos en este documento litofacies. La decisión no se toma mirando cada medición aislada. Las capas tienen espesor, así que lo que aparece encima y debajo ayuda a distinguir si un cambio en las curvas marca el comienzo de una capa nueva o es solo una variación dentro de la misma.
+Ninguna curva identifica la roca por sí sola; la identifica su combinación, como un diagnóstico médico que lee varios exámenes a la vez. Con esa lectura, un geólogo asigna a cada profundidad un tipo de roca, como arenisca, lutita o caliza. A ese tipo de roca interpretado lo llamamos litofacies. El geólogo también mira lo que hay encima y debajo. Las capas tienen espesor, y ese contexto ayuda a decidir si un cambio en las curvas es una capa nueva o una variación dentro de la misma.
 
-Este trabajo de interpretación sigue siendo en buena parte manual. Es lento, porque cada pozo reúne miles de mediciones que se revisan tramo a tramo, y es subjetivo, porque dos especialistas pueden leer el mismo intervalo de manera distinta. Al mismo tiempo, la industria ha acumulado durante décadas los registros de un gran número de pozos. Automatizar una primera lectura, que el geólogo revise y corrija en lugar de construir desde cero, permitiría aprovechar ese volumen de información con mayor rapidez y con un mismo criterio para todos los pozos.
-
-La Figura~\ref{fig:contexto} resume el planteamiento del proyecto. El modelo recibe las curvas de un pozo y entrega el tipo de roca a cada profundidad. Como las mediciones están ordenadas a lo largo del pozo, cada pozo se trata como una serie que avanza en profundidad, del mismo modo que una serie de tiempo avanza en el tiempo. La exigencia central es que el modelo funcione en pozos que nunca vio durante su entrenamiento, porque ese es el caso real de uso, un pozo nuevo que llega sin interpretar.
+Esta interpretación es lenta y subjetiva. Cada pozo reúne miles de mediciones que se revisan tramo a tramo, y dos especialistas pueden leer el mismo intervalo de forma distinta. Una primera lectura automática, que el geólogo revise en lugar de hacerla desde cero, aplicaría el mismo criterio a todos los pozos. Solo sirve si funciona en pozos que el modelo nunca vio, porque ese es el caso real: un pozo nuevo que llega sin interpretar. La Figura~\ref{fig:contexto} resume el planteamiento. Cada pozo se trata como una serie que avanza en profundidad, igual que una serie de tiempo avanza en el tiempo, y el modelo entrega una litofacies por profundidad.
 
 \begin{figure}[htbp]
 \centering
@@ -85,12 +100,19 @@ La Figura~\ref{fig:contexto} resume el planteamiento del proyecto. El modelo rec
   \node[lab, rotate=90] at (0.020, 0.50) {Profundidad};
 \end{scope}
 \end{tikzpicture}
-\caption{Esquema ilustrativo del problema. A la izquierda, un pozo perforado desde una plataforma en el mar atraviesa capas de roca de distinto tipo y espesor, y una herramienta que lo recorre mide propiedades físicas de la roca. En el centro, cada propiedad medida forma una curva a lo largo de la profundidad, y las curvas cambian de comportamiento justo en los límites entre capas (líneas punteadas). A la derecha, el modelo recibe las curvas y entrega el tipo de roca a cada profundidad. Las capas y las curvas son ilustrativas, no corresponden a datos reales y el dibujo no está a escala. Ilustración generada con IA y rotulada por el equipo.}
+\caption{El modelo lee las curvas de un pozo y entrega el tipo de roca a cada profundidad. A la izquierda, un pozo atraviesa capas de roca de distinto tipo y espesor. En el centro, cada propiedad medida forma una curva que cambia de comportamiento en los límites entre capas (líneas punteadas). A la derecha, la litofacies predicha. Capas y curvas ilustrativas, sin escala; ilustración generada con IA y rotulada por el equipo.}
 \label{fig:contexto}
 \end{figure}
 
 \subsection{Objetivo del proyecto}
-El objetivo principal de este proyecto es implementar un sistema de aprendizaje automático secuencial y reproducible que prediga automáticamente la litofacies en cada profundidad de un pozo petrolero a partir de sus registros geofísicos. La solución busca servir como una herramienta de asistencia técnica que entregue una primera interpretación consistente para que el geólogo pueda revisar y ajustar, reduciendo los tiempos de procesamiento y evaluando su capacidad de generalizar a pozos completos nunca vistos por el modelo.
+
+El objetivo es construir y evaluar un sistema reproducible que prediga la litofacies a cada profundidad de un pozo a partir de sus registros. La pregunta central es si el contexto vertical mejora esa predicción cuando se evalúa en pozos completos que el modelo nunca vio. Cada materia responde una parte de la pregunta:
+
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Métodos estadísticos avanzados}: medir la dependencia en profundidad de las curvas, fijar con evidencia el tamaño del contexto y construir modelos de referencia, entre ellos uno que modela la persistencia de las capas (Markov oculto).
+\item \textbf{Aprendizaje profundo}: entrenar redes con y sin contexto bajo el mismo protocolo y separar qué parte de su ganancia se debe a mirar a los vecinos.
+\item \textbf{Sistemas de aprendizaje automático}: asegurar que la comparación sea válida y reproducible, con custodia de los datos, una prueba de uso único y un flujo versionado en AWS.
+\end{itemize}
 
 % ==========================================
 % 2. MARCO TEÓRICO

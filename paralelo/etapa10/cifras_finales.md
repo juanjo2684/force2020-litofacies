@@ -32,6 +32,8 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | D05 | pozos del pool de diseño | 96 | pozos con split = cv | `etapa4_particion.csv` | `c55dc4d0` |
 | D06 | pozos del pliegue 0 (validación fija) | 20 | pozos con fold = 0 | `etapa4_particion.csv` | `c55dc4d0` |
 | D07 | pozos de entrenamiento (pliegues 1–4) | 76 | pozos con fold 1–4 | `etapa4_particion.csv` | `c55dc4d0` |
+| D09 | paso de muestreo en profundidad | 0.152 m | diferencia de profundidad más frecuente entre filas consecutivas (pozos del pliegue 0) | `paralelo/etapa7/pred_pliegue0_cnn_s0.parquet` | `ea453cf0` |
+| D10 | filas por pozo, promedio | 12,116 | aritmética de D02 / D01 | `manifiesto_datos.json` | `790b2fe9` |
 | D08 | filas de prueba | 242,918 | filas evaluadas en la prueba | `Drive paralelo/etapa9/prueba/registro_prueba.json` | `28a2c732` |
 
 ### ventana
