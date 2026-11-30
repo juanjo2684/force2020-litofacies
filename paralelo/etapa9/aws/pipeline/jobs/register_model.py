@@ -5,6 +5,7 @@ import boto3
 IN = Path("/opt/ml/processing/input")
 OUT = Path("/opt/ml/processing/output")
 # CreateModelPackage acepta menos campos que CreateModel (patron del Lab 2)
+# los valores de CustomerMetadataProperties no admiten parentesis ni comas
 PACKAGE_CONTAINER_FIELDS = {"Image", "ModelDataUrl", "Environment"}
 
 parser = argparse.ArgumentParser()
@@ -69,7 +70,7 @@ if args.action == "register":
             CustomerMetadataProperties={
                 "artifact_sha256": contract["artifact_sha256"], "model_version": contract["model_version"],
                 "score_pozo_pliegue0": f"{contract['score_pozo_pliegue0']:.6f}", "promotion_code_version": args.promotion_code_version,
-                "pipeline_execution_id": args.pipeline_execution_id, "evaluacion_prueba": "registro_prueba.json 28a2c732 (Colab, sesion 35)"},
+                "pipeline_execution_id": args.pipeline_execution_id, "evaluacion_prueba": "registro_prueba.json 28a2c732 Colab sesion 35"},
         )["ModelPackageArn"]
         action = "created"
     d = wait_completed(arn)
