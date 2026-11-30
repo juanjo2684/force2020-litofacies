@@ -40,3 +40,9 @@ Flujo de la Etapa 9 del proyecto (FORCE 2020, litofacies por pozo) en AWS Academ
 
 ## Desviación declarada
 La curación de la Etapa 2 no se reimplementó en Glue (está repartida en el notebook e incluye correcciones manuales de `SP`). El job curated valida y publica las curvas curadas del custodio: esquema, 118 pozos, claves iguales a raw y sin etiqueta. Además deja en el reporte de calidad qué hizo la curación con cada curva original (igual, enmascarado o cambiado).
+
+## Resultado de la ejecución (2026-11-30)
+- Step Functions `force2020-data-pipeline`, ejecución `force2020-20261130T145540Z`: SUCCEEDED (curated y features con todos los controles en `True`, 296 sub-tramos).
+- SageMaker `force2020-promotion-pipeline`, ejecución `obqhd3u8sr3i`: los 10 pasos en `Succeeded`. Pliegue 0 = −0.6365736464803491 (igual a la Etapa 7); prueba en CPU con concordancia 1.0 frente a la GPU (máx. |Δp| 5.4e-7).
+- Registro: `force2020-litofacies/1`, `Approved`. Predicciones publicadas en `predictions/force2020/environment=staging/conjunto=prueba/run_id=obqhd3u8sr3i/`.
+- Inventario de cierre: nada que apagar. Detalle y enmiendas E1–E2 en `docs/paralelo/etapa9-aws.md`.
