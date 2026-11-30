@@ -103,6 +103,7 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | E12 | tramos y pozos del análisis de puntos de cambio | 150 tramos de 103 pozos | tramos de al menos 2 000 filas con las 5 curvas núcleo (celda 131) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
 | E13 | espesor mediano y contactos por km, β = 31.6 y β = 562 | 6.2 → 62 m; 70 → 8 por km | rango confiable de β; 13 valores en la grilla (celda 132) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
 | E14 | topes de formación con un contacto a 2 m o menos, β = 31.6 | 79% (azar 24%) | sensibilidad frente a cortes al azar (celda 133) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E15 | distancia de una fila al contacto más cercano, β = 31.6 | mediana 4.9 a 5.0 m; percentil 90 24.5 a 25.7 m | cota baja y alta según el tratamiento de los bordes (celda 136) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
 
 ### ventana
 

@@ -80,7 +80,7 @@ Andrés Velasco \quad Daniel Pareja \quad Juan Morales \quad Santiago Molano \qu
 
 Saber qué roca hay a cada profundidad de un pozo es la base para decidir dónde está un yacimiento y dónde perforar el siguiente pozo. Un pozo es un agujero de 15 a 66~cm de diámetro que puede superar los cinco kilómetros de profundidad. Atraviesa capas de roca apiladas, cada una con su tipo de roca y su espesor.
 
-La roca casi nunca se observa directamente. Extraer cilindros de roca, llamados núcleos, obliga a detener la perforación y en el mar es muy costoso, así que solo se hace en tramos cortos. A lo largo de todo el pozo, la información viene de herramientas que miden de forma continua propiedades físicas de la roca: su radiactividad natural, su densidad, cuánto conduce la electricidad y qué tan rápido la atraviesa el sonido. Cada propiedad forma una curva a lo largo de la profundidad, y el conjunto de curvas de un pozo es su registro de pozo. En estos datos hay una medición cada 0.152~m, unas 12\,100 por pozo en promedio (Figura~\ref{fig:contexto}).
+La roca casi nunca se observa directamente. Extraer cilindros de roca, llamados núcleos, obliga a detener la perforación y en el mar es muy costoso, así que solo se hace en tramos cortos. A lo largo de todo el pozo, la información viene de herramientas que miden de forma continua propiedades físicas de la roca: su radiactividad natural, su densidad, cuánto conduce la electricidad y qué tan rápido la atraviesa el sonido. Cada propiedad forma una curva a lo largo de la profundidad, y el conjunto de curvas de un pozo es su registro de pozo. En estos datos hay una medición cada 0.152~m, 12\,116 por pozo en promedio (Figura~\ref{fig:contexto}).
 
 Ninguna curva identifica la roca por sí sola; la identifica su combinación, como un diagnóstico médico que lee varios exámenes a la vez. Con esa lectura, un geólogo asigna a cada profundidad un tipo de roca, como arenisca, lutita o caliza. A ese tipo de roca interpretado lo llamamos litofacies. El geólogo también mira lo que hay encima y debajo. Las capas tienen espesor, y ese contexto ayuda a decidir si un cambio en las curvas es una capa nueva o una variación dentro de la misma.
 
@@ -218,7 +218,7 @@ La competencia repartió los pozos en tres grupos: 98 de entrenamiento y dos gru
 
 \subsubsection{Descripción y naturaleza}
 
-Los datos son estructurados y llegan como un único lote histórico, no como un flujo continuo. La tabla tiene 1\,429\,694 filas y 30 columnas. Cada fila es una profundidad de un pozo, medida a lo largo del pozo desde la superficie en pasos de 0.152~m. Un pozo tiene en promedio unas 12\,100 filas, con extremos de 1\,734 y 25\,131.
+Los datos son estructurados y llegan como un único lote histórico, no como un flujo continuo. La tabla tiene 1\,429\,694 filas y 30 columnas. Cada fila es una profundidad de un pozo, medida a lo largo del pozo desde la superficie en pasos de 0.152~m. Un pozo tiene en promedio 12\,116 filas, con extremos de 1\,734 y 25\,131.
 
 La tabla apila 118 series, así que todo cálculo que dependa del orden se hace dentro de cada pozo. Además, la profundidad tiene saltos donde no se midió nada. Cada salto se trata como un límite tan firme como el final del pozo, y al cortar los pozos en sus saltos quedan 296 sub-tramos, la unidad sobre la que trabajan todos los análisis y modelos.
 
@@ -296,35 +296,11 @@ Los 118 pozos tienen litofacies en todas sus filas. Los faltantes de curva se se
 \subsubsection{Preparación y limpieza}
 \label{sec:eda-limpieza}
 
-La limpieza prefiere dejar un hueco reconocible a introducir un número inventado, porque un valor inventado se ve igual que uno medido y el modelo no puede distinguirlos. Por defecto, un dato problemático se enmascaró, es decir, se convirtió en faltante. Se corrigió solo con un patrón sistemático y verificado, se marcó sin modificarlo cuando era extraño pero tenía información física, y se interpoló solo con datos reales a ambos lados y a una distancia justificada (Tabla~\ref{tab:limpieza}). Las reglas son funciones del cuaderno de trabajo y producen siempre el mismo resultado.
+La limpieza prefiere dejar un hueco reconocible a introducir un número inventado, porque un valor inventado se ve igual que uno medido y el modelo no puede distinguirlos. Por defecto, un dato problemático se enmascaró, es decir, se convirtió en faltante. Se corrigió solo con un patrón sistemático y verificado, se marcó sin modificarlo cuando era extraño pero tenía información física, y se interpoló solo con datos reales a ambos lados y a una distancia justificada. La Tabla~\ref{tab:limpieza} del Anexo~\ref{anx:limpieza} resume las reglas y su alcance. Las reglas son funciones del cuaderno de trabajo y producen siempre el mismo resultado.
 
 Las curvas se llevaron a escalas comparables con una escala robusta, la mediana y la desviación absoluta mediana, que no se dejan arrastrar por valores extremos. Las resistividades, el factor fotoeléctrico y las velocidades de perforación pasaron antes por un logaritmo, porque en ellas importa cuántas veces cambia el valor y no cuánto. Seis curvas cuyo nivel cambia de un pozo a otro por razones ajenas a la roca se escalaron dentro de cada pozo, para que el modelo no aprenda a reconocer el pozo en lugar de la roca. El resto se escaló con una sola escala global, ajustada solo con los pozos de entrenamiento. El resultado es una tabla curada de 1\,429\,694 filas y 47 columnas, registrada con su huella.
 
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{La limpieza prefiere dejar un hueco reconocible a inventar un valor: reglas aplicadas, tratamiento y alcance.}
-\label{tab:limpieza}
-\begin{tabular}{p{3.4cm}p{4.9cm}p{2.2cm}p{3.3cm}}
-\toprule
-\textbf{Situación} & \textbf{Regla} & \textbf{Tratamiento} & \textbf{Alcance} \\
-\midrule
-Faltante pegado al borde de un tramo & Nunca se rellena, porque sería extrapolar & Enmascarar & Curvas no medidas y tramos de borde \\
-Hueco interior de 8 posiciones o menos & Interpolación lineal en la preparación para el modelo, con columna de marca & Imputar al preparar los tensores & 4\,818 celdas \\
-Hueco interior de más de 8 posiciones & Se conserva como faltante & Ninguno & 188\,856 celdas \\
-Valores centinela & Comparación con tolerancia de 0.01 & Enmascarar & 4 curvas \\
-Valores fuera de límite físico & Límites físicos de la industria, no el rango observado & Enmascarar & 20 curvas revisadas \\
-Escala de \texttt{MUDWEIGHT} & Reescalado por el orden de magnitud de la mediana de cada pozo & Corregir & 29 pozos \\
-Columna no confiable en un pozo & Exclusión de la curva completa en ese pozo & Enmascarar & \texttt{DRHO} en 2 pozos, \texttt{ROP} en 1 \\
-\texttt{PEF} mayor que 10 & Valor conservado con marca de posible barita & Marcar & 75\,106 filas \\
-Revestimiento y arranques de instrumento & Tramos identificados pozo por pozo & Enmascarar & 3 pozos revestidos y casos puntuales \\
-Rachas congeladas & 20 o más valores idénticos seguidos en curvas de formación & Enmascarar & 13\,869 celdas en 14 curvas \\
-Saltos de nivel de \texttt{SP} & Resta de la diferencia de medianas antes y después del salto & Corregir & 4 pozos \\
-Saltos de profundidad & División en tramos continuos, sin remuestrear & Ninguno & 296 sub-tramos \\
-Escalas distintas entre curvas & Logaritmo con razón física y escala global o por pozo según el cociente $r$ & Transformar & 8 curvas con logaritmo, 6 por pozo, 13 globales \\
-\bottomrule
-\end{tabular}
-\end{table}
+
 
 \subsubsection{Análisis descriptivo}
 \label{sec:eda-descriptivo}
@@ -590,9 +566,28 @@ Lo supuesto y no verificado: que los valores altos de \texttt{PEF} se deban a la
 \section{Conclusiones}
 \label{sec:conclusiones}
 
+La pregunta del proyecto era si el contexto vertical mejora la predicción del tipo de roca cuando se evalúa en pozos completos no vistos. Con los 22 pozos de prueba, no se pudo demostrar. La CNN con contexto supera con claridad al modelo constante, pero no se distingue de una regresión logística sin contexto ni de la misma red sin contexto. En el diseño, la ventaja de las redes sobre la logística sí fue real, y casi toda se debió a modelar relaciones no lineales entre las curvas, no a mirar a los vecinos. Por eso H1 (el contexto mejora la predicción) queda apoyada en el pliegue~0 y sin confirmar en la prueba, y H2 (las redes aprovechan el contexto mejor que los modelos estadísticos) queda sin confirmar: en el diseño las redes superan a la logística, pero en los pozos nuevos no se distinguen de ella.
+
 \subsection{Aportes del proyecto}
 
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Un resultado negativo confiable.} La partición por pozos completos, la prueba sellada de uso único y el prerregistro de cada decisión hacen creíble un resultado que no favorece a las redes. Sin esos controles, la cifra que se habría reportado es la del pliegue~0, que sobreestimaba la ventaja.
+\item \textbf{Un control que separa el contexto de la no linealidad.} Entrenar la misma red con un campo receptivo de una sola fila mostró de dónde viene la ganancia. Es una comparación barata, de minutos, que conviene repetir antes de atribuirle una mejora al contexto vertical.
+\item \textbf{Decisiones de diseño con evidencia estadística.} El análisis de series mostró que no existe una distancia de independencia entre lecturas, y el tamaño del contexto se fijó con un criterio explícito de contactos antes de entrenar. El diagnóstico de los supuestos del modelo de Markov explicó por qué la persistencia de las capas, aplicada como promedio, no ayuda.
+\item \textbf{Un sistema reproducible y con confianza utilizable.} El flujo en AWS reproduce en CPU las predicciones hechas en GPU, registra el modelo solo si pasa una compuerta y entrega una confianza por capa que permite encontrar el 43\,\% del costo del error revisando el 20\,\% del espesor.
+\end{itemize}
+
 \subsection{Posibles mejoras y trabajo futuro}
+
+En orden de prioridad:
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Más pozos de prueba.} Es lo que limita la conclusión. Una ventaja del tamaño medida en el diseño necesitaría más pozos no vistos para confirmarse o descartarse. Como los 118 pozos ya se usaron, hacen falta pozos etiquetados nuevos o un segundo conjunto público.
+\item \textbf{La curación en el flujo.} Llevar las reglas de la Etapa 2 a AWS, incluidas las correcciones del potencial espontáneo como reglas automáticas, para que un pozo nuevo en su formato original recorra el flujo completo.
+\item \textbf{Una referencia más exigente.} Un modelo no lineal por fila y barato, como un ensamble de árboles, podría alcanzar a las redes sin contexto y es la comparación que falta.
+\item \textbf{Las clases raras.} El peso por clase mejoró el F1 macro sin mejorar el puntaje; una corrección por la proporción de clases podría aprovecharlo.
+\item \textbf{Otras arquitecturas.} Un transformador o un modelo semi-Markov con espesores aprendidos por pozo.
+\end{enumerate}
+Cada una requiere su propio prerregistro y pozos de evaluación que no se hayan usado.
 
 % ==========================================
 % 7. REFERENCIAS BIBLIOGRÁFICAS
@@ -600,9 +595,12 @@ Lo supuesto y no verificado: que los valores altos de \texttt{PEF} se deban a la
 \printbibliography[heading=bibintoc,title={Referencias}]
 
 
+\clearpage
 \appendix
 \section{Detalle de los datos}
 \label{anx:datos}
+
+La Tabla~\ref{tab:grupos} resume los tres grupos en que la competencia repartió los pozos, y la Figura~\ref{fig:curvas} muestra qué curvas se midieron en cada pozo.
 
 \begin{table}[htbp]
 \centering
@@ -629,10 +627,37 @@ Total & & 118 & 1\,429\,694 \\
 \end{figure}
 
 
+\clearpage
 \section{Detalle de la limpieza de los datos}
 \label{anx:limpieza}
 
 Este anexo conserva el detalle del informe de avance (Etapas 1 y 2). Las decisiones que allí quedaban abiertas se cerraron después y se describen en las secciones~\ref{sec:eda} y~\ref{sec:modelado}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{La limpieza prefiere dejar un hueco reconocible a inventar un valor: reglas aplicadas, tratamiento y alcance.}
+\label{tab:limpieza}
+\begin{tabular}{p{3.4cm}p{4.9cm}p{2.2cm}p{3.3cm}}
+\toprule
+\textbf{Situación} & \textbf{Regla} & \textbf{Tratamiento} & \textbf{Alcance} \\
+\midrule
+Faltante pegado al borde de un tramo & Nunca se rellena, porque sería extrapolar & Enmascarar & Curvas no medidas y tramos de borde \\
+Hueco interior de 8 posiciones o menos & Interpolación lineal en la preparación para el modelo, con columna de marca & Imputar al preparar los tensores & 4\,818 celdas \\
+Hueco interior de más de 8 posiciones & Se conserva como faltante & Ninguno & 188\,856 celdas \\
+Valores centinela & Comparación con tolerancia de 0.01 & Enmascarar & 4 curvas \\
+Valores fuera de límite físico & Límites físicos de la industria, no el rango observado & Enmascarar & 20 curvas revisadas \\
+Escala de \texttt{MUDWEIGHT} & Reescalado por el orden de magnitud de la mediana de cada pozo & Corregir & 29 pozos \\
+Columna no confiable en un pozo & Exclusión de la curva completa en ese pozo & Enmascarar & \texttt{DRHO} en 2 pozos, \texttt{ROP} en 1 \\
+\texttt{PEF} mayor que 10 & Valor conservado con marca de posible barita & Marcar & 75\,106 filas \\
+Revestimiento y arranques de instrumento & Tramos identificados pozo por pozo & Enmascarar & 3 pozos revestidos y casos puntuales \\
+Rachas congeladas & 20 o más valores idénticos seguidos en curvas de formación & Enmascarar & 13\,869 celdas en 14 curvas \\
+Saltos de nivel de \texttt{SP} & Resta de la diferencia de medianas antes y después del salto & Corregir & 4 pozos \\
+Saltos de profundidad & División en tramos continuos, sin remuestrear & Ninguno & 296 sub-tramos \\
+Escalas distintas entre curvas & Logaritmo con razón física y escala global o por pozo según el cociente $r$ & Transformar & 8 curvas con logaritmo, 6 por pozo, 13 globales \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Entendimiento de los datos}
 

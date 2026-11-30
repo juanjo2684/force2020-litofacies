@@ -283,6 +283,10 @@ add("E13", "eda", "espesor mediano y contactos por km, β = 31.6 y β = 562",
 tops = [l.split() for l in cell_output(133).split("\nGROUP\n")[0].splitlines() if l.strip().startswith("31.623")][0]
 add("E14", "eda", "topes de formación con un contacto a 2 m o menos, β = 31.6",
     f"{100 * float(tops[2]):.0f}% (azar {100 * float(tops[3]):.0f}%)", "sensibilidad frente a cortes al azar (celda 133)", NOTEBOOK)
+dist = [l.split() for l in cell_output(136).splitlines() if l.strip().startswith("31.62")][0]
+add("E15", "eda", "distancia de una fila al contacto más cercano, β = 31.6",
+    f"mediana {float(dist[5]):.1f} a {float(dist[8]):.1f} m; percentil 90 {float(dist[7]):.1f} a {float(dist[10]):.1f} m",
+    "cota baja y alta según el tratamiento de los bordes (celda 136)", NOTEBOOK)
 wt = {}
 for line in cell_output(137).splitlines():
     parts = line.split()
