@@ -332,6 +332,9 @@ add("M04", "redes", "arquitecturas", f"CNN de {len(ar['cnn']['dilations'])} bloq
     f"BiLSTM de {ar['bilstm']['layers']} capas × {ar['bilstm']['hidden']}, dropout {ar['bilstm']['dropout']}",
     "dilataciones " + ", ".join(map(str, ar["cnn"]["dilations"])), "paralelo/etapa7/config.json")
 seeds = sorted({v["seed"] for v in cfg7["corridas"].values()})
+mins = [v["minutes"] for v in cfg7["corridas"].values()]
+add("M07", "redes", "tiempo de entrenamiento por corrida en GPU", f"{min(mins):.1f} a {max(mins):.1f} min",
+    "6 corridas de la comparación de arquitecturas", "paralelo/etapa7/config.json")
 add("M05", "redes", "semillas por arquitectura", f"{len(seeds)}", "la semilla 0 de cada arquitectura se fijó antes como candidata",
     "paralelo/etapa7/config.json")
 ctl = load("paralelo/etapa7/comparacion/control/config_control.json")
@@ -504,6 +507,11 @@ for cid, cifra, valor, texto, mide in [
     ("A04", "versión registrada del modelo", "force2020-litofacies/1 (aprobada)", "`force2020-litofacies/1`",
      "Model Registry de SageMaker, sin endpoint"),
     ("A05", "costo del Learner Lab", "USD 0 de 50", "USD 0 de 50 usados", "crédito consumido al cierre"),
+    ("A06", "alerta de monitoreo por confianza baja", "más de 40% del espesor de un pozo", "Alerta si un pozo pasa de 40%",
+     "umbral del plan de monitoreo aprobado"),
+    ("A07", "criterio de reentrenamiento", "al menos 10 pozos etiquetados nuevos", "(al menos 10, del orden de un pliegue)",
+     "del orden de un pliegue; el candidato pasa la misma compuerta"),
+    ("A08", "objetos en el bucket al cierre", "142", "(142 objetos;", "inventario de cierre, sin recursos con costo por hora"),
 ]:
     assert texto in doc, cid
     add(cid, "aws", cifra, valor, mide + " (registro de ejecución, no archivo de salida)", AWS_DOC)

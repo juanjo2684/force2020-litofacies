@@ -460,17 +460,46 @@ CNN sin contexto & la misma CNN con filtros de tamaño 1 (37\,900 parámetros) &
 \section{Tecnología - Sistemas de Aprendizaje Automático (MLOps)}
 \label{sec:mlops}
 
+El proyecto usa dos entornos. El trabajo experimental de las Etapas 1 a 8 corrió en Google Colab, con los datos en Google Drive y todo versionado con huellas, git y MLflow. El flujo de producción de la Etapa 9 corre en AWS con el patrón del curso: capas de datos en S3, procesamiento orquestado y un flujo de promoción del modelo con compuerta de calidad (Figura~\ref{fig:arquitectura}). La etiqueta de los 22 pozos de prueba nunca salió de la carpeta del custodio.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa9_arquitectura.png}
+\caption{Los datos pasan por capas con controles, y el modelo solo se registra y publica si pasa la compuerta y sus predicciones se validan: arquitectura del flujo en AWS (Etapa 9).}
+\label{fig:arquitectura}
+\end{figure}
+
 \subsection{Datos}
+
+La ingesta es por lotes. FORCE 2020 es un lote histórico, y un pozo nuevo llega como un archivo completo, no como un flujo continuo. En S3 hay una capa por estado del dato: \texttt{raw} (las curvas públicas, leídas sin las columnas de litofacies), \texttt{curated}, \texttt{features}, \texttt{models} y \texttt{predictions}. Cada ejecución deja su manifiesto de huellas y su reporte de calidad, identificados por la ejecución (\texttt{run\_id}). Un control sobre todo el bucket verifica que ningún objeto contenga la etiqueta de los pozos de prueba.
 
 \subsection{Procesamiento}
 
+La preparación es la de las Etapas 2 y 6, escrita en pandas y NumPy; los recortes de entrenamiento se arman al vuelo en PyTorch porque el conjunto cabe en memoria. En AWS, dos trabajos de Glue orquestados por Step Functions convierten \texttt{raw} en \texttt{curated} y \texttt{curated} en \texttt{features}, con controles que bloquean la publicación si algo falla. La ejecución terminó con todos los controles cumplidos y produjo los 296 sub-tramos.
+
+Hay una desviación declarada. La curación de la Etapa 2 no se reimplementó en Glue, porque incluye correcciones manuales del potencial espontáneo repartidas en el cuaderno. El trabajo \texttt{curated} valida y publica las curvas que curó el custodio (sin etiqueta, 118 pozos, mismas claves que \texttt{raw}) y reporta qué cambió la curación en cada curva. La consecuencia es que un pozo nuevo en su formato original todavía no recorre el flujo completo sin ese paso (sección~\ref{sec:limitaciones}).
+
 \subsection{Entrenamiento}
+
+Las redes se entrenaron en Colab con una GPU. Cada corrida tardó entre 0.7 y 5.1 minutos, así que el costo de cómputo no justificó entrenar en la nube. Todas las corridas de las Etapas 5 a 9 quedaron en MLflow con su configuración, sus métricas, las huellas de sus entradas y sus artefactos. Las corridas de diseño llevan la marca \texttt{oficial = false} y la evaluación de la prueba la marca \texttt{uso\_prueba = true}, de modo que el registro distingue lo exploratorio de lo reportado. En AWS el modelo no se reentrena: se empaqueta tal como quedó registrado.
 
 \subsection{Almacenamiento}
 
+Los datos y los modelos se guardan como archivos Parquet, JSON y pesos de PyTorch, cada uno con su huella SHA-256 en un manifiesto. Como un cambio de un solo byte cambia la huella, cada resultado queda atado a la versión exacta de los datos y del código que lo produjo. El código vive en GitHub; la base de MLflow y sus artefactos, en Drive; y en AWS, el bucket está versionado, cifrado y sin acceso público. El modelo se registra en el Model Registry de SageMaker con una clave idempotente, la huella del paquete más la versión del código, para que registrar dos veces lo mismo no cree una versión nueva.
+
 \subsection{Despliegue}
 
+La estrategia es la inferencia por lotes, sin un servicio encendido. Un pozo se interpreta completo y una vez, después de perforado, así que no necesita respuestas en milisegundos y un servicio permanente solo agregaría costo. El flujo de promoción de SageMaker reevalúa el modelo en el pliegue~0, exige que supere a la logística y al constante, predice con Batch Transform los pozos de prueba sin su etiqueta, valida esas predicciones, registra el modelo, publica y aprueba. Si un paso falla, no se registra ni se publica nada.
+
+La ejecución reprodujo el diseño con exactitud. La reevaluación dio $-0.6365736464803491$, el mismo valor de la Etapa 7 con todos sus decimales, y las predicciones de prueba hechas en CPU coincidieron con las hechas en GPU (concordancia 1.0, diferencia máxima de probabilidad 5.4e-7). El modelo quedó registrado y aprobado como \texttt{force2020-litofacies/1}. El crédito consumido fue USD 0 de 50, y al cierre quedaron 142 objetos en el bucket y ningún recurso con costo por hora. La compuerta usa el pliegue~0, que ya se usó en el diseño, así que es un control de integridad del paquete y no una estimación de desempeño; esa es la de la prueba.
+
+\paragraph{Consideraciones de uso.} Cada invocación procesa un pozo completo en una instancia con CPU (\texttt{ml.m5.large}). Para más pozos basta agregar instancias, porque los pozos son independientes; no se hicieron pruebas de carga.
+
+\paragraph{Monitoreo y reentrenamiento.} Sin etiqueta, el plan vigila en cada lote de pozos nuevos cuatro señales: la proporción del espesor con confianza baja (alerta si un pozo pasa del 40\,\%; en el pliegue~0 fue 22\,\% y en la prueba 24\,\%), la ausencia de \texttt{NPHI} o \texttt{PEF}, que son las curvas con más peso en la decisión, la fracción de valores recortados o interpolados frente a la de entrenamiento, y el costo esperado según las propias probabilidades del modelo. La referencia para juzgar la generalización es la caída medida entre pozos vistos y no vistos, de $-0.170$: una caída mayor en pozos nuevos etiquetados indicaría que los pozos nuevos son distintos de los de entrenamiento. El modelo se reentrena con la misma configuración cuando lleguen al menos 10 pozos etiquetados nuevos, y el candidato pasa la misma compuerta con esos pozos antes de registrarse como versión nueva. El plan está documentado pero no implementado como servicio.
+
 \subsection{Aplicación}
+
+El sistema se consume como archivo. Cada ejecución publica en S3 un Parquet con una fila por profundidad: el pozo, la profundidad, la litofacies predicha, la probabilidad de cada clase y el nivel de confianza de la capa predicha a la que pertenece la fila (alto, medio o bajo), junto con su reporte de validación. Está pensado para que el geólogo revise primero las capas de confianza baja, que concentran el error (sección~\ref{sec:resultados}).
 
 % ==========================================
 % 5. RESULTADOS
@@ -497,6 +526,7 @@ Transformer (Atención) & -- & -- & -- \\
 \subsection{Interpretación de resultados}
 
 \subsection{Limitaciones}
+\label{sec:limitaciones}
 
 
 % ==========================================

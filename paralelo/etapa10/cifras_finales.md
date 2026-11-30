@@ -129,6 +129,7 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | M02 | recortes de entrenamiento | 5,563 de 339 filas, paso 169 | con 169 filas de contexto a cada lado (677 filas de entrada) | `paralelo/etapa6/bordes.json` | `551de5e8` |
 | M03 | entrenamiento | lote 32, AdamW 0.001 / 0.01, recorte 1, hasta 60 épocas, paciencia 8 | configuración común a todas las redes | `paralelo/etapa7/config.json` | `7b58a652` |
 | M04 | arquitecturas | CNN de 8 bloques, ancho 64, dropout 0.1; BiLSTM de 2 capas × 64, dropout 0.2 | dilataciones 1, 2, 4, 8, 16, 32, 64, 42 | `paralelo/etapa7/config.json` | `7b58a652` |
+| M07 | tiempo de entrenamiento por corrida en GPU | 0.7 a 5.1 min | 6 corridas de la comparación de arquitecturas | `paralelo/etapa7/config.json` | `7b58a652` |
 | M05 | semillas por arquitectura | 3 | la semilla 0 de cada arquitectura se fijó antes como candidata | `paralelo/etapa7/config.json` | `7b58a652` |
 | M06 | parámetros de la CNN sin contexto | 37,900 | misma CNN con filtros de tamaño 1 | `paralelo/etapa7/comparacion/control/config_control.json` | `7e890587` |
 
@@ -215,3 +216,6 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | A03 | sub-tramos generados por el flujo de datos (raw → features) | 296 | tramos continuos de pozo listos para el modelo (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
 | A04 | versión registrada del modelo | force2020-litofacies/1 (aprobada) | Model Registry de SageMaker, sin endpoint (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
 | A05 | costo del Learner Lab | USD 0 de 50 | crédito consumido al cierre (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A06 | alerta de monitoreo por confianza baja | más de 40% del espesor de un pozo | umbral del plan de monitoreo aprobado (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A07 | criterio de reentrenamiento | al menos 10 pozos etiquetados nuevos | del orden de un pliegue; el candidato pasa la misma compuerta (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A08 | objetos en el bucket al cierre | 142 | inventario de cierre, sin recursos con costo por hora (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
