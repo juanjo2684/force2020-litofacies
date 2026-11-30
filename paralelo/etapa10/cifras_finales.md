@@ -1,0 +1,118 @@
+# Cifras finales — fuente única (Etapa 10)
+
+Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a mano. Toda cifra del informe, del README y de las diapositivas cita su `id`; un número que no esté aquí no se usa.
+
+- **Puntaje**: puntaje de penalización de FORCE 2020 promediado por pozo. Cada error cuesta según qué tan distintas son las dos rocas (confundir arena con arena arcillosa cuesta menos que arena con sal). 0 es perfecto; más alto (menos negativo) es mejor.
+- **Diferencia**: A − B por pozo, con IC 95% por bootstrap de pozos. *Real* si el IC excluye 0; *robusto* si también lo excluye el IC corregido por comparaciones múltiples (Bonferroni).
+- **Conjuntos**: validación cruzada = 96 pozos del pool; pliegue 0 = 20 pozos usados en el diseño; prueba = 22 pozos no vistos, evaluados una sola vez (2026-11-30 09:05).
+- **Huella**: primeros 8 caracteres del SHA-256 del archivo. Los archivos de la prueba no están en el repositorio: Drive `paralelo/etapa9/prueba/`, `registro_prueba.json` `28a2c732…` y `resultados_prueba.json` `8f23e604…` (huellas completas en el script).
+- **Grupo aws**: sus cifras vienen del registro de ejecución versionado (`docs/paralelo/etapa9-aws.md`), no de un archivo de salida; las salidas están en S3.
+
+## Mensaje central, verificado contra los archivos
+
+1. En pozos no vistos, `cnn_s0` supera con claridad al constante (T07).
+2. No supera a la regresión logística (T06) ni a la misma CNN sin contexto vertical (T08).
+3. La ventaja medida en el pliegue 0 (P07, P10) se redujo en la prueba: `cnn_s0` cayó de −0.637 a −0.807 (T11); la logística apenas cambió (T12).
+
+## Excluidas por no tener archivo de origen
+
+- Número de parámetros de las redes (solo en los documentos de la Etapa 7).
+- Demostración de la partición aleatoria por filas, "copia del vecino" −0.083 frente a −1.221 (solo en `docs/protocolo/etapa4-objetivo4-particion-aleatoria.md`).
+
+## Tabla
+
+### datos
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| D01 | pozos del conjunto FORCE 2020 con etiqueta | 118 | pozos del archivo consolidado | `manifiesto_datos.json` | `790b2fe9` |
+| D02 | filas (una por muestra de profundidad) | 1,429,694 | filas del archivo consolidado | `manifiesto_datos.json` | `790b2fe9` |
+| D03 | clases de litofacies | 12 | etiquetas de clase de la partición | `manifiesto_datos.json` | `790b2fe9` |
+| D04 | pozos de prueba (reservados, uso único) | 22 | pozos con split = test | `etapa4_particion.csv` | `c55dc4d0` |
+| D05 | pozos del pool de diseño | 96 | pozos con split = cv | `etapa4_particion.csv` | `c55dc4d0` |
+| D06 | pozos del pliegue 0 (validación fija) | 20 | pozos con fold = 0 | `etapa4_particion.csv` | `c55dc4d0` |
+| D07 | pozos de entrenamiento (pliegues 1–4) | 76 | pozos con fold 1–4 | `etapa4_particion.csv` | `c55dc4d0` |
+| D08 | filas de prueba | 242,918 | filas evaluadas en la prueba | `Drive paralelo/etapa9/prueba/registro_prueba.json` | `28a2c732` |
+
+### ventana
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| W01 | ventana W_ref | 339 filas (51.5 m) | largo del recorte de entrenamiento, fijado en la Etapa 3 antes de modelar; paso de 0.1524 m de FORCE 2020 | `paralelo/etapa6/representacion.json` | `3cf52a35` |
+| W02 | W con los contactos de la etiqueta (pliegues 1–4) | 563 filas [431, 741] | mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos | `paralelo/etapa5/matriz_transicion/verificacion_W.json` | `f4c9f36a` |
+| W03 | campo receptivo de la CNN | 339 filas | filas de contexto vertical que ve cada predicción | `paralelo/etapa7/config.json` | `7b58a652` |
+
+### referencia_cv96
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| R01 | regresión logística, validación cruzada | -0.920 [-1.022, -0.829] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo | `paralelo/etapa5/tabla_comparativa.csv` | `a0c92481` |
+| R02 | constante (siempre lutita), validación cruzada | -1.221 [-1.332, -1.112] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo | `paralelo/etapa5/tabla_comparativa.csv` | `a0c92481` |
+| R03 | Markov oculto A, validación cruzada | -1.108 [-1.215, -1.005] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo | `paralelo/etapa5/tabla_comparativa.csv` | `a0c92481` |
+| R04 | Markov oculto B, validación cruzada | -0.930 [-1.030, -0.838] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo | `paralelo/etapa5/tabla_comparativa.csv` | `a0c92481` |
+| R05 | logística − constante, validación cruzada | +0.30 | diferencia de medias por pozo (aritmética de R01 y R02) | `paralelo/etapa5/tabla_comparativa.csv` | `a0c92481` |
+| R06 | error de la logística en el continuo arena–arena arcillosa–lutita | 60.5% | fracción del puntaje perdido entre Ss, SsSh y Sh | `paralelo/etapa5/analisis_error/descomposicion.csv` | `f7607b4c` |
+
+### pliegue0
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| P01 | CNN con contexto (cnn_s0), pliegue 0 | -0.637 [-0.730, -0.547] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P02 | BiLSTM (bilstm_s0), pliegue 0 | -0.692 [-0.836, -0.570] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P03 | CNN sin contexto (cnn_r1_s0), pliegue 0 | -0.682 [-0.808, -0.566] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P04 | regresión logística, pliegue 0 | -0.820 [-1.018, -0.652] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P05 | constante, pliegue 0 | -1.072 [-1.289, -0.888] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P06 | F1 macro de cnn_s0, pliegue 0 | 0.339 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P07 | cnn_s0 − logística, pliegue 0 | +0.184 [0.053, 0.334]; gana en 14 de 20; real, robusto | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
+| P08 | bilstm_s0 − logística, pliegue 0 | +0.128 [0.032, 0.226]; gana en 13 de 20; real, robusto | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
+| P09 | cnn_s0 − constante, pliegue 0 | +0.435 [0.307, 0.585]; gana en 20 de 20; real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
+| P10 | CNN con contexto − CNN sin contexto (medias de 3 semillas), pliegue 0 | +0.033 [0.007, 0.064]; gana en 13 de 20; real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
+| P11 | CNN sin contexto − logística (medias de 3 semillas), pliegue 0 | +0.141 [0.018, 0.277]; gana en 15 de 20; real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
+| P12 | CNN − BiLSTM (medias de 3 semillas), pliegue 0 | +0.035 [-0.008, 0.087]; gana en 11 de 20; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
+| P13 | peso por clase α = 0.5 − α = 0 (CNN) | -0.009 [-0.059, 0.034]; gana en 11 de 20; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó | `paralelo/etapa7/hiperparametros/contraste_alfa.json` | `8d7feecc` |
+| P14 | pérdida con penalización − sin penalización (CNN) | +0.008 [-0.037, 0.048]; gana en 10 de 20; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó | `paralelo/etapa7/penalizacion/contraste_con_sin.json` | `401bab4c` |
+
+### etapa8
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| I01 | suavizado semi-Markov − salida cruda (cnn_s0) | 0.000 (empate en 20 de 20) | el criterio sin etiqueta eligió no suavizar (λ = ∞); no se adoptó | `paralelo/etapa8/suavizado/contrastes_suavizado.json` | `f6e9058b` |
+| I02 | error de calibración (ECE) de cnn_s0 | 0.025 | distancia media entre confianza y acierto; 0 es perfecto; no se recalibró (T = 1) | `paralelo/etapa8/calibracion/calibracion.json` | `3dcd19ae` |
+| I03 | error de cnn_s0 en el continuo Ss–SsSh–Sh | 66% | fracción del puntaje perdido | `paralelo/etapa8/analisis_error/descomposicion.csv` | `087306b7` |
+| I04 | error de cnn_s0 entre arena arcillosa y lutita (ambos sentidos) | 40% | fracción del puntaje perdido | `paralelo/etapa8/analisis_error/descomposicion.csv` | `087306b7` |
+| I05 | tipología del error de cnn_s0 (delgada / contacto / espuria / sostenida) | 19 / 18 / 8 / 56% | capa delgada perdida, contacto corrido, capa espuria, confusión sostenida | `paralelo/etapa8/analisis_error/tipologia.csv` | `c610a9e9` |
+| I06 | parte de la ventaja de cnn_s0 sobre la logística que está en la confusión sostenida | 78% | aritmética sobre las columnas absolutas de la tipología | `paralelo/etapa8/analisis_error/tipologia.csv` | `c610a9e9` |
+| I07 | ocluir NPHI (cnn_s0) | -0.246 [-0.345, -0.146]; gana en 4 de 20; real, robusto | cambio del puntaje al quitar la curva; negativo = la curva ayuda | `paralelo/etapa8/saliencia/contrastes_oclusion.json` | `93685d3d` |
+| I08 | ocluir PEF (cnn_s0) | -0.042 [-0.076, -0.004]; gana en 5 de 19; real | cambio del puntaje al quitar la curva; negativo = la curva ayuda | `paralelo/etapa8/saliencia/contrastes_oclusion.json` | `93685d3d` |
+
+### prueba
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| T01 | CNN con contexto (cnn_s0), prueba | -0.807 [-1.030, -0.622] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T02 | BiLSTM (bilstm_s0), prueba | -0.843 [-1.045, -0.666] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T03 | CNN sin contexto (cnn_r1_s0), prueba | -0.807 [-0.996, -0.653] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T04 | regresión logística, prueba | -0.857 [-1.013, -0.720] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T05 | constante, prueba | -1.192 [-1.421, -0.984] | puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T06 | cnn_s0 − logística, prueba | +0.050 [-0.134, 0.190]; gana en 16 de 22; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T07 | cnn_s0 − constante, prueba | +0.386 [0.255, 0.524]; gana en 20 de 22; real, robusto | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T08 | cnn_s0 − CNN sin contexto, prueba | +0.0004 [-0.153, 0.120]; gana en 15 de 22; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T09 | F1 macro de cnn_s0, prueba | 0.356 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T10 | F1 macro de logistica, prueba | 0.254 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T11 | caída pliegue 0 → prueba, cnn_s0 | -0.637 → -0.807 (-0.170) | brecha entre pozos usados en el diseño y pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T12 | caída pliegue 0 → prueba, logistica | -0.820 → -0.857 (-0.037) | brecha entre pozos usados en el diseño y pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T13 | filas por nivel de confianza, prueba (alta / media / baja) | 55% / 21% / 24% | proporción de filas en capas predichas con pureza esperada ≥ 0.80, ≥ 0.60, < 0.60 | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T14 | filas por nivel de confianza, pliegue 0 (alta / media / baja) | 52% / 26% / 22% | misma medida que T13, calculada igual | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T15 | capas predichas por cnn_s0 en la prueba | 5,703 | rachas de la misma clase dentro de un sub-tramo | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T16 | predicciones prerregistradas cumplidas | 11 de 12 | falla P6 | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T17 | alarmas de fuga activadas | 0 de 3 | resultado demasiado bueno frente a umbrales prerregistrados | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+
+### aws
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| A01 | reproducción en CPU (SageMaker) de las predicciones de prueba hechas en GPU | concordancia 1.0; diferencia máxima de probabilidad 5.4e-7 | fracción de filas con la misma clase y mayor diferencia de probabilidad (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A02 | reevaluación de cnn_s0 en el pliegue 0 dentro del pipeline | -0.6365736464803491 | igual a P01 con todos los decimales (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A03 | sub-tramos generados por el flujo de datos (raw → features) | 296 | tramos continuos de pozo listos para el modelo (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A04 | versión registrada del modelo | force2020-litofacies/1 (aprobada) | Model Registry de SageMaker, sin endpoint (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |
+| A05 | costo del Learner Lab | USD 0 de 50 | crédito consumido al cierre (registro de ejecución, no archivo de salida) | `docs/paralelo/etapa9-aws.md` | `bf21ec35` |

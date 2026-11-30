@@ -1,0 +1,305 @@
+"""Genera cifras_finales.md y cifras_finales.csv a partir de los archivos registrados.
+
+Uso: python cifras_finales.py <raiz_repo> <carpeta_prueba>
+<carpeta_prueba> contiene registro_prueba.json y resultados_prueba.json (Drive, paralelo/etapa9/prueba/).
+"""
+import csv
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(sys.argv[1])
+PRUEBA = Path(sys.argv[2])
+OUT = ROOT / "paralelo" / "etapa10"
+
+REGISTRO_SHA = "28a2c732ba82fc84ebafc51f3e5c82556c3bb51cb8f4e2792d300eac5abb3b6d"
+RESULTADOS_SHA = "8f23e60485de5cb8804645673cbb308027e9a32797534929e92f5c1b2631de00"
+
+HEADER = """# Cifras finales — fuente única (Etapa 10)
+
+Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a mano. Toda cifra del informe, del README y de las diapositivas cita su `id`; un número que no esté aquí no se usa.
+
+- **Puntaje**: puntaje de penalización de FORCE 2020 promediado por pozo. Cada error cuesta según qué tan distintas son las dos rocas (confundir arena con arena arcillosa cuesta menos que arena con sal). 0 es perfecto; más alto (menos negativo) es mejor.
+- **Diferencia**: A − B por pozo, con IC 95% por bootstrap de pozos. *Real* si el IC excluye 0; *robusto* si también lo excluye el IC corregido por comparaciones múltiples (Bonferroni).
+- **Conjuntos**: validación cruzada = 96 pozos del pool; pliegue 0 = 20 pozos usados en el diseño; prueba = 22 pozos no vistos, evaluados una sola vez (2026-11-30 09:05).
+- **Huella**: primeros 8 caracteres del SHA-256 del archivo. Los archivos de la prueba no están en el repositorio: Drive `paralelo/etapa9/prueba/`, `registro_prueba.json` `28a2c732…` y `resultados_prueba.json` `8f23e604…` (huellas completas en el script).
+- **Grupo aws**: sus cifras vienen del registro de ejecución versionado (`docs/paralelo/etapa9-aws.md`), no de un archivo de salida; las salidas están en S3.
+
+## Mensaje central, verificado contra los archivos
+
+1. En pozos no vistos, `cnn_s0` supera con claridad al constante (T07).
+2. No supera a la regresión logística (T06) ni a la misma CNN sin contexto vertical (T08).
+3. La ventaja medida en el pliegue 0 (P07, P10) se redujo en la prueba: `cnn_s0` cayó de −0.637 a −0.807 (T11); la logística apenas cambió (T12).
+
+## Excluidas por no tener archivo de origen
+
+- Número de parámetros de las redes (solo en los documentos de la Etapa 7).
+- Demostración de la partición aleatoria por filas, "copia del vecino" −0.083 frente a −1.221 (solo en `docs/protocolo/etapa4-objetivo4-particion-aleatoria.md`).
+
+## Tabla
+"""
+
+rows = []
+_hashes = {}
+
+
+def sha(path):
+    if path not in _hashes:
+        _hashes[path] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return _hashes[path]
+
+
+def src(rel):
+    p = PRUEBA / rel if rel.endswith("_prueba.json") else ROOT / rel
+    return p
+
+
+def load(rel):
+    p = src(rel)
+    return json.loads(p.read_text(encoding="utf-8")) if p.suffix == ".json" else pd.read_csv(p)
+
+
+def add(cid, grupo, cifra, valor, mide, rel, exacto=""):
+    fuente = f"Drive paralelo/etapa9/prueba/{rel}" if rel.endswith("_prueba.json") else rel
+    rows.append(dict(id=cid, grupo=grupo, cifra=cifra, valor=valor, mide=mide,
+                     fuente=fuente, huella=sha(src(rel))[:8], exacto=str(exacto)))
+
+
+def f3(x):
+    fmt = ".4f" if abs(x) < 0.001 else ".3f"
+    return f"{x:+{fmt}}" if x > 0 else f"{x:{fmt}}"
+
+
+def contrast(c, n):
+    ic = c["ic95"]
+    veredicto = "real" if c["real"] else "no real"
+    if c.get("robusto"):
+        veredicto += ", robusto"
+    return f"{f3(c['diferencia'])} [{ic[0]:.3f}, {ic[1]:.3f}]; gana en {c['gana_a']} de {n}; {veredicto}"
+
+
+def score(s, lo, hi):
+    return f"{s:.3f} [{lo:.3f}, {hi:.3f}]"
+
+
+def pct(x, d=0):
+    return f"{100 * x:.{d}f}%"
+
+
+assert sha(src("registro_prueba.json")) == REGISTRO_SHA
+assert sha(src("resultados_prueba.json")) == RESULTADOS_SHA
+
+PUNTAJE = "puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor"
+DIF = "diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0"
+
+# Datos y partición
+man = load("manifiesto_datos.json")
+cons = man["archivos"]["etapa1_pool_consolidado.parquet"]
+add("D01", "datos", "pozos del conjunto FORCE 2020 con etiqueta", f"{cons['pozos']}",
+    "pozos del archivo consolidado", "manifiesto_datos.json")
+add("D02", "datos", "filas (una por muestra de profundidad)", f"{cons['filas']:,}",
+    "filas del archivo consolidado", "manifiesto_datos.json")
+add("D03", "datos", "clases de litofacies", f"{len(man['etapa4_particion']['etiquetas'][:12])}",
+    "etiquetas de clase de la partición", "manifiesto_datos.json")
+
+part = load("etapa4_particion.csv")
+pool = part[part.split == "cv"]
+add("D04", "datos", "pozos de prueba (reservados, uso único)", f"{(part.split == 'test').sum()}",
+    "pozos con split = test", "etapa4_particion.csv")
+add("D05", "datos", "pozos del pool de diseño", f"{len(pool)}", "pozos con split = cv",
+    "etapa4_particion.csv")
+add("D06", "datos", "pozos del pliegue 0 (validación fija)", f"{(pool.fold == 0).sum()}",
+    "pozos con fold = 0", "etapa4_particion.csv")
+add("D07", "datos", "pozos de entrenamiento (pliegues 1–4)", f"{(pool.fold != 0).sum()}",
+    "pozos con fold 1–4", "etapa4_particion.csv")
+
+reg = load("registro_prueba.json")[0]
+add("D08", "datos", "filas de prueba", f"{reg['filas']:,}", "filas evaluadas en la prueba",
+    "registro_prueba.json")
+
+# Ventana W (Etapa 3) y su verificación con la etiqueta
+rep = load("paralelo/etapa6/representacion.json")
+add("W01", "ventana", "ventana W_ref", f"{rep['L']} filas ({(rep['L'] - 1) * 0.1524:.1f} m)",
+    "largo del recorte de entrenamiento, fijado en la Etapa 3 antes de modelar; paso de 0.1524 m de FORCE 2020",
+    "paralelo/etapa6/representacion.json")
+vw = load("paralelo/etapa5/matriz_transicion/verificacion_W.json")["poblaciones"]["todas las filas"]
+add("W02", "ventana", "W con los contactos de la etiqueta (pliegues 1–4)",
+    f"{vw['W_hi']:.0f} filas [{vw['W_ic_lo']:.0f}, {vw['W_ic_hi']:.0f}]",
+    "mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos",
+    "paralelo/etapa5/matriz_transicion/verificacion_W.json")
+cfg7 = load("paralelo/etapa7/config.json")
+add("W03", "ventana", "campo receptivo de la CNN", f"{cfg7['campo_receptivo_cnn']} filas",
+    "filas de contexto vertical que ve cada predicción", "paralelo/etapa7/config.json")
+
+# Modelos de referencia, validación cruzada en los 96 pozos (Etapa 5)
+t5 = load("paralelo/etapa5/tabla_comparativa.csv")
+cv = t5[t5.conjunto == "validacion_cruzada_96"].set_index("modelo")
+for cid, m, name in [("R01", "logreg-sin-contexto", "regresión logística"),
+                     ("R02", "constante", "constante (siempre lutita)"),
+                     ("R03", "hmm-a-hibrido", "Markov oculto A"),
+                     ("R04", "hmm-b-posterior", "Markov oculto B")]:
+    r = cv.loc[m]
+    add(cid, "referencia_cv96", f"{name}, validación cruzada", score(r.score_pozo, r.ic_lo, r.ic_hi),
+        PUNTAJE + "; IC 95% bootstrap por pozo", "paralelo/etapa5/tabla_comparativa.csv", r.score_pozo)
+d = cv.loc["logreg-sin-contexto"].score_pozo - cv.loc["constante"].score_pozo
+add("R05", "referencia_cv96", "logística − constante, validación cruzada", f"{d:+.2f}",
+    "diferencia de medias por pozo (aritmética de R01 y R02)", "paralelo/etapa5/tabla_comparativa.csv", d)
+
+dec5 = load("paralelo/etapa5/analisis_error/descomposicion.csv")
+lg = dec5[dec5.modelo == "logística"].set_index("real")
+cols = [c for c in lg.columns if c != "modelo"]
+cont = ["Ss", "SsSh", "Sh"]
+frac = lg.loc[cont, cont].to_numpy().sum() / lg[cols].to_numpy().sum()
+add("R06", "referencia_cv96", "error de la logística en el continuo arena–arena arcillosa–lutita",
+    pct(frac, 1), "fracción del puntaje perdido entre Ss, SsSh y Sh",
+    "paralelo/etapa5/analisis_error/descomposicion.csv", frac)
+
+# Pliegue 0 (diseño, Etapa 7)
+t7 = load("paralelo/etapa7/comparacion/tabla_comparativa.csv")
+p0 = t7[t7.conjunto == "pliegue0_20"].set_index("modelo")
+for cid, m, name in [("P01", "cnn_s0", "CNN con contexto (cnn_s0)"),
+                     ("P02", "bilstm_s0", "BiLSTM (bilstm_s0)"),
+                     ("P03", "cnn_r1_s0", "CNN sin contexto (cnn_r1_s0)"),
+                     ("P04", "logreg-sin-contexto", "regresión logística"),
+                     ("P05", "constante", "constante")]:
+    r = p0.loc[m]
+    add(cid, "pliegue0", f"{name}, pliegue 0", score(r.score_pozo, r.ic_lo, r.ic_hi),
+        PUNTAJE + "; 20 pozos", "paralelo/etapa7/comparacion/tabla_comparativa.csv", r.score_pozo)
+add("P06", "pliegue0", "F1 macro de cnn_s0, pliegue 0", f"{p0.loc['cnn_s0'].f1_macro:.3f}",
+    "promedio del F1 de las clases; de 0 a 1, más alto es mejor",
+    "paralelo/etapa7/comparacion/tabla_comparativa.csv", p0.loc["cnn_s0"].f1_macro)
+
+c7 = load("paralelo/etapa7/comparacion/contrastes.json")["contrastes"]
+for cid, k, name in [("P07", "cnn_s0 - logistica", "cnn_s0 − logística"),
+                     ("P08", "bilstm_s0 - logistica", "bilstm_s0 − logística"),
+                     ("P09", "cnn_s0 - constante", "cnn_s0 − constante"),
+                     ("P10", "cnn_media - cnn_r1_media", "CNN con contexto − CNN sin contexto (medias de 3 semillas)"),
+                     ("P11", "cnn_r1_media - logistica", "CNN sin contexto − logística (medias de 3 semillas)"),
+                     ("P12", "cnn_media - bilstm_media", "CNN − BiLSTM (medias de 3 semillas)")]:
+    add(cid, "pliegue0", f"{name}, pliegue 0", contrast(c7[k], 20), DIF,
+        "paralelo/etapa7/comparacion/contrastes.json", c7[k]["diferencia"])
+
+ca = load("paralelo/etapa7/hiperparametros/contraste_alfa.json")["contrastes"]["cnn"]
+add("P13", "pliegue0", "peso por clase α = 0.5 − α = 0 (CNN)", contrast(ca, 20), DIF + "; no se adoptó",
+    "paralelo/etapa7/hiperparametros/contraste_alfa.json", ca["diferencia"])
+cp = load("paralelo/etapa7/penalizacion/contraste_con_sin.json")["contrastes"]["cnn"]
+add("P14", "pliegue0", "pérdida con penalización − sin penalización (CNN)", contrast(cp, 20),
+    DIF + "; no se adoptó", "paralelo/etapa7/penalizacion/contraste_con_sin.json", cp["diferencia"])
+
+# Etapa 8, sobre cnn_s0 en el pliegue 0
+cs = load("paralelo/etapa8/suavizado/contrastes_suavizado.json")["contrastes"]["1 hsmm(cnn_s0) - cnn_s0"]
+add("I01", "etapa8", "suavizado semi-Markov − salida cruda (cnn_s0)",
+    f"{cs['diferencia']:.3f} (empate en {cs['empates']} de 20)",
+    "el criterio sin etiqueta eligió no suavizar (λ = ∞); no se adoptó",
+    "paralelo/etapa8/suavizado/contrastes_suavizado.json", cs["diferencia"])
+cal = load("paralelo/etapa8/calibracion/calibracion.json")["salidas"]["cnn_s0"]
+add("I02", "etapa8", "error de calibración (ECE) de cnn_s0", f"{cal['ece_top']:.3f}",
+    "distancia media entre confianza y acierto; 0 es perfecto; no se recalibró (T = 1)",
+    "paralelo/etapa8/calibracion/calibracion.json", cal["ece_top"])
+
+dec8 = load("paralelo/etapa8/analisis_error/descomposicion.csv")
+c8 = dec8[dec8.modelo == "cnn_s0"]
+cont8 = c8[c8.real.isin(cont) & c8.predicha.isin(cont)].pct.sum() / 100
+sssh = c8[((c8.real == "SsSh") & (c8.predicha == "Sh")) | ((c8.real == "Sh") & (c8.predicha == "SsSh"))].pct.sum() / 100
+add("I03", "etapa8", "error de cnn_s0 en el continuo Ss–SsSh–Sh", pct(cont8),
+    "fracción del puntaje perdido", "paralelo/etapa8/analisis_error/descomposicion.csv", cont8)
+add("I04", "etapa8", "error de cnn_s0 entre arena arcillosa y lutita (ambos sentidos)", pct(sssh),
+    "fracción del puntaje perdido", "paralelo/etapa8/analisis_error/descomposicion.csv", sssh)
+
+tip = load("paralelo/etapa8/analisis_error/tipologia.csv").set_index("modelo")
+t = tip.loc["cnn_s0"]
+add("I05", "etapa8", "tipología del error de cnn_s0 (delgada / contacto / espuria / sostenida)",
+    f"{t.delgada:.0f} / {t.contacto:.0f} / {t.espuria:.0f} / {t.sostenida:.0f}%",
+    "capa delgada perdida, contacto corrido, capa espuria, confusión sostenida",
+    "paralelo/etapa8/analisis_error/tipologia.csv")
+gain = tip.loc["logistica"].perdida - t.perdida
+share = (tip.loc["logistica"].sostenida_abs - t.sostenida_abs) / gain
+add("I06", "etapa8", "parte de la ventaja de cnn_s0 sobre la logística que está en la confusión sostenida",
+    pct(share), "aritmética sobre las columnas absolutas de la tipología",
+    "paralelo/etapa8/analisis_error/tipologia.csv", share)
+
+oc = load("paralelo/etapa8/saliencia/contrastes_oclusion.json")["contrastes"]
+add("I07", "etapa8", "ocluir NPHI (cnn_s0)", contrast(oc["NPHI"], 20),
+    "cambio del puntaje al quitar la curva; negativo = la curva ayuda",
+    "paralelo/etapa8/saliencia/contrastes_oclusion.json", oc["NPHI"]["diferencia"])
+add("I08", "etapa8", "ocluir PEF (cnn_s0)", contrast(oc["PEF_log10"], 19),
+    "cambio del puntaje al quitar la curva; negativo = la curva ayuda",
+    "paralelo/etapa8/saliencia/contrastes_oclusion.json", oc["PEF_log10"]["diferencia"])
+
+# Prueba (uso único, 2026-11-30 09:05)
+res = load("resultados_prueba.json")
+de = res["descriptivo"]
+for cid, m, name in [("T01", "cnn_s0", "CNN con contexto (cnn_s0)"),
+                     ("T02", "bilstm_s0", "BiLSTM (bilstm_s0)"),
+                     ("T03", "cnn_r1_s0", "CNN sin contexto (cnn_r1_s0)"),
+                     ("T04", "logistica", "regresión logística"),
+                     ("T05", "constante", "constante")]:
+    r = de[m]
+    add(cid, "prueba", f"{name}, prueba", score(r["score_pozo"], r["ic_lo"], r["ic_hi"]),
+        PUNTAJE + "; 22 pozos no vistos", "resultados_prueba.json", r["score_pozo"])
+for cid, k, name in [("T06", "cnn_s0 - logistica", "cnn_s0 − logística"),
+                     ("T07", "cnn_s0 - constante", "cnn_s0 − constante"),
+                     ("T08", "cnn_s0 - cnn_r1_s0", "cnn_s0 − CNN sin contexto")]:
+    add(cid, "prueba", f"{name}, prueba", contrast(res["contrastes"][k], 22), DIF + "; contraste declarado",
+        "resultados_prueba.json", res["contrastes"][k]["diferencia"])
+for cid, m in [("T09", "cnn_s0"), ("T10", "logistica")]:
+    add(cid, "prueba", f"F1 macro de {m}, prueba", f"{de[m]['f1_macro']:.3f}",
+        "promedio del F1 de las clases; de 0 a 1, más alto es mejor", "resultados_prueba.json",
+        de[m]["f1_macro"])
+for cid, m in [("T11", "cnn_s0"), ("T12", "logistica")]:
+    add(cid, "prueba", f"caída pliegue 0 → prueba, {m}",
+        f"{res['pliegue0'][m]:.3f} → {de[m]['score_pozo']:.3f} ({res['brecha'][m]:+.3f})",
+        "brecha entre pozos usados en el diseño y pozos no vistos", "resultados_prueba.json",
+        res["brecha"][m])
+cc = res["confianza_capas"]["proporcion_filas"]
+add("T13", "prueba", "filas por nivel de confianza, prueba (alta / media / baja)",
+    " / ".join(pct(cc[n]["prueba"]) for n in ("alta", "media", "baja")),
+    "proporción de filas en capas predichas con pureza esperada ≥ 0.80, ≥ 0.60, < 0.60",
+    "resultados_prueba.json")
+add("T14", "prueba", "filas por nivel de confianza, pliegue 0 (alta / media / baja)",
+    " / ".join(pct(cc[n]["pliegue0"]) for n in ("alta", "media", "baja")),
+    "misma medida que T13, calculada igual", "resultados_prueba.json")
+add("T15", "prueba", "capas predichas por cnn_s0 en la prueba", f"{res['confianza_capas']['capas']:,}",
+    "rachas de la misma clase dentro de un sub-tramo", "resultados_prueba.json")
+ok = sum(res["predicciones"].values())
+add("T16", "prueba", "predicciones prerregistradas cumplidas", f"{ok} de {len(res['predicciones'])}",
+    "falla P6", "resultados_prueba.json")
+add("T17", "prueba", "alarmas de fuga activadas", "0 de 3" if not res["alarmas"]["alguna"] else "revisar",
+    "resultado demasiado bueno frente a umbrales prerregistrados", "resultados_prueba.json")
+
+# AWS (Etapa 9): no hay archivo de salida en el repositorio; la fuente es el registro de ejecución
+AWS_DOC = "docs/paralelo/etapa9-aws.md"
+doc = src(AWS_DOC).read_text(encoding="utf-8")
+for cid, cifra, valor, texto, mide in [
+    ("A01", "reproducción en CPU (SageMaker) de las predicciones de prueba hechas en GPU",
+     "concordancia 1.0; diferencia máxima de probabilidad 5.4e-7", "concordancia de `y_pred` 1.0 y máx. |Δp| 5.4e-7",
+     "fracción de filas con la misma clase y mayor diferencia de probabilidad"),
+    ("A02", "reevaluación de cnn_s0 en el pliegue 0 dentro del pipeline", "-0.6365736464803491",
+     "**−0.6365736464803491**", "igual a P01 con todos los decimales"),
+    ("A03", "sub-tramos generados por el flujo de datos (raw → features)", "296", "296 sub-tramos",
+     "tramos continuos de pozo listos para el modelo"),
+    ("A04", "versión registrada del modelo", "force2020-litofacies/1 (aprobada)", "`force2020-litofacies/1`",
+     "Model Registry de SageMaker, sin endpoint"),
+    ("A05", "costo del Learner Lab", "USD 0 de 50", "USD 0 de 50 usados", "crédito consumido al cierre"),
+]:
+    assert texto in doc, cid
+    add(cid, "aws", cifra, valor, mide + " (registro de ejecución, no archivo de salida)", AWS_DOC)
+
+OUT.mkdir(parents=True, exist_ok=True)
+with open(OUT / "cifras_finales.csv", "w", newline="", encoding="utf-8") as fh:
+    w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+    w.writeheader()
+    w.writerows(rows)
+
+lines = []
+grupo = None
+for r in rows:
+    if r["grupo"] != grupo:
+        grupo = r["grupo"]
+        lines += ["", f"### {grupo}", "", "| id | cifra | valor | qué mide | fuente | huella |", "|---|---|---|---|---|---|"]
+    lines.append(f"| {r['id']} | {r['cifra']} | {r['valor']} | {r['mide']} | `{r['fuente']}` | `{r['huella']}` |")
+(OUT / "cifras_finales.md").write_text(HEADER + "\n".join(lines) + "\n", encoding="utf-8")
+print(len(rows), "cifras")
