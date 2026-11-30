@@ -120,16 +120,40 @@ El objetivo es construir y evaluar un sistema reproducible que prediga la litofa
 \section{Marco Teórico}
 
 \subsection{Fundamentos de los métodos utilizados}
-La predicción de litofacies se sitúa en la intersección entre la geofísica de subsuelo y el aprendizaje profundo aplicado a datos secuenciales:
-\begin{itemize}
-    \item \textbf{Registros de pozos y litofacies:} Un registro de pozo es una serie multivariada indexada por profundidad. Una litofacies define una unidad de roca con propiedades físicas y composicionales homogéneas.
-    \item \textbf{Dependencia secuencial y contexto vertical:} A diferencia de los datos tabulares independientes, las capas de roca presentan continuidad física, ciclos sedimentarios y gradaciones. Por ende, la respuesta geofísica en una profundidad $d$ depende fuertemente del contexto vertical adyacente ($d \pm k$).
-    \item \textbf{Redes Neuronales Secuenciales y Atención:} Para capturar dependencias a corto y largo alcance, se recurre a arquitecturas de Redes Neuronales Recurrentes con memoria (LSTM) y modelos basados en mecanismos de atención (Transformers), capaces de aprender representaciones jerárquicas del contexto vertical.
-    \item \textbf{Validación cruzada por grupos (Group K-Fold):} Debido a la alta autocorrelación espacial/vertical dentro de un mismo pozo, las particiones de datos tradicionales introducen fuga de información (\emph{data leakage}). La evaluación debe realizarse aislando pozos completos en los conjuntos de validación y prueba.
-\end{itemize}
+
+Los métodos se presentan en el orden en que se usan: primero los que describen la dependencia en profundidad, después los modelos, del más simple al más complejo, y al final la forma de evaluarlos.
+
+\paragraph{Dependencia en profundidad.} Dos lecturas vecinas de un pozo casi siempre miden la misma capa, así que se parecen. La autocorrelación $\rho(h)$ mide ese parecido entre lecturas separadas $h$ posiciones. La autocorrelación parcial lo mide descontando las lecturas intermedias, y el espectro reparte la variación de la curva por escalas de longitud \cite{shumway2011}. Estas herramientas miden hasta dónde llega la dependencia y sirven para elegir cuánto contexto debe mirar el modelo (sección~\ref{sec:eda-descriptivo}). Para encontrar dónde cambia la roca se usa la detección de puntos de cambio PELT \cite{killick2012}, que divide un tramo en segmentos de nivel aproximadamente constante.
+
+\paragraph{Regresión logística multinomial.} Es la referencia sin contexto. Para cada fila calcula una probabilidad por clase a partir de una combinación lineal de las curvas de esa misma fila,
+\begin{equation}
+p(y_t = c \mid \mathbf{x}_t) = \frac{\exp(\boldsymbol{\beta}_c^{\top}\mathbf{x}_t)}{\sum_{k=1}^{12}\exp(\boldsymbol{\beta}_k^{\top}\mathbf{x}_t)} .
+\end{equation}
+Un modelo con contexto tiene que superarla para demostrar que mirar a los vecinos sirve.
+
+\paragraph{Modelo de Markov oculto.} Agrega a la logística la persistencia de las capas. Supone que la litofacies a lo largo del pozo es una cadena de Markov: la roca de una posición depende solo de la roca de la posición anterior, con probabilidades de transición $A_{ij} = P(y_t = j \mid y_{t-1} = i)$. Las curvas son la observación ruidosa de esa cadena oculta. Como la litofacies de los pozos de entrenamiento se conoce, el modelo es supervisado: las transiciones se cuentan en esos pozos y la probabilidad de las curvas dada la clase sale de la logística, con un exponente que regula cuánto pesa. El algoritmo hacia adelante y hacia atrás combina ambas fuentes y entrega, para cada fila, la probabilidad de cada clase usando todo el sub-tramo \cite{rabiner1989}. El modelo supone que el espesor de una capa sigue una distribución geométrica y que las transiciones son iguales en todos los pozos. La sección~\ref{sec:modelado-estadistico} muestra que aquí esos supuestos no se cumplen.
+
+\paragraph{Redes convolucionales dilatadas.} Una convolución en una dimensión desliza un filtro corto a lo largo de la profundidad y combina cada fila con sus vecinas. Al apilar capas, cada salida depende de más filas; ese alcance es el campo receptivo. En una convolución dilatada, el filtro salta posiciones: con dilatación $d$ y un filtro de tamaño 3, combina $x_{t-d}$, $x_t$ y $x_{t+d}$. Duplicar la dilatación en cada capa hace crecer el campo receptivo de forma exponencial sin perder resolución \cite{yu2016}. Con $L$ capas de filtro 3 y dilataciones $d_1, \dots, d_L$, el campo receptivo es
+\begin{equation}
+r = 1 + 2\sum_{l=1}^{L} d_l ,
+\end{equation}
+de modo que una red de pocas capas puede ver exactamente las filas que se quieran y entregar una clase por fila. La misma red con filtros de tamaño 1 tiene $r = 1$: aprende combinaciones no lineales de las curvas de cada fila, pero no ve a las vecinas. Esa red sirve de control para aislar el efecto del contexto.
+
+\paragraph{Redes recurrentes LSTM bidireccionales.} Una red recurrente recorre la secuencia fila por fila y lleva un estado que resume lo que ya vio. La LSTM agrega compuertas que deciden qué guardar y qué olvidar, lo que le permite conservar información a lo largo de muchas posiciones \cite{hochreiter1997}. La versión bidireccional recorre el sub-tramo de arriba abajo y de abajo arriba y combina los dos estados, así que cada predicción usa todo el sub-tramo \cite{graves2005}.
+
+\paragraph{Entrenamiento y regularización.} Los pesos de una red se ajustan minimizando una función de pérdida por descenso de gradiente. La retropropagación calcula ese gradiente para cada peso aplicando la regla de la cadena desde la salida hacia la entrada \cite{rumelhart1986}. La pérdida es la entropía cruzada ponderada,
+\begin{equation}
+\mathcal{L} = -\sum_{t} w_t \log p_{\theta}(y_t \mid \mathbf{x}) ,
+\end{equation}
+donde $p_{\theta}$ es la probabilidad que la red asigna a la clase correcta y el peso $w_t$ hace que cada pozo sume lo mismo, como en la métrica. Se probó además sumarle el costo esperado de los errores según la matriz de FORCE, $\lambda\sum_j p_j C_{y_t j}$, donde $C$ es la matriz de penalización. El optimizador es AdamW, que aplica el decaimiento de pesos por separado del paso de gradiente \cite{loshchilov2019}. Tres mecanismos evitan que la red memorice los pozos de entrenamiento: el decaimiento de pesos, que los empuja hacia cero; el abandono aleatorio (\emph{dropout}), que apaga neuronas al azar durante el entrenamiento \cite{srivastava2014}; y la parada temprana, que detiene el entrenamiento cuando la pérdida en el pliegue~0 deja de bajar. Cuánto generaliza el modelo se mide con la caída del puntaje entre el pliegue~0 y la prueba.
+
+\paragraph{Evaluación por pozos y bootstrap.} Las filas de un mismo pozo se parecen tanto que repartirlas al azar entre entrenamiento y prueba deja al modelo ver la respuesta en las filas vecinas. Por eso la partición es por pozos completos. La incertidumbre de una diferencia entre dos modelos se estima con bootstrap \cite{efron1979}: se remuestrean los pozos con reemplazo muchas veces, se recalcula la diferencia promedio en cada remuestreo, y el intervalo que contiene el 95\,\% central de esos valores es el IC. Se remuestrean pozos y no filas porque el pozo es la unidad independiente.
+
+\paragraph{Flujo reproducible en la nube.} Los datos se organizan por capas: crudos, curados y características, cada una con un manifiesto de huellas y un reporte de calidad. Un orquestador ejecuta los pasos en orden, y un flujo de promoción registra un modelo solo si pasa una compuerta de calidad. La sección~\ref{sec:mlops} lo describe.
 
 \subsection{Referencias}
-El desarrollo teórico y metodológico se fundamenta en la literatura especializada reciente sobre aprendizaje profundo aplicado a geociencias \cite{xie2024, carvalho2026, bormann2020, jamshidi2023, zhao2025}.
+
+El conjunto de datos es el de la competencia FORCE 2020 \cite{bormann2020, force2020repo}. Un estudio reciente propone un protocolo común para comparar modelos en este conjunto y en otro, y evalúa diez métodos, seis de ellos redes profundas, con secuencias de contexto de 1 a 50 mediciones \cite{carvalho2026}. Otros trabajos combinan transformadores y LSTM para predecir en pozos que no se usaron al entrenar \cite{xie2024}, o atacan el desbalance de clases con ensambles \cite{jamshidi2023} y con modelos de difusión y CNN de varias escalas \cite{zhao2025}. Este proyecto mide el aporte del contexto con un control directo, la misma red sin contexto entrenada igual, y evalúa una sola vez en pozos reservados.
 
 % ==========================================
 % 3. DESARROLLO METODOLÓGICO
@@ -603,6 +627,7 @@ Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
 \subsection{Modelado}
 
 \subsubsection{Métodos Estadísticos y Líneas Base}
+\label{sec:modelado-estadistico}
 \begin{itemize}
     \item \textbf{Modelos de referencia:}
     \item \textbf{Supuestos e interpretación:}
@@ -626,6 +651,7 @@ Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
 % 4. TECNOLOGÍA - SISTEMAS DE ML (MLOps)
 % ==========================================
 \section{Tecnología - Sistemas de Aprendizaje Automático (MLOps)}
+\label{sec:mlops}
 
 \subsection{Datos}
 
