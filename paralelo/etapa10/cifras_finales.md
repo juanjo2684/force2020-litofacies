@@ -45,6 +45,9 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | D13 | curvas medidas en los 118 pozos | 5 | curvas sin ningún pozo con 100% de faltante | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D14 | máximo de curvas medidas en un pozo | 18 | curvas con menos de 100% de faltante, por pozo | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D15 | curvas nunca medidas por pozo, promedio | 6.7 | curvas con 100% de faltante, promedio sobre 118 pozos | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
+| D23 | columnas de la tabla curada | 47 | manifiesto de la Etapa 2 | `manifiesto_datos.json` | `790b2fe9` |
+| D24 | pares pozo–curva completos, nunca medidos y parciales | 676, 796 y 888 de 2360 | 0%, 100% y faltante intermedio, con el filtro de centinelas corregido (Etapa 1, celda 26) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| D25 | pozos con etiqueta en todas sus filas | 118 de 118 | cobertura de la litofacies por pozo | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
 
 ### clases
 
@@ -82,6 +85,31 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 |---|---|---|---|---|---|
 | W01 | ventana W_ref | 339 filas (51.5 m) | largo del recorte de entrenamiento, fijado en la Etapa 3 antes de modelar; paso de 0.1524 m de FORCE 2020 | `paralelo/etapa6/representacion.json` | `3cf52a35` |
 | W02 | W con los contactos de la etiqueta (pliegues 1–4) | 563 filas [431, 741] | mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos | `paralelo/etapa5/matriz_transicion/verificacion_W.json` | `f4c9f36a` |
+
+### eda
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| E02 | autocorrelación de GR a 3.8 m | 0.807 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E03 | autocorrelación de GR a 19 m | 0.635 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E04 | autocorrelación de GR a 76 m | 0.374 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E05 | autocorrelación a 76 m de un autorregresivo de orden 1 con la misma ρ(1) | 0.011 | aritmética: E01 elevado a 500 | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E06 | escala directa de las 12 curvas de roca | 0.9 a 1.7 m | último rezago con autocorrelación parcial apreciable (Etapa 3, celdas 117 a 119) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E07 | ADF en GR: tramos que rechazan la caminata aleatoria | 92%; 100% en tramos largos | rechazo al 5%, regla de rezagos del curso; largos = 10 000 filas o más (celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E08 | mediana del coeficiente γ̂ de la ADF en GR | -0.008 | velocidad de regreso al nivel (celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E09 | varianza de GR por debajo de 4.6 m y por encima de 76 m | 8.6% y 67% | fracción del espectro (segmentos de 8 000 filas, celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E10 | correlación cruda RHOB–DTC | -0.795 | correlación en la misma profundidad antes de preblanquear (celda 127) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E11 | máxima correlación preblanqueada entre curvas núcleo | 0.138 | valor absoluto, 10 pares de las 5 curvas núcleo (celda 127) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E12 | tramos y pozos del análisis de puntos de cambio | 150 tramos de 103 pozos | tramos de al menos 2 000 filas con las 5 curvas núcleo (celda 131) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E13 | espesor mediano y contactos por km, β = 31.6 y β = 562 | 6.2 → 62 m; 70 → 8 por km | rango confiable de β; 13 valores en la grilla (celda 132) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E14 | topes de formación con un contacto a 2 m o menos, β = 31.6 | 79% (azar 24%) | sensibilidad frente a cortes al azar (celda 133) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+
+### ventana
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| W04 | medio ancho h y sensibilidad de W | h = 169; W = 231 y 471 con β = 17.8 y 56.2 | percentil 90 de la distancia al contacto, ponderado por pozo (celda 137) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| W05 | hueco máximo que se interpola (G_max) | 8 filas | representación de la Etapa 6 | `paralelo/etapa6/representacion.json` | `3cf52a35` |
 | W03 | campo receptivo de la CNN | 339 filas | filas de contexto vertical que ve cada predicción | `paralelo/etapa7/config.json` | `7b58a652` |
 
 ### referencia_cv96

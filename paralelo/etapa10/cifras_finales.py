@@ -78,6 +78,24 @@ def cell_output(i):
     return text
 
 
+def cell_table(i):
+    rows, header = {}, None
+    for line in cell_output(i).splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        if header is None:
+            if all(p.isupper() for p in parts):
+                header = parts
+            continue
+        if len(parts) == len(header) + 1:
+            try:
+                rows[parts[0]] = dict(zip(header, map(float, parts[1:])))
+            except ValueError:
+                pass
+    return rows
+
+
 def add(cid, grupo, cifra, valor, mide, rel, exacto=""):
     fuente = f"Drive {DRIVE_PATHS[rel]}" if rel in DRIVE_PATHS else rel
     rows.append(dict(id=cid, grupo=grupo, cifra=cifra, valor=valor, mide=mide,
@@ -169,6 +187,15 @@ add("D15", "datos", "curvas nunca medidas por pozo, promedio", f"{never.sum(axis
     "curvas con 100% de faltante, promedio sobre 118 pozos", "etapa1_faltantes_pozo_curva.csv",
     never.sum(axis=1).mean())
 
+add("D23", "datos", "columnas de la tabla curada", f"{man['archivos']['etapa2_pool_curado.parquet']['columnas']}",
+    "manifiesto de la Etapa 2", "manifiesto_datos.json")
+full, absent, partial = cell_output(26).split()[:3]
+add("D24", "datos", "pares pozo–curva completos, nunca medidos y parciales",
+    f"{full}, {absent} y {partial} de {miss.size}",
+    "0%, 100% y faltante intermedio, con el filtro de centinelas corregido (Etapa 1, celda 26)", NOTEBOOK)
+add("D25", "datos", "pozos con etiqueta en todas sus filas", f"{(inv.pct_cobertura == 100).sum()} de {len(inv)}",
+    "cobertura de la litofacies por pozo", "etapa1_inventario_pozos.csv")
+
 classes = {}
 for line in cell_output(24).splitlines():
     parts = line.split()
@@ -206,6 +233,66 @@ add("W02", "ventana", "W con los contactos de la etiqueta (pliegues 1–4)",
     f"{vw['W_hi']:.0f} filas [{vw['W_ic_lo']:.0f}, {vw['W_ic_hi']:.0f}]",
     "mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos",
     "paralelo/etapa5/matriz_transicion/verificacion_W.json")
+
+summary = {}
+for i in (117, 118, 119):
+    for k, v in cell_table(i).items():
+        summary.setdefault(k, {}).update(v)
+for cid, key, dist in [("E02", "rho_25", "3.8 m"), ("E03", "rho_125", "19 m"), ("E04", "rho_500", "76 m")]:
+    add(cid, "eda", f"autocorrelación de GR a {dist}", f"{summary[key]['GR']:.3f}",
+        "ACF agregada (Etapa 3, celda 117 del notebook)", NOTEBOOK, summary[key]["GR"])
+ar1 = summary["rho_1"]["GR"] ** 500
+add("E05", "eda", "autocorrelación a 76 m de un autorregresivo de orden 1 con la misma ρ(1)", f"{ar1:.3f}",
+    "aritmética: E01 elevado a 500", NOTEBOOK, ar1)
+rock = ["GR", "RDEP", "NPHI", "RHOB", "DTC", "RMED", "PEF", "RSHA", "DTS", "RXO", "RMIC", "SGR"]
+direct = [summary["direct_m"][c] for c in rock]
+add("E06", "eda", "escala directa de las 12 curvas de roca", f"{min(direct):.1f} a {max(direct):.1f} m",
+    "último rezago con autocorrelación parcial apreciable (Etapa 3, celdas 117 a 119)", NOTEBOOK)
+add("E07", "eda", "ADF en GR: tramos que rechazan la caminata aleatoria",
+    f"{100 * summary['adf_reject']['GR']:.0f}%; {100 * summary['adf_reject_long']['GR']:.0f}% en tramos largos",
+    "rechazo al 5%, regla de rezagos del curso; largos = 10 000 filas o más (celda 117)", NOTEBOOK)
+add("E08", "eda", "mediana del coeficiente γ̂ de la ADF en GR", f"{summary['gamma_median']['GR']:.3f}",
+    "velocidad de regreso al nivel (celda 117)", NOTEBOOK, summary["gamma_median"]["GR"])
+add("E09", "eda", "varianza de GR por debajo de 4.6 m y por encima de 76 m",
+    f"{100 * summary['share_lt_4.6']['GR']:.1f}% y {100 * summary['share_gt_76']['GR']:.0f}%",
+    "fracción del espectro (segmentos de 8 000 filas, celda 117)", NOTEBOOK)
+
+ccf = {}
+for line in cell_output(127).splitlines():
+    parts = line.split()
+    if len(parts) == 15 and "-" in parts[0]:
+        ccf[parts[0]] = (float(parts[4]), float(parts[5]))
+core_pairs = [k for k in ccf if k not in ("RDEP-RMED", "PEF-RHOB")]
+add("E10", "eda", "correlación cruda RHOB–DTC", f"{ccf['RHOB-DTC'][0]:.3f}",
+    "correlación en la misma profundidad antes de preblanquear (celda 127)", NOTEBOOK, ccf["RHOB-DTC"][0])
+pw_max = max(abs(ccf[k][1]) for k in core_pairs)
+add("E11", "eda", "máxima correlación preblanqueada entre curvas núcleo", f"{pw_max:.3f}",
+    "valor absoluto, 10 pares de las 5 curvas núcleo (celda 127)", NOTEBOOK, pw_max)
+
+first = cell_output(131).splitlines()[0].split()
+add("E12", "eda", "tramos y pozos del análisis de puntos de cambio", f"{first[0]} tramos de {first[1]} pozos",
+    "tramos de al menos 2 000 filas con las 5 curvas núcleo (celda 131)", NOTEBOOK)
+pelt = {}
+for line in cell_output(132).splitlines():
+    parts = line.split()
+    if len(parts) == 9 and parts[0].replace(".", "").isdigit():
+        pelt[parts[0]] = parts
+add("E13", "eda", "espesor mediano y contactos por km, β = 31.6 y β = 562",
+    f"{float(pelt['31.62'][4]):.1f} → {float(pelt['562.34'][4]):.0f} m; {float(pelt['31.62'][2]):.0f} → {float(pelt['562.34'][2]):.0f} por km",
+    f"rango confiable de β; {len(pelt)} valores en la grilla (celda 132)", NOTEBOOK)
+tops = [l.split() for l in cell_output(133).split("\nGROUP\n")[0].splitlines() if l.strip().startswith("31.623")][0]
+add("E14", "eda", "topes de formación con un contacto a 2 m o menos, β = 31.6",
+    f"{100 * float(tops[2]):.0f}% (azar {100 * float(tops[3]):.0f}%)", "sensibilidad frente a cortes al azar (celda 133)", NOTEBOOK)
+wt = {}
+for line in cell_output(137).splitlines():
+    parts = line.split()
+    if len(parts) == 9 and parts[0] in ("17.8", "31.6", "56.2"):
+        wt[parts[0]] = parts
+add("W04", "ventana", "medio ancho h y sensibilidad de W",
+    f"h = {float(wt['31.6'][1]):.0f}; W = {float(wt['17.8'][2]):.0f} y {float(wt['56.2'][2]):.0f} con β = 17.8 y 56.2",
+    "percentil 90 de la distancia al contacto, ponderado por pozo (celda 137)", NOTEBOOK)
+add("W05", "ventana", "hueco máximo que se interpola (G_max)", f"{rep['g_max']} filas", "representación de la Etapa 6",
+    "paralelo/etapa6/representacion.json")
 cfg7 = load("paralelo/etapa7/config.json")
 add("W03", "ventana", "campo receptivo de la CNN", f"{cfg7['campo_receptivo_cnn']} filas",
     "filas de contexto vertical que ve cada predicción", "paralelo/etapa7/config.json")
