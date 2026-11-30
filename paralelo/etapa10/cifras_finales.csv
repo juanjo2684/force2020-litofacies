@@ -90,6 +90,8 @@ P14,pliegue0,pérdida con penalización − sin penalización (CNN),"+0.008 [-0.
 P15,pliegue0,F1 macro de la CNN con α = 0 y α = 0.5 (media de 3 semillas),0.324 y 0.402,el peso por clase mejora las clases raras sin mejorar el puntaje,paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,
 P16,pliegue0,"sensibilidad de W (231 y 471 filas) frente a 339, CNN y BiLSTM",+0.0002 a +0.0093; ninguna real,"4 diferencias, IC entre -0.042 y 0.054",paralelo/etapa7/hiperparametros/sensibilidad_W.json,651156db,
 V01,evaluacion,remuestreos bootstrap por pozo,"2,000",IC 95% por percentiles,equipo/metricas.py,d9cb995e,
+V03,evaluacion,"costo de confundir arenisca con arenisca arcillosa, con lutita y con sal","2, 3.5 y 4 (máximo de la matriz 4)",matriz de penalización de FORCE 2020; el puntaje es el costo promedio con signo negativo,equipo/penalty_matrix.npy,c312481a,
+V04,evaluacion,"submatriz de penalización: arenisca, arenisca arcillosa, lutita y sal",0 2 3.5 4; 2 0 2.375 3.875; 3.5 2.375 0 4; 4 3.875 4 0,filas y columnas en ese orden,equipo/penalty_matrix.npy,c312481a,
 V02,evaluacion,contrastes de la familia declarada (Bonferroni),5,IC al 1 − 0.05/k,paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,
 I01,etapa8,suavizado semi-Markov − salida cruda (cnn_s0),0.000 (empate en 20 de 20),el criterio sin etiqueta eligió no suavizar (λ = ∞); no se adoptó,paralelo/etapa8/suavizado/contrastes_suavizado.json,f6e9058b,0.0
 I02,etapa8,error de calibración (ECE) de cnn_s0,0.025,distancia media entre confianza y acierto; 0 es perfecto; no se recalibró (T = 1),paralelo/etapa8/calibracion/calibracion.json,3dcd19ae,0.024590113316545585

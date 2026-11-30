@@ -171,6 +171,8 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | id | cifra | valor | qué mide | fuente | huella |
 |---|---|---|---|---|---|
 | V01 | remuestreos bootstrap por pozo | 2,000 | IC 95% por percentiles | `equipo/metricas.py` | `d9cb995e` |
+| V03 | costo de confundir arenisca con arenisca arcillosa, con lutita y con sal | 2, 3.5 y 4 (máximo de la matriz 4) | matriz de penalización de FORCE 2020; el puntaje es el costo promedio con signo negativo | `equipo/penalty_matrix.npy` | `c312481a` |
+| V04 | submatriz de penalización: arenisca, arenisca arcillosa, lutita y sal | 0 2 3.5 4; 2 0 2.375 3.875; 3.5 2.375 0 4; 4 3.875 4 0 | filas y columnas en ese orden | `equipo/penalty_matrix.npy` | `c312481a` |
 | V02 | contrastes de la familia declarada (Bonferroni) | 5 | IC al 1 − 0.05/k | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
 
 ### etapa8

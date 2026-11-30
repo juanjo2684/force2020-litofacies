@@ -412,6 +412,15 @@ add("P16", "pliegue0", "sensibilidad de W (231 y 471 filas) frente a 339, CNN y 
 met = src("equipo/metricas.py").read_text(encoding="utf-8")
 n_boot = int([l for l in met.splitlines() if l.startswith("N_BOOT")][0].split("=")[1])
 add("V01", "evaluacion", "remuestreos bootstrap por pozo", f"{n_boot:,}", "IC 95% por percentiles", "equipo/metricas.py")
+import numpy as np
+pen = np.load(src("equipo/penalty_matrix.npy"))
+add("V03", "evaluacion", "costo de confundir arenisca con arenisca arcillosa, con lutita y con sal",
+    f"{pen[0, 1]:g}, {pen[0, 2]:g} y {pen[0, 7]:g} (máximo de la matriz {pen.max():g})",
+    "matriz de penalización de FORCE 2020; el puntaje es el costo promedio con signo negativo", "equipo/penalty_matrix.npy")
+sub = [0, 1, 2, 7]
+add("V04", "evaluacion", "submatriz de penalización: arenisca, arenisca arcillosa, lutita y sal",
+    "; ".join(" ".join(f"{pen[i, j]:g}" for j in sub) for i in sub), "filas y columnas en ese orden",
+    "equipo/penalty_matrix.npy")
 k = load("paralelo/etapa7/comparacion/contrastes.json")["regla"].split("0.05/")[1].split(")")[0]
 add("V02", "evaluacion", "contrastes de la familia declarada (Bonferroni)", k, "IC al 1 − 0.05/k",
     "paralelo/etapa7/comparacion/contrastes.json")
