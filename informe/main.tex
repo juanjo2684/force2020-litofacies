@@ -1,7 +1,9 @@
 \documentclass[11pt,a4paper]{article}
 
 % --- PAQUETES PRINCIPALES ---
-\usepackage[spanish,es-tabla]{babel} % Idioma español
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel} % Idioma español
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -17,6 +19,10 @@
 \usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{babel}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
 
 % Configuración de enlaces
 \hypersetup{
@@ -44,10 +50,25 @@ Andrés Velasco \quad Daniel Pareja \quad Juan Morales \quad Santiago Molano \qu
 \maketitle
 
 \begin{abstract}
-\noindent El presente documento constituye el informe técnico del proyecto integrador enfocado en la predicción automática de litofacies mediante series temporales multivariadas indexadas por profundidad a partir de registros geofísicos de pozos petroleros. Utilizando el conjunto de datos estandarizado FORCE 2020 (Mar del Norte), se abordan los desafíos de dependencia secuencial vertical, desbalance de clases extremo y generalización hacia pozos no vistos. Se integra un marco metodológico estructurado que abarca análisis estadístico avanzado de series temporales, arquitecturas de aprendizaje profundo (LSTM y Transformers) y principios de MLOps para un despliegue operativo en la nube.
+\noindent Este informe evalúa si el contexto vertical mejora la predicción automática del tipo de roca (litofacies) en pozos que el modelo nunca vio. Usamos los registros de 118 pozos públicos del Mar del Norte (FORCE 2020) y reservamos 22 pozos completos para una única evaluación final. El análisis de series de tiempo fijó el contexto en 339 muestras (51.5~m). Con el mismo protocolo comparamos un modelo constante, una regresión logística sin contexto, un modelo de Markov oculto y tres redes: una CNN dilatada y una BiLSTM con contexto, y una CNN sin contexto como control. En los pozos de prueba, la CNN con contexto supera con claridad al constante (+0.386 en el puntaje de FORCE), pero no se distingue de la regresión logística (+0.050, IC~95\,\% [$-0.134$, 0.190]) ni de la misma red sin contexto (+0.0004). El contexto vertical no mostró un aporte medible en pozos nuevos. El flujo es reproducible: en AWS, las predicciones de la prueba se reprodujeron en CPU con concordancia 1.0 y el modelo quedó registrado y versionado.
 \end{abstract}
 
 \tableofcontents
+\newpage
+
+\section*{Glosario}
+\begin{description}[leftmargin=0pt, itemsep=2pt]
+\item[Litofacies.] Tipo de roca que un geólogo asigna a cada profundidad. Aquí es una de 12 clases.
+\item[Registro de pozo.] Conjunto de curvas de propiedades físicas medidas a lo largo del pozo, una muestra cada 0.152~m.
+\item[Sub-tramo.] Tramo continuo de un pozo, sin saltos de profundidad. Es la unidad sobre la que trabajan los modelos.
+\item[Contexto vertical.] Las muestras de arriba y de abajo que un modelo usa para decidir una profundidad.
+\item[Campo receptivo.] Número de muestras que influyen en una predicción de la red: 339 en la CNN con contexto y 1 en la CNN sin contexto.
+\item[Pliegue.] Grupo de pozos completos. El pliegue~0 (20 pozos) se usa para tomar las decisiones de diseño y los pliegues 1 a 4 (76 pozos) para entrenar.
+\item[Prueba.] 22 pozos que no intervinieron en ninguna decisión y se evaluaron una sola vez, al final.
+\item[Puntaje.] Métrica de FORCE 2020 con matriz de penalización: cada error cuesta según qué tan distintas son las dos rocas, de modo que confundir arenisca con arenisca arcillosa cuesta menos que confundirla con sal. Se promedia por pozo. 0 es perfecto y más alto es mejor.
+\item[Intervalo de confianza (IC~95\,\%).] Rango de valores compatibles con los datos, obtenido remuestreando pozos (bootstrap). Una diferencia es real si su IC no incluye el 0.
+\item[Huella.] Código SHA-256 que identifica un archivo. Cambia si cambia un solo byte.
+\end{description}
 \newpage
 
 % ==========================================
@@ -57,15 +78,13 @@ Andrés Velasco \quad Daniel Pareja \quad Juan Morales \quad Santiago Molano \qu
 
 \subsection{Contexto del problema}
 
-Para conocer qué hay bajo la superficie, la industria de los hidrocarburos perfora pozos, agujeros de entre unos 15 y 66 centímetros de diámetro que pueden superar los cinco kilómetros de profundidad. El subsuelo que atraviesa un pozo está formado por capas de roca apiladas unas sobre otras, depositadas a lo largo de millones de años, y cada capa tiene su propio tipo de roca y su propio espesor. Saber qué roca hay a cada profundidad es la base de decisiones como dónde se encuentra un yacimiento, cómo construir su modelo y dónde perforar el siguiente pozo.
+Saber qué roca hay a cada profundidad de un pozo es la base para decidir dónde está un yacimiento y dónde perforar el siguiente pozo. Un pozo es un agujero de 15 a 66~cm de diámetro que puede superar los cinco kilómetros de profundidad. Atraviesa capas de roca apiladas, cada una con su tipo de roca y su espesor.
 
-Para saber qué roca atraviesa un pozo existen dos vías. La más directa es recuperar cilindros de roca, llamados núcleos o testigos, pero hacerlo obliga a interrumpir la perforación y en un pozo en el mar eso resulta muy costoso, por lo que solo se toman en tramos cortos de especial interés. A lo largo de todo el pozo, la información principal proviene de herramientas que lo recorren midiendo de forma continua propiedades físicas de la roca, como su radiactividad natural, su densidad, la facilidad con que conduce la electricidad o la velocidad con que la atraviesa el sonido. Cada propiedad registrada a lo largo de la profundidad forma una curva, y el conjunto de curvas de un pozo se conoce como registro de pozo. En los datos de este proyecto hay una medición cada 0.152~m, unos 15~cm, de modo que un pozo reúne en promedio unas 12\,100 profundidades medidas (Figura~\ref{fig:contexto}).
+La roca casi nunca se observa directamente. Extraer cilindros de roca, llamados núcleos, obliga a detener la perforación y en el mar es muy costoso, así que solo se hace en tramos cortos. A lo largo de todo el pozo, la información viene de herramientas que miden de forma continua propiedades físicas de la roca: su radiactividad natural, su densidad, cuánto conduce la electricidad y qué tan rápido la atraviesa el sonido. Cada propiedad forma una curva a lo largo de la profundidad, y el conjunto de curvas de un pozo es su registro de pozo. En estos datos hay una medición cada 0.152~m, 12\,116 por pozo en promedio (Figura~\ref{fig:contexto}).
 
-Ninguna de estas curvas basta por sí sola para saber qué roca hay. Lo que permite reconocerla es su combinación, del mismo modo que un médico llega a un diagnóstico leyendo juntos varios exámenes y no uno solo. Con esa lectura, un geólogo asigna a cada profundidad un tipo de roca, como arenisca, lutita o caliza, y a ese tipo de roca interpretado lo llamamos en este documento litofacies. La decisión no se toma mirando cada medición aislada. Las capas tienen espesor, así que lo que aparece encima y debajo ayuda a distinguir si un cambio en las curvas marca el comienzo de una capa nueva o es solo una variación dentro de la misma.
+Ninguna curva identifica la roca por sí sola; la identifica su combinación, como un diagnóstico médico que lee varios exámenes a la vez. Con esa lectura, un geólogo asigna a cada profundidad un tipo de roca, como arenisca, lutita o caliza. A ese tipo de roca interpretado lo llamamos litofacies. El geólogo también mira lo que hay encima y debajo. Las capas tienen espesor, y ese contexto ayuda a decidir si un cambio en las curvas es una capa nueva o una variación dentro de la misma.
 
-Este trabajo de interpretación sigue siendo en buena parte manual. Es lento, porque cada pozo reúne miles de mediciones que se revisan tramo a tramo, y es subjetivo, porque dos especialistas pueden leer el mismo intervalo de manera distinta. Al mismo tiempo, la industria ha acumulado durante décadas los registros de un gran número de pozos. Automatizar una primera lectura, que el geólogo revise y corrija en lugar de construir desde cero, permitiría aprovechar ese volumen de información con mayor rapidez y con un mismo criterio para todos los pozos.
-
-La Figura~\ref{fig:contexto} resume el planteamiento del proyecto. El modelo recibe las curvas de un pozo y entrega el tipo de roca a cada profundidad. Como las mediciones están ordenadas a lo largo del pozo, cada pozo se trata como una serie que avanza en profundidad, del mismo modo que una serie de tiempo avanza en el tiempo. La exigencia central es que el modelo funcione en pozos que nunca vio durante su entrenamiento, porque ese es el caso real de uso, un pozo nuevo que llega sin interpretar.
+Esta interpretación es lenta y subjetiva. Cada pozo reúne miles de mediciones que se revisan tramo a tramo, y dos especialistas pueden leer el mismo intervalo de forma distinta. Una primera lectura automática, que el geólogo revise en lugar de hacerla desde cero, aplicaría el mismo criterio a todos los pozos. Solo sirve si funciona en pozos que el modelo nunca vio, porque ese es el caso real: un pozo nuevo que llega sin interpretar. La Figura~\ref{fig:contexto} resume el planteamiento. Cada pozo se trata como una serie que avanza en profundidad, igual que una serie de tiempo avanza en el tiempo, y el modelo entrega una litofacies por profundidad.
 
 \begin{figure}[htbp]
 \centering
@@ -85,12 +104,19 @@ La Figura~\ref{fig:contexto} resume el planteamiento del proyecto. El modelo rec
   \node[lab, rotate=90] at (0.020, 0.50) {Profundidad};
 \end{scope}
 \end{tikzpicture}
-\caption{Esquema ilustrativo del problema. A la izquierda, un pozo perforado desde una plataforma en el mar atraviesa capas de roca de distinto tipo y espesor, y una herramienta que lo recorre mide propiedades físicas de la roca. En el centro, cada propiedad medida forma una curva a lo largo de la profundidad, y las curvas cambian de comportamiento justo en los límites entre capas (líneas punteadas). A la derecha, el modelo recibe las curvas y entrega el tipo de roca a cada profundidad. Las capas y las curvas son ilustrativas, no corresponden a datos reales y el dibujo no está a escala. Ilustración generada con IA y rotulada por el equipo.}
+\caption{El modelo lee las curvas de un pozo y entrega el tipo de roca a cada profundidad. A la izquierda, un pozo atraviesa capas de roca de distinto tipo y espesor. En el centro, cada propiedad medida forma una curva que cambia de comportamiento en los límites entre capas (líneas punteadas). A la derecha, la litofacies predicha. Capas y curvas ilustrativas, sin escala; ilustración generada con IA y rotulada por el equipo.}
 \label{fig:contexto}
 \end{figure}
 
 \subsection{Objetivo del proyecto}
-El objetivo principal de este proyecto es implementar un sistema de aprendizaje automático secuencial y reproducible que prediga automáticamente la litofacies en cada profundidad de un pozo petrolero a partir de sus registros geofísicos. La solución busca servir como una herramienta de asistencia técnica que entregue una primera interpretación consistente para que el geólogo pueda revisar y ajustar, reduciendo los tiempos de procesamiento y evaluando su capacidad de generalizar a pozos completos nunca vistos por el modelo.
+
+El objetivo es construir y evaluar un sistema reproducible que prediga la litofacies a cada profundidad de un pozo a partir de sus registros. La pregunta central es si el contexto vertical mejora esa predicción cuando se evalúa en pozos completos que el modelo nunca vio. Cada materia responde una parte de la pregunta:
+
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Métodos estadísticos avanzados}: medir la dependencia en profundidad de las curvas, fijar con evidencia el tamaño del contexto y construir modelos de referencia, entre ellos uno que modela la persistencia de las capas (Markov oculto).
+\item \textbf{Aprendizaje profundo}: entrenar redes con y sin contexto bajo el mismo protocolo y separar qué parte de su ganancia se debe a mirar a los vecinos.
+\item \textbf{Sistemas de aprendizaje automático}: asegurar que la comparación sea válida y reproducible, con custodia de los datos, una prueba de uso único y un flujo versionado en AWS.
+\end{itemize}
 
 % ==========================================
 % 2. MARCO TEÓRICO
@@ -98,16 +124,41 @@ El objetivo principal de este proyecto es implementar un sistema de aprendizaje 
 \section{Marco Teórico}
 
 \subsection{Fundamentos de los métodos utilizados}
-La predicción de litofacies se sitúa en la intersección entre la geofísica de subsuelo y el aprendizaje profundo aplicado a datos secuenciales:
-\begin{itemize}
-    \item \textbf{Registros de pozos y litofacies:} Un registro de pozo es una serie multivariada indexada por profundidad. Una litofacies define una unidad de roca con propiedades físicas y composicionales homogéneas.
-    \item \textbf{Dependencia secuencial y contexto vertical:} A diferencia de los datos tabulares independientes, las capas de roca presentan continuidad física, ciclos sedimentarios y gradaciones. Por ende, la respuesta geofísica en una profundidad $d$ depende fuertemente del contexto vertical adyacente ($d \pm k$).
-    \item \textbf{Redes Neuronales Secuenciales y Atención:} Para capturar dependencias a corto y largo alcance, se recurre a arquitecturas de Redes Neuronales Recurrentes con memoria (LSTM) y modelos basados en mecanismos de atención (Transformers), capaces de aprender representaciones jerárquicas del contexto vertical.
-    \item \textbf{Validación cruzada por grupos (Group K-Fold):} Debido a la alta autocorrelación espacial/vertical dentro de un mismo pozo, las particiones de datos tradicionales introducen fuga de información (\emph{data leakage}). La evaluación debe realizarse aislando pozos completos en los conjuntos de validación y prueba.
-\end{itemize}
+\label{sec:fundamentos}
+
+Los métodos se presentan en el orden en que se usan: primero los que describen la dependencia en profundidad, después los modelos, del más simple al más complejo, y al final la forma de evaluarlos.
+
+\paragraph{Dependencia en profundidad.} Dos lecturas vecinas de un pozo casi siempre miden la misma capa, así que se parecen. La autocorrelación $\rho(h)$ mide ese parecido entre lecturas separadas $h$ posiciones. La autocorrelación parcial lo mide descontando las lecturas intermedias, y el espectro reparte la variación de la curva por escalas de longitud \cite{shumway2011}. Estas herramientas miden hasta dónde llega la dependencia y sirven para elegir cuánto contexto debe mirar el modelo (sección~\ref{sec:eda-descriptivo}). Para encontrar dónde cambia la roca se usa la detección de puntos de cambio PELT \cite{killick2012}, que divide un tramo en segmentos de nivel aproximadamente constante.
+
+\paragraph{Regresión logística multinomial.} Es la referencia sin contexto. Para cada fila calcula una probabilidad por clase a partir de una combinación lineal de las curvas de esa misma fila,
+\begin{equation}
+p(y_t = c \mid \mathbf{x}_t) = \frac{\exp(\boldsymbol{\beta}_c^{\top}\mathbf{x}_t)}{\sum_{k=1}^{12}\exp(\boldsymbol{\beta}_k^{\top}\mathbf{x}_t)} .
+\end{equation}
+Un modelo con contexto tiene que superarla para demostrar que mirar a los vecinos sirve.
+
+\paragraph{Modelo de Markov oculto.} Agrega a la logística la persistencia de las capas. Supone que la litofacies a lo largo del pozo es una cadena de Markov: la roca de una posición depende solo de la roca de la posición anterior, con probabilidades de transición $A_{ij} = P(y_t = j \mid y_{t-1} = i)$. Las curvas son la observación ruidosa de esa cadena oculta. Como la litofacies de los pozos de entrenamiento se conoce, el modelo es supervisado: las transiciones se cuentan en esos pozos y la probabilidad de las curvas dada la clase sale de la logística, con un exponente que regula cuánto pesa. El algoritmo hacia adelante y hacia atrás combina ambas fuentes y entrega, para cada fila, la probabilidad de cada clase usando todo el sub-tramo \cite{rabiner1989}. El modelo supone que el espesor de una capa sigue una distribución geométrica y que las transiciones son iguales en todos los pozos. La sección~\ref{sec:modelado-estadistico} muestra que aquí esos supuestos no se cumplen.
+
+\paragraph{Redes convolucionales dilatadas.} Una convolución en una dimensión desliza un filtro corto a lo largo de la profundidad y combina cada fila con sus vecinas. Al apilar capas, cada salida depende de más filas; ese alcance es el campo receptivo. En una convolución dilatada, el filtro salta posiciones: con dilatación $d$ y un filtro de tamaño 3, combina $x_{t-d}$, $x_t$ y $x_{t+d}$. Duplicar la dilatación en cada capa hace crecer el campo receptivo de forma exponencial sin perder resolución \cite{yu2016}. Con $L$ capas de filtro 3 y dilataciones $d_1, \dots, d_L$, el campo receptivo es
+\begin{equation}
+r = 1 + 2\sum_{l=1}^{L} d_l ,
+\end{equation}
+de modo que una red de pocas capas puede ver exactamente las filas que se quieran y entregar una clase por fila. La misma red con filtros de tamaño 1 tiene $r = 1$: aprende combinaciones no lineales de las curvas de cada fila, pero no ve a las vecinas. Esa red sirve de control para aislar el efecto del contexto.
+
+\paragraph{Redes recurrentes LSTM bidireccionales.} Una red recurrente recorre la secuencia fila por fila y lleva un estado que resume lo que ya vio. La LSTM agrega compuertas que deciden qué guardar y qué olvidar, lo que le permite conservar información a lo largo de muchas posiciones \cite{hochreiter1997}. La versión bidireccional recorre el sub-tramo de arriba abajo y de abajo arriba y combina los dos estados, así que cada predicción usa todo el sub-tramo \cite{graves2005}.
+
+\paragraph{Entrenamiento y regularización.} Los pesos de una red se ajustan minimizando una función de pérdida por descenso de gradiente. La retropropagación calcula ese gradiente para cada peso aplicando la regla de la cadena desde la salida hacia la entrada \cite{rumelhart1986}. La pérdida es la entropía cruzada ponderada,
+\begin{equation}
+\mathcal{L} = -\sum_{t} w_t \log p_{\theta}(y_t \mid \mathbf{x}) ,
+\end{equation}
+donde $p_{\theta}$ es la probabilidad que la red asigna a la clase correcta y el peso $w_t$ hace que cada pozo sume lo mismo, como en la métrica. Se probó además sumarle el costo esperado de los errores según la matriz de FORCE, $\lambda\sum_j p_j C_{y_t j}$, donde $C$ es la matriz de penalización. El optimizador es AdamW, que aplica el decaimiento de pesos por separado del paso de gradiente \cite{loshchilov2019}. Tres mecanismos evitan que la red memorice los pozos de entrenamiento: el decaimiento de pesos, que los empuja hacia cero; el abandono aleatorio (\emph{dropout}), que apaga neuronas al azar durante el entrenamiento \cite{srivastava2014}; y la parada temprana, que detiene el entrenamiento cuando la pérdida en el pliegue~0 deja de bajar. Cuánto generaliza el modelo se mide con la caída del puntaje entre el pliegue~0 y la prueba.
+
+\paragraph{Evaluación por pozos y bootstrap.} Las filas de un mismo pozo se parecen tanto que repartirlas al azar entre entrenamiento y prueba deja al modelo ver la respuesta en las filas vecinas. Por eso la partición es por pozos completos. La incertidumbre de una diferencia entre dos modelos se estima con bootstrap \cite{efron1979}: se remuestrean los pozos con reemplazo muchas veces, se recalcula la diferencia promedio en cada remuestreo, y el intervalo que contiene el 95\,\% central de esos valores es el IC. Se remuestrean pozos y no filas porque el pozo es la unidad independiente.
+
+\paragraph{Flujo reproducible en la nube.} Los datos se organizan por capas: crudos, curados y características, cada una con un manifiesto de huellas y un reporte de calidad. Un orquestador ejecuta los pasos en orden, y un flujo de promoción registra un modelo solo si pasa una compuerta de calidad. La sección~\ref{sec:mlops} lo describe.
 
 \subsection{Referencias}
-El desarrollo teórico y metodológico se fundamenta en la literatura especializada reciente sobre aprendizaje profundo aplicado a geociencias \cite{xie2024, carvalho2026, bormann2020, jamshidi2023, zhao2025}.
+
+El conjunto de datos es el de la competencia FORCE 2020 \cite{bormann2020, force2020repo}. Un estudio reciente propone un protocolo común para comparar modelos en este conjunto y en otro, y evalúa diez métodos, seis de ellos redes profundas, con secuencias de contexto de 1 a 50 mediciones \cite{carvalho2026}. Otros trabajos combinan transformadores y LSTM para predecir en pozos que no se usaron al entrenar \cite{xie2024}, o atacan el desbalance de clases con ensambles \cite{jamshidi2023} y con modelos de difusión y CNN de varias escalas \cite{zhao2025}. Este proyecto mide el aporte del contexto con un control directo, la misma red sin contexto entrenada igual, y evalúa una sola vez en pozos reservados.
 
 % ==========================================
 % 3. DESARROLLO METODOLÓGICO
@@ -119,38 +170,36 @@ El desarrollo teórico y metodológico se fundamenta en la literatura especializ
 \subsubsection{Definición del problema}
 \label{sec:definicion-problema}
 
-Desde el punto de vista del negocio, el problema es producir de forma automática una primera interpretación del tipo de roca a lo largo de un pozo a partir de sus registros, consistente entre pozos, que el geólogo pueda revisar en lugar de elaborar desde cero. Su valor depende de una condición que guía todo el proyecto. El sistema debe funcionar sobre pozos que no formaron parte de su entrenamiento, porque en la práctica cada pozo que llega para ser interpretado es un pozo nuevo.
+Desde el punto de vista del negocio, el problema es producir una primera interpretación del tipo de roca a lo largo de un pozo, consistente entre pozos, que el geólogo revise en lugar de hacerla desde cero. Solo tiene valor si funciona en pozos que no se usaron para entrenar.
 
-Desde el punto de vista técnico, se trata de un problema de clasificación supervisada. Es de clasificación porque la respuesta es una categoría, una de 12 clases de roca, y no un número, y es supervisada porque el modelo aprende de ejemplos cuya respuesta correcta ya se conoce, en este caso la litofacies que interpretaron geólogos en 118 pozos del Mar del Norte. Lo que lo distingue de una clasificación corriente es que los ejemplos no son independientes entre sí. Las mediciones de un pozo forman una secuencia ordenada por profundidad, y la notación de las series de tiempo describe bien esa estructura si el índice $t$ se interpreta como la posición a lo largo del pozo en lugar de un instante de tiempo.
+Desde el punto de vista técnico, es una clasificación supervisada en 12 clases. Es de clasificación porque la respuesta es una categoría y no un número. Es supervisada porque el modelo aprende de pozos cuya litofacies ya interpretaron geólogos. Lo que la distingue de una clasificación corriente es que las filas de un pozo no son independientes: forman una secuencia ordenada por profundidad.
 
 Para un pozo $w$ con $n_w$ profundidades medidas y $p$ curvas, las mediciones forman la serie multivariada
 \begin{equation}
 \mathbf{x}_{w,t} = \left(x_{w,t}^{(1)}, \dots, x_{w,t}^{(p)}\right)^{\top}, \qquad t = 1, \dots, n_w ,
 \end{equation}
-donde $x_{w,t}^{(j)}$ es el valor de la curva $j$ en la posición $t$ del pozo $w$, y dos posiciones consecutivas están separadas por 0.152~m. A cada posición le corresponde una etiqueta $y_{w,t} \in \{1, \dots, 12\}$, que es la litofacies interpretada. Un modelo punto a punto predice la etiqueta de cada profundidad usando solo las mediciones de esa misma profundidad, $\hat{y}_{w,t} = f(\mathbf{x}_{w,t})$. Un modelo con contexto vertical usa además las $h$ posiciones de arriba y las $h$ de abajo,
+donde $x_{w,t}^{(j)}$ es el valor de la curva $j$ en la posición $t$, y dos posiciones consecutivas están separadas por 0.152~m. A cada posición le corresponde una etiqueta $y_{w,t} \in \{1, \dots, 12\}$, la litofacies interpretada. Un modelo sin contexto predice cada fila solo con sus propias mediciones, $\hat{y}_{w,t} = f(\mathbf{x}_{w,t})$. Un modelo con contexto recibe el sub-tramo completo que contiene a $t$, desde su primera fila $a$ hasta la última $b$, y entrega una clase por fila,
 \begin{equation}
-\hat{y}_{w,t} = f\left(\mathbf{x}_{w,t-h}, \dots, \mathbf{x}_{w,t}, \dots, \mathbf{x}_{w,t+h}\right),
+\left(\hat{y}_{w,a}, \dots, \hat{y}_{w,b}\right) = f\left(\mathbf{x}_{w,a}, \dots, \mathbf{x}_{w,b}\right).
 \end{equation}
-de modo que observa una ventana de $W = 2h + 1$ posiciones centrada en la profundidad que se quiere clasificar. El tamaño de esa ventana no se elige por ensayo y error, sino que se deriva con evidencia estadística en el análisis exploratorio de este documento.
-% Pendiente: agregar \ref a la subsección donde se deriva W cuando exista su etiqueta.
+Cuánto contexto usa de verdad cada predicción lo fija el modelo. La CNN con contexto ve las 339 filas centradas en $t$ (51.5~m), recortadas en los bordes del sub-tramo; la BiLSTM ve todo el sub-tramo; la regresión logística y la CNN sin contexto ven solo la fila $t$. El tamaño de 339 filas se derivó del análisis exploratorio antes de entrenar cualquier modelo (sección~\ref{sec:eda-patrones}).
 
-Los modelos se ajustan con un conjunto de pozos de entrenamiento $\mathcal{W}_{\text{ent}}$ y se evalúan sobre un conjunto de pozos de prueba $\mathcal{W}_{\text{prueba}}$ que no comparte ningún pozo con el primero, $\mathcal{W}_{\text{ent}} \cap \mathcal{W}_{\text{prueba}} = \varnothing$. Ningún pozo aporta filas a más de un conjunto.
+Los modelos se ajustan con un conjunto de pozos de entrenamiento $\mathcal{W}_{\text{ent}}$ y se evalúan en un conjunto de pozos de prueba $\mathcal{W}_{\text{prueba}}$ que no comparte ningún pozo con el primero, $\mathcal{W}_{\text{ent}} \cap \mathcal{W}_{\text{prueba}} = \varnothing$.
 
-Desde el punto de vista científico, la pregunta es cuánto mejora la predicción al incorporar el contexto vertical y si esa mejora se mantiene en pozos no vistos. Responderla exige comparar, bajo un mismo protocolo de evaluación, modelos que no usan contexto con modelos que sí lo usan.
+Desde el punto de vista científico, la pregunta es si el contexto vertical mejora la predicción y si esa mejora se mantiene en pozos no vistos. Responderla exige comparar, con el mismo protocolo, modelos con y sin contexto.
 
-El problema presenta cuatro dificultades que condicionan las decisiones del proyecto.
+El problema tiene cuatro dificultades que condicionan las decisiones del proyecto:
 
-La primera es la fuerte dependencia entre profundidades vecinas. En la curva GR, que mide la radiactividad natural de la roca, la correlación entre cada medición y la siguiente, 0.152~m más abajo, es de 0.991 en el conjunto de pozos (a esta correlación de una serie consigo misma desplazada se le llama autocorrelación). Si las filas de un mismo pozo se repartieran al azar entre entrenamiento y prueba, casi cada fila de prueba tendría una vecina prácticamente idéntica en el entrenamiento, y el modelo obtendría un resultado alto sin haber aprendido a generalizar. Este fenómeno se conoce como fuga de información y es la razón por la que la partición se hace siempre por pozo completo.
-
-La segunda es el desbalance de clases. La lutita (\emph{Shale}, roca de grano muy fino formada por arcilla compactada) ocupa el 61.3\,\% de las profundidades etiquetadas, y junto con la arenisca (\emph{Sandstone}, arena compactada y cementada) y la intercalación fina de ambas (\emph{Sandstone/Shale}) suma el 88.4\,\%. Un modelo que respondiera siempre lutita acertaría seis de cada diez veces sin haber aprendido nada, por lo que el porcentaje global de aciertos no basta para medir el desempeño. Además, las clases raras se concentran en muy pocos pozos. El basamento (\emph{Basement}, roca cristalina antigua situada debajo de las capas sedimentarias) aparece en un único pozo, la sal (\emph{Halite}) en 4, la anhidrita (\emph{Anhydrite}, sulfato de calcio emparentado con el yeso) en 10 y la creta (\emph{Chalk}, carbonato muy fino y blando) en 15. Como cada pozo pertenece a un solo conjunto, no todas las clases pueden estar presentes a la vez en entrenamiento, validación y prueba.
-
-La tercera es la heterogeneidad de las mediciones. El conjunto de datos incluye 20 curvas, pero no todas se midieron en todos los pozos, porque cada operador decide qué herramientas usar según el costo y el propósito del pozo. Solo cinco curvas están presentes en los 118 pozos, ningún pozo tiene las 20 (el más completo tiene 18) y a cada pozo le faltan en promedio casi siete curvas que nunca se registraron. A esto se suman tramos sin dato dentro de curvas que sí se midieron y saltos de profundidad sin ningún registro. El modelo debe trabajar, por lo tanto, con entradas incompletas y que cambian de un pozo a otro.
-
-La cuarta es que la etiqueta es una interpretación y no una medición directa. La litofacies de referencia la asignaron geólogos, con el grado de subjetividad descrito en la introducción, y en 108 de los 118 pozos el conjunto de datos registra la confianza del intérprete en una escala de 1 a 3. El modelo aprende a reproducir esa interpretación, con sus posibles inconsistencias.
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Dependencia entre profundidades vecinas.} En los rayos gamma (\texttt{GR}), la autocorrelación entre una lectura y la siguiente es 0.991. Si las filas de un pozo se repartieran al azar entre entrenamiento y prueba, el modelo vería en entrenamiento casi la misma lectura que debe predecir, y el resultado sería engañosamente bueno.
+\item \textbf{Desbalance de clases.} La lutita (\emph{Shale}, roca de grano muy fino formada por arcilla compactada) ocupa el 61.3\,\% de las filas, y junto con la arenisca (\emph{Sandstone}) y la arenisca arcillosa (\emph{Sandstone/Shale}) suma el 88.4\,\%. Un modelo que respondiera siempre lutita acertaría en seis de cada diez filas sin aprender nada.
+\item \textbf{Curvas faltantes.} El conjunto tiene 20 curvas, pero cada operador decide cuáles medir. Solo 5 están en los 118 pozos, ningún pozo tiene más de 18 y a cada pozo le faltan en promedio 6.7 curvas que nunca se midieron.
+\item \textbf{La etiqueta es una interpretación.} La litofacies de referencia la asignaron geólogos, con la subjetividad descrita en la introducción. En 108 de los 118 pozos los datos traen la confianza del intérprete, en una escala de 1 a 3. El modelo aprende a reproducir esa interpretación, con sus inconsistencias.
+\end{enumerate}
 
 \subsubsection{Hipótesis}
 
-Las hipótesis se plantean como comparaciones entre modelos evaluados sobre pozos completos que no se usaron en el entrenamiento, con las mismas particiones y las mismas métricas para todos.
+Las hipótesis se fijaron en el informe de avance, antes de entrenar el primer modelo. Se plantean como comparaciones entre modelos evaluados en pozos completos que no se usaron para entrenar, con las mismas particiones y las mismas métricas para todos. Las secciones~\ref{sec:resultados} y~\ref{sec:conclusiones} las responden.
 
 \begin{enumerate}[label=\textbf{H\arabic*.}, leftmargin=*]
     \item Incorporar el contexto vertical, es decir, las mediciones de las profundidades vecinas, mejora la predicción del tipo de roca frente a un modelo que clasifica cada profundidad solo con sus propias mediciones.
@@ -161,48 +210,24 @@ Las hipótesis se plantean como comparaciones entre modelos evaluados sobre pozo
 
 \subsubsection{Fuentes de datos}
 
-El proyecto utiliza el conjunto de datos abierto FORCE 2020 \cite{bormann2020}, publicado para una competencia de aprendizaje automático realizada en Noruega en 2020, cuyo reto era precisamente predecir el tipo de roca a partir de registros de pozo. Reúne los registros de 118 pozos perforados en el Mar del Norte, frente a la costa noruega, junto con la litofacies que interpretaron geólogos en cada profundidad. Los registros originales provienen de la autoridad petrolera de Noruega (Sodir, antes NPD), que los publica como datos abiertos.
+Los datos son el conjunto abierto FORCE 2020 \cite{bormann2020}, publicado para una competencia de aprendizaje automático celebrada en Noruega en 2020 con el mismo reto de este proyecto. Reúne los registros de 118 pozos del Mar del Norte, frente a la costa de Noruega, con la litofacies que interpretaron geólogos a cada profundidad. Los registros originales los publica como datos abiertos la autoridad petrolera noruega (Sodir).
 
-El uso de los datos en el proyecto está permitido por sus licencias. El conjunto compilado se distribuye con licencia Creative Commons Atribución 4.0 (CC BY 4.0), que permite usarlo libremente siempre que se cite a sus autores, y los registros originales están cubiertos por la Licencia Noruega de Datos Abiertos (NOLD 2.0).
+El conjunto se distribuye con licencia Creative Commons Atribución 4.0 (CC BY 4.0), que permite usarlo citando a sus autores, y los registros originales tienen la licencia noruega de datos abiertos (NOLD 2.0). La referencia oficial es su registro en Zenodo y la copia de trabajo es el repositorio público de la competencia \cite{force2020repo}. Antes de usar los cinco archivos se comparó el tamaño y la huella de cada uno con los que publica el repositorio, y todos coincidieron.
 
-La referencia oficial del conjunto es su registro en Zenodo, con identificador DOI, y la copia de trabajo es el repositorio público de la competencia en GitHub \cite{force2020repo}, donde los datos están en archivos de texto con columnas separadas por punto y coma. El cuaderno de trabajo lee los archivos directamente desde ese repositorio cada vez que se ejecuta, sin copias manuales intermedias, para que cualquier miembro del equipo parta exactamente de los mismos datos. Antes de usarlos, se verificó su integridad comparando el tamaño en bytes y la huella digital (\emph{hash}) de cada archivo con los que reporta el propio repositorio. Una huella digital es un código calculado a partir del contenido de un archivo, que cambia por completo si se altera un solo carácter. Los cinco archivos utilizados coincidieron. El mismo repositorio conserva además los archivos originales de 71 pozos en formato LAS, el formato estándar de la industria para registros de pozo, que se consultaron solo para confirmar unidades de medida y el paso de muestreo.
-
-La competencia repartió los pozos en tres grupos, resumidos en la Tabla~\ref{tab:grupos}. En el grupo de la tabla de posiciones, las mediciones y las etiquetas venían en dos archivos separados, que se unieron por nombre de pozo y profundidad sin que quedaran filas sueltas ni duplicadas.
-
-\begin{table}[htbp]
-\centering
-\caption{Grupos de pozos definidos por la competencia FORCE 2020.}
-\label{tab:grupos}
-\begin{tabular}{llrr}
-\toprule
-\textbf{Grupo} & \textbf{Papel en la competencia} & \textbf{Pozos} & \textbf{Filas} \\
-\midrule
-\texttt{train} & entrenamiento, con etiqueta & 98 & 1\,170\,511 \\
-\texttt{hidden\_test} & prueba ciega & 10 & 122\,397 \\
-\texttt{leaderboard\_test} & prueba para la tabla de posiciones & 10 & 136\,786 \\
-\midrule
-Total & & 118 & 1\,429\,694 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Durante la competencia, las etiquetas de los dos grupos de prueba eran secretas, pero se publicaron al cerrarla, y desde entonces circulan soluciones ajustadas a esos pozos. Por eso ya no pueden funcionar como una prueba ciega. En lugar de descartarlos, los 118 pozos se reunieron en un único conjunto y el equipo define su propia partición en entrenamiento, validación y prueba, siempre por pozo completo. Una vez hecho ese reparto, el grupo de origen de cada pozo en la competencia deja de tener relevancia. Como precaución adicional, el equipo evita consultar soluciones publicadas de la competencia para los pozos que terminen en el conjunto de prueba propio.
-% Pendiente Etapa 4: \ref a la subsección del protocolo de evaluación.
+La competencia repartió los pozos en tres grupos: 98 de entrenamiento y dos grupos de prueba de 10 pozos cada uno (Tabla~\ref{tab:grupos}, Anexo~\ref{anx:datos}). Las etiquetas de prueba se publicaron al cerrar la competencia y circulan soluciones ajustadas a esos pozos, así que ya no sirven como prueba ciega. Por eso los 118 pozos se reunieron en un solo conjunto y el proyecto definió su propia partición por pozos completos: 22 pozos de prueba, reservados para una sola evaluación final, y 96 pozos para el diseño (sección~\ref{sec:evaluacion}). Como 17 de los 22 pozos de prueba estaban en el entrenamiento de la competencia, no se usaron pesos ni predicciones publicados, y la regla del proyecto fue no consultar soluciones publicadas para esos pozos.
 
 \subsubsection{Descripción y naturaleza}
 
-Los datos son estructurados, es decir, están organizados en una tabla con columnas fijas, y llegan como un único lote histórico de archivos y no como un flujo continuo de mediciones. Al reunir los tres grupos de la competencia se obtiene una tabla de 1\,429\,694 filas y 30 columnas, de unos 157~MB. Cada fila corresponde a una profundidad dentro de un pozo y contiene todas las mediciones tomadas en ella. La profundidad es la profundidad medida (MD, por sus siglas en inglés), es decir, la distancia recorrida a lo largo del pozo desde la superficie, y avanza de una fila a la siguiente en pasos de 0.152~m. Un pozo tiene en promedio unas 12\,100 filas, con extremos entre 1\,734 y 25\,131.
+Los datos son estructurados y llegan como un único lote histórico, no como un flujo continuo. La tabla tiene 1\,429\,694 filas y 30 columnas. Cada fila es una profundidad de un pozo, medida a lo largo del pozo desde la superficie en pasos de 0.152~m. Un pozo tiene en promedio 12\,116 filas, con extremos de 1\,734 y 25\,131.
 
-Aunque la tabla es una sola, contiene 118 series apiladas una debajo de otra. Para reconstruir la serie de un pozo basta agrupar por su nombre y ordenar por profundidad. Dos filas consecutivas de la tabla pueden pertenecer a pozos distintos, por lo que cualquier cálculo que dependa del orden se hace siempre dentro de cada pozo. Dentro de un mismo pozo la profundidad siempre aumenta, pero no siempre de forma continua. En 61 pozos el registro no tiene interrupciones, mientras que los otros 57 presentan entre 1 y 11 saltos, tramos en los que no se registró ninguna medición, el mayor de ellos de 269~m. Al cortar cada pozo en esos saltos se obtienen 296 tramos continuos, que son la verdadera unidad sobre la que se analizan las series.
+La tabla apila 118 series, así que todo cálculo que dependa del orden se hace dentro de cada pozo. Además, la profundidad tiene saltos donde no se midió nada. Cada salto se trata como un límite tan firme como el final del pozo, y al cortar los pozos en sus saltos quedan 296 sub-tramos, la unidad sobre la que trabajan todos los análisis y modelos.
 
-Las 30 columnas se agrupan en cinco tipos. Cinco identifican el pozo y la posición de cada fila (\texttt{WELL}, \texttt{DEPTH\_MD} y las coordenadas \texttt{X\_LOC}, \texttt{Y\_LOC} y \texttt{Z\_LOC}). Dos son categóricas y dan el nombre oficial de la unidad de roca en la nomenclatura noruega, \texttt{GROUP} con 14 categorías y \texttt{FORMATION} con 70, que es una subdivisión de la anterior. Veinte son las curvas de registro, que constituyen las entradas de los modelos (Tabla~\ref{tab:curvas}). Dos corresponden a la etiqueta, la litofacies codificada como número (\texttt{FORCE\_2020\_LITHOFACIES\_LITHOLOGY}) y la confianza del intérprete en una escala de 1 a 3 (\texttt{FORCE\_2020\_LITHOFACIES\_CONFIDENCE}). La última, \texttt{source}, la agregó el equipo para registrar el grupo de origen en la competencia.
-
-El conjunto de datos no incluye un diccionario oficial con las unidades de cada curva. Se buscó en el registro de Zenodo, en el repositorio de la competencia y en su informe técnico, sin éxito. Por eso cada unidad se estableció combinando la convención estándar de la industria con la comprobación de que los valores observados en los 118 pozos son físicamente razonables bajo esa unidad. Por ejemplo, se verificó que la porosidad neutrón viene como fracción entre 0 y 1 y no como porcentaje.
+Las columnas son la identificación y la posición de cada fila, el nombre oficial de la unidad de roca en la nomenclatura noruega (\texttt{GROUP} y \texttt{FORMATION}), las 20 curvas de registro (Tabla~\ref{tab:curvas}), la litofacies y la confianza del intérprete. No existe un diccionario oficial de unidades. Cada unidad se fijó con la convención de la industria y se comprobó que los valores de los 118 pozos fueran físicamente razonables con ella; por ejemplo, la porosidad neutrón viene como fracción entre 0 y 1 y no como porcentaje. La Figura~\ref{fig:curvas} del Anexo~\ref{anx:datos} muestra qué curvas se midieron en cada pozo.
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Curvas de registro del conjunto de datos, agrupadas según lo que describen.}
+\footnotesize
+\caption{Las 20 curvas de registro: doce describen la roca y ocho el estado del pozo o la operación de perforación.}
 \label{tab:curvas}
 \begin{tabular}{lp{8.2cm}l}
 \toprule
@@ -231,21 +256,12 @@ El conjunto de datos no incluye un diccionario oficial con las unidades de cada 
 \end{tabular}
 \end{table}
 
-No todas las curvas se midieron en todos los pozos (Figura~\ref{fig:curvas}). Solo cinco (\texttt{GR}, \texttt{RDEP}, \texttt{NPHI}, \texttt{DTC} y \texttt{RHOB}) están presentes en los 118, y otras, como \texttt{SGR}, \texttt{DCAL} o \texttt{MUDWEIGHT}, aparecen en menos de un tercio de ellos. El patrón es coherente con la práctica de la industria, en la que un paquete básico de herramientas se corre en casi todos los pozos y las más costosas o especializadas solo en algunos.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figuras/informe_curvas_por_pozo.png}
-\caption{Curvas medidas en cada pozo. Cada columna es un pozo y cada fila una curva. En azul aparecen las curvas que se midieron en ese pozo y en gris las que nunca se midieron, y a la derecha el número de pozos que tienen cada curva. Los pozos están ordenados de más a menos curvas medidas. Datos de la Etapa 1, antes de la curación.}
-\label{fig:curvas}
-\end{figure}
-
-La etiqueta distingue 12 tipos de roca. La correspondencia entre cada código numérico y su nombre se verificó contra el cuaderno oficial del repositorio de la competencia y cubre todos los códigos presentes. La Tabla~\ref{tab:clases} los describe junto con su frecuencia y el número de pozos en que aparecen.
+La etiqueta distingue 12 tipos de roca (Tabla~\ref{tab:clases}). La correspondencia entre cada código y su nombre se verificó contra el cuaderno oficial de la competencia. Las clases raras no solo tienen pocas filas: la sal aparece en 4 pozos y el basamento en uno solo, lo que limita cómo se pueden evaluar.
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Tipos de roca de la etiqueta, porcentaje de las profundidades etiquetadas y número de pozos en que aparecen.}
+\footnotesize
+\caption{Tres clases cubren el 88.4\,\% de las filas, y las más raras aparecen en muy pocos pozos: porcentaje de filas etiquetadas y número de pozos de cada clase.}
 \label{tab:clases}
 \begin{tabular}{lp{6.6cm}rr}
 \toprule
@@ -270,12 +286,380 @@ La etiqueta distingue 12 tipos de roca. La correspondencia entre cada código nu
 \subsection{Análisis Exploratorio de Datos (EDA)}
 \label{sec:eda}
 
-El análisis exploratorio tiene aquí dos propósitos. El primero es conocer los datos lo suficiente para confiar en ellos y prepararlos sin introducir información inventada. El segundo es caracterizar cómo se comportan las curvas a lo largo del pozo, para que las decisiones de diseño del modelo, en particular cuánto contexto vertical debe observar, se apoyen en evidencia estadística y no en ensayo y error. El recorrido sigue ese orden. Primero se revisa la calidad de los datos tal como vienen (sección~\ref{sec:eda-entendimiento}), luego se describen las reglas con que se corrigieron (sección~\ref{sec:eda-limpieza}), después se analiza cada curva como serie a lo largo de la profundidad (sección~\ref{sec:eda-descriptivo}) y por último se estudian las relaciones entre curvas y los cambios de roca, de donde se deriva el tamaño de la ventana de contexto (sección~\ref{sec:eda-patrones}).
-
-Todo el análisis respeta una regla que protege la validez de la evaluación posterior. Un paso puede hacerse sobre los 118 pozos solo si no usa la litofacies y no depende de qué pozos terminen en el conjunto de prueba. Cumplen esta condición el examen de las curvas, la aplicación de límites físicos, que son constantes de la naturaleza, y los cálculos que usan únicamente los datos de un pozo y se aplican a ese mismo pozo. En cambio, los cálculos que combinan información de varios pozos, como una media global para escalar una curva, se aplazan hasta después de la partición y se harán solo con los pozos de entrenamiento. Del mismo modo, ningún análisis de esta sección usa la litofacies. Las comparaciones que la requieren, como contrastar los cambios detectados en las curvas con los cambios de roca interpretados, quedan para la etapa de modelado y se harán también solo con pozos de entrenamiento. Las columnas \texttt{GROUP} y \texttt{FORMATION}, que nombran las unidades de roca pero no son la variable que se quiere predecir, sí se usan como referencia externa.
+El análisis exploratorio tiene dos propósitos. El primero es confiar en los datos y prepararlos sin inventar valores. El segundo es medir cómo se comportan las curvas a lo largo del pozo, para que el diseño del modelo, en particular cuánto contexto mira, se apoye en evidencia y no en ensayo y error. Todo el análisis cumple una regla que protege la evaluación: ningún paso usa la litofacies, y los cálculos que combinan varios pozos, como una escala global, se hicieron después de la partición y solo con los pozos de entrenamiento. El detalle está en los Anexos~\ref{anx:limpieza} (limpieza) y~\ref{anx:series} (análisis de las series).
 
 \subsubsection{Entendimiento de los datos}
 \label{sec:eda-entendimiento}
+
+Los 118 pozos tienen litofacies en todas sus filas. Los faltantes de curva se separan sin necesidad de un umbral: de las 2\,360 combinaciones de pozo y curva, 676 están completas, 796 corresponden a curvas que nunca se midieron y 888 tienen faltantes parciales, y ninguna queda cerca pero por debajo del 100\,\%. La revisión también encontró números que parecen mediciones y no lo son, como valores convencionales del tipo $-999$ que representan la ausencia de dato, y valores físicamente imposibles. De ahí salió una regla de método que se aplicó en todo el proyecto: un dato se da por verificado cuando se comprueba contra la fuente y con su precisión real, no cuando se ve bien en pantalla.
+
+\subsubsection{Preparación y limpieza}
+\label{sec:eda-limpieza}
+
+La limpieza prefiere dejar un hueco reconocible a introducir un número inventado, porque un valor inventado se ve igual que uno medido y el modelo no puede distinguirlos. Por defecto, un dato problemático se enmascaró, es decir, se convirtió en faltante. Se corrigió solo con un patrón sistemático y verificado, se marcó sin modificarlo cuando era extraño pero tenía información física, y se interpoló solo con datos reales a ambos lados y a una distancia justificada. La Tabla~\ref{tab:limpieza} del Anexo~\ref{anx:limpieza} resume las reglas y su alcance. Las reglas son funciones del cuaderno de trabajo y producen siempre el mismo resultado.
+
+Las curvas se llevaron a escalas comparables con una escala robusta, la mediana y la desviación absoluta mediana, que no se dejan arrastrar por valores extremos. Las resistividades, el factor fotoeléctrico y las velocidades de perforación pasaron antes por un logaritmo, porque en ellas importa cuántas veces cambia el valor y no cuánto. Seis curvas cuyo nivel cambia de un pozo a otro por razones ajenas a la roca se escalaron dentro de cada pozo, para que el modelo no aprenda a reconocer el pozo en lugar de la roca. El resto se escaló con una sola escala global, ajustada solo con los pozos de entrenamiento. El resultado es una tabla curada de 1\,429\,694 filas y 47 columnas, registrada con su huella.
+
+
+
+\subsubsection{Análisis descriptivo}
+\label{sec:eda-descriptivo}
+
+Cada curva se analizó como una serie a lo largo de la profundidad, con las herramientas del curso \cite{shumway2011}. El curso trabaja con una serie larga y aquí hay cientos de tramos, así que la unidad fue el tramo continuo sin faltantes, y ningún cálculo cruzó un hueco, un salto de profundidad o el límite de un pozo. La autocorrelación a distancia $h$ es
+\begin{equation}
+\hat{\gamma}(h) = \frac{1}{n}\sum_{t=1}^{n-h} (x_{t+h}-\bar{x})(x_t-\bar{x}), \qquad \hat{\rho}(h) = \frac{\hat{\gamma}(h)}{\hat{\gamma}(0)} ,
+\end{equation}
+y para combinar los tramos se sumaron sus productos antes de dividir.
+
+Las curvas de roca son muy persistentes. En los rayos gamma (\texttt{GR}), la autocorrelación vale 0.991 entre lecturas consecutivas, 0.807 a 3.8~m, 0.635 a 19~m y todavía 0.374 a 76~m (Figura~\ref{fig:acf}). Un autorregresivo de orden uno, el modelo de persistencia más simple del curso, con el mismo valor entre vecinas, predice 0.011 a 76~m: la curva real conserva un parecido que ese modelo pierde.
+
+La autocorrelación parcial, que descuenta las lecturas intermedias, se vuelve despreciable a partir de 0.9 a 1.7~m según la curva. Esa es la resolución propia de las curvas: más allá, todo el parecido se hereda en cadena. La prueba de Dickey y Fuller aumentada rechaza que \texttt{GR} sea una caminata aleatoria en el 92\,\% de los tramos y en todos los tramos largos, pero el regreso a su nivel es muy lento (mediana de $\hat{\gamma}$ de $-0.008$). El espectro, que reparte la variación por escalas, muestra que en \texttt{GR} solo el 8.6\,\% de la varianza está por debajo de 4.6~m, la escala de las capas, y el 67\,\% por encima de 76~m, la de las formaciones. Ninguna de las 12 curvas de roca muestra una meseta entre unos 5 y 100~m (Anexo~\ref{anx:series}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa3_acf_formacion.png}
+\caption{Las curvas de roca siguen pareciéndose a sí mismas a decenas de metros: autocorrelación agregada de las 12 curvas que describen la roca, en función de la distancia entre lecturas (escala logarítmica). La línea continua es la autocorrelación agregada sobre los tramos de al menos 2\,000 posiciones, la discontinua es la mediana entre pozos y la banda contiene el 80\,\% central de los pozos. Las resistividades y el factor fotoeléctrico están en escala logarítmica.}
+\label{fig:acf}
+\end{figure}
+
+La consecuencia para el diseño es directa. No existe una distancia a partir de la cual las lecturas dejen de parecerse, como la meseta de un variograma, así que el contexto del modelo no puede fijarse como la distancia a la que se pierde la correlación. Hace falta un criterio explícito, basado en dónde cambia la roca.
+
+\subsubsection{Identificación de patrones relevantes}
+\label{sec:eda-patrones}
+
+\paragraph{Relación entre curvas.} Tal como se registran, las curvas están muy correlacionadas; entre la densidad y la lentitud del sonido la correlación llega a $-0.795$. Casi todo es el cambio lento de formación que comparten. Después del preblanqueo del libro guía \cite[Ej.~5.7]{shumway2011}, que deja solo las variaciones nuevas de cada posición, ninguna correlación entre las cinco curvas núcleo supera 0.138 en valor absoluto. A escala de capa las curvas son complementarias, no redundantes. Ninguna causa a otra: todas responden a la misma roca.
+
+\paragraph{Dónde cambia la roca.} Un contacto entre capas aparece en los registros como un escalón simultáneo en varias curvas. Para localizarlos sin usar la etiqueta se usó la detección de puntos de cambio PELT \cite{killick2012}, que busca los cortes $\tau_1, \dots, \tau_m$ que minimizan
+\begin{equation}
+\sum_{j=0}^{m} \; \sum_{t=\tau_j+1}^{\tau_{j+1}} \lVert \mathbf{x}_t - \bar{\mathbf{x}}_j \rVert^2 \; + \; \beta\, m ,
+\label{eq:pelt}
+\end{equation}
+donde $\mathbf{x}_t$ reúne las cinco curvas núcleo y $\bar{\mathbf{x}}_j$ es su promedio en el segmento $j$. Cada corte reduce el desajuste y cuesta $\beta$; con $\beta$ pequeño el método marca muchas capas delgadas y con $\beta$ grande solo los cambios mayores, como un geólogo que describe un pozo con más o menos detalle. Se aplicó a 150 tramos de 103 pozos, con un segmento mínimo de 8 filas (1.2~m) y una grilla de 13 valores de $\beta$ fijada antes de ver resultados. En el rango confiable, el espesor mediano de los segmentos pasa de 6.2 a 62~m y los contactos de 70 a 8 por kilómetro, sin ninguna meseta (Figura~\ref{fig:puntos-cambio}). La estratificación es jerárquica y no tiene un espesor de capa típico. Los contactos son reales: con $\beta = 31.6$, el 79\,\% de los topes de formación que trae el conjunto tiene un contacto detectado a 2~m o menos, frente al 24\,\% que se lograría con cortes al azar.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa3_puntos_cambio.png}
+\caption{No hay un espesor de capa preferido, y los contactos detectados coinciden con los topes geológicos mucho más que al azar: puntos de cambio conjuntos de las cinco curvas núcleo. Izquierda, espesor de los segmentos entre contactos (mediana y rango entre los percentiles 10 y 90) en función de la penalización $\beta$, en escala logarítmica. La franja gris marca el rango confiable. No aparece un espesor de capa preferido. Derecha, cuánto superan al azar los contactos detectados al compararlos con los topes de formación y de grupo interpretados en el conjunto de datos, con una tolerancia de 2\,m.}
+\label{fig:puntos-cambio}
+\end{figure}
+
+\paragraph{Tamaño de la ventana.} El criterio adoptado es que la ventana centrada en una fila contenga al menos un contacto en el 90\,\% de las filas. Una ventana que no alcanza ningún contacto solo ve el interior de una capa homogénea; una que siempre ve muchos crece sin necesidad. Se calculó para cada fila la distancia al contacto más cercano con $\beta = 31.6$, se ponderó cada fila para que todos los pozos pesen lo mismo y se tomó el percentil 90. El resultado es un medio ancho de 169 filas, es decir, $W = 339$ filas (51.5~m), con 231 y 471 filas como sensibilidad ($\beta = 17.8$ y 56.2). El nivel de 90\,\%, el valor de $\beta$, la ponderación y el tratamiento de los bordes se fijaron antes de ver la distribución de distancias (Anexo~\ref{anx:series}).
+
+\paragraph{Hueco máximo que se interpola.} Por la misma evidencia, el hueco interior más largo que se rellena con una recta entre sus vecinos es de 8 filas (1.2~m), la resolución de las curvas: un hueco de ese tamaño no puede esconder un contacto que el análisis sea capaz de resolver. La Tabla~\ref{tab:escala-vertical} resume las escalas encontradas.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{La estratificación no tiene una escala única; la resolución de las curvas fija el piso y el criterio de contactos fija la ventana: escalas verticales del análisis exploratorio.}
+\label{tab:escala-vertical}
+\begin{tabular}{p{5.2cm}p{4.2cm}p{4.8cm}}
+\toprule
+\textbf{Escala} & \textbf{Valor} & \textbf{Evidencia} \\
+\midrule
+Resolución propia de las curvas & 0.9 a 1.7\,m & Autocorrelación parcial y espectro \\
+Escala mínima con información compartida entre curvas & 1.2\,m & Coherencia nula por debajo \\
+Longitud máxima de interpolación ($G_{\max}$) & 1.2\,m (8 filas) & Resolución de las curvas \\
+Espesor típico de capa & Sin escala única, mediana de 6 a 62\,m & Puntos de cambio sin meseta y espectro sin escala dominante \\
+Escala que mejor recupera los límites geológicos & 6 a 9\,m de espesor mediano & Comparación con topes de formación y de grupo \\
+Distancia de una muestra al contacto más cercano & Mediana de 5\,m, percentil 90 de 24.5 a 25.7\,m & Contactos con $\beta = 31.6$ \\
+Ventana del modelo ($W$) & 51.5\,m (339 filas) & Contacto en el 90\,\% de las muestras \\
+Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modelado}
+\label{sec:modelado}
+
+Todos los modelos se entrenan con los pliegues 1 a 4 (76 pozos) y se comparan en el pliegue~0 (20 pozos) con la misma métrica. Las decisiones de diseño se tomaron solo con el pliegue~0, y la prueba se usó una vez, al final (sección~\ref{sec:evaluacion}). Cada decisión de modelado se escribió antes de ver su resultado, en un documento de prerregistro con fecha.
+
+\subsubsection{Métodos Estadísticos y Líneas Base}
+\label{sec:modelado-estadistico}
+
+\paragraph{Modelos de referencia.} El modelo constante responde siempre lutita, la clase más frecuente en los pozos de entrenamiento. Es el piso: cualquier modelo útil tiene que superarlo. La regresión logística multinomial usa las 14 curvas escaladas y una marca de faltante por curva, con la escala ajustada dentro de cada pliegue y una regularización L2 elegida por validación cruzada anidada. No ve contexto. En la validación cruzada de los 96 pozos obtiene $-0.920$ frente a $-1.221$ del constante, una mejora de 0.30 en el puntaje.
+
+El modelo de Markov oculto agrega a la logística la persistencia de las capas. Se probaron dos formas de combinar la logística con la cadena: la prevista (A), que divide la probabilidad de la logística por la proporción de cada clase, y una variante (B), registrada antes de evaluarla. En la validación cruzada, A obtiene $-1.108$ y B $-0.930$: \textbf{ninguna supera a la logística sin contexto}, que obtiene $-0.920$.
+
+\paragraph{Supuestos e interpretación.} La razón está en los supuestos de la cadena de Markov, que se contrastaron con la etiqueta de los pliegues 1 a 4:
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Homogeneidad.} La cadena supone las mismas transiciones en todos los pozos. La permanencia media en lutita, arenisca y arenisca arcillosa es de 9.6, 4.2 y 3.0~m, pero entre pozos varía de 4 a 8 veces.
+\item \textbf{Espesor geométrico.} La cadena supone que el espesor de una capa sigue una distribución geométrica, cuyo coeficiente de variación es cercano a 1. En las cinco clases con más capas está entre 2.1 y 3.7: hay más capas delgadas y más capas muy gruesas de las que la cadena admite.
+\item \textbf{Memoria de orden 1.} La cadena olvida rápido. A 25.7~m, la probabilidad de seguir en la misma clase es 0.69 en la etiqueta y 0.41 según la cadena.
+\end{itemize}
+El Markov oculto aplica a todos los pozos una persistencia promedio que no describe a ninguno, y la información de continuidad que intenta agregar ya está en buena parte en las curvas, que son muy persistentes (sección~\ref{sec:eda-descriptivo}). Un modelo semi-Markov, con espesores explícitos, se probó más tarde como suavizado de las redes y tampoco mejoró el puntaje (sección~\ref{sec:resultados}).
+
+\subsubsection{Aprendizaje Profundo}
+
+\paragraph{Preparación de los datos.} Las redes reciben 43 canales por fila: las 14 curvas escaladas, una marca de faltante y una de valor interpolado por curva, y una marca de fila real. Los huecos interiores de hasta 8 filas se interpolan; el resto de los faltantes queda en cero y señalado. Para entrenar, cada sub-tramo se corta en recortes de 339 filas con paso 169, 5\,563 en total, y cada recorte recibe 169 filas de contexto real a cada lado, que la red lee pero no puntúa. Ningún recorte cruza el límite de un sub-tramo ni de un pozo. Al predecir, la red recibe el sub-tramo completo, y una verificación con pesos aleatorios confirmó que las dos formas dan el mismo resultado salvo error de redondeo. Así, cada fila se predice una sola vez y con todo su contexto disponible.
+
+\paragraph{Arquitecturas.} Se compararon dos redes con contexto (Tabla~\ref{tab:arquitecturas}). La CNN dilatada tiene 8 bloques residuales con dilataciones 1, 2, 4, 8, 16, 32, 64 y 42, elegidas para que su campo receptivo sea exactamente $W = 339$ filas. La BiLSTM tiene 2 capas de 64 unidades por dirección y ve todo el sub-tramo. Como control se entrenó la misma CNN con filtros de tamaño 1: tiene la misma profundidad y el mismo entrenamiento, pero no ve a las vecinas. La diferencia entre la CNN y su control es el aporte del contexto vertical; la diferencia entre el control y la logística es el aporte de modelar relaciones no lineales entre curvas. No se probó un transformador.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Los tres modelos profundos comparten la preparación y el entrenamiento; solo cambia cuánto contexto ven.}
+\label{tab:arquitecturas}
+\begin{tabular}{p{3.1cm}p{5.2cm}p{2.6cm}p{2.9cm}}
+\toprule
+\textbf{Modelo} & \textbf{Estructura} & \textbf{Contexto} & \textbf{Papel} \\
+\midrule
+CNN dilatada & 8 bloques residuales, ancho 64, dropout 0.1 & 339 filas (51.5~m) & candidata \\
+BiLSTM & 2 capas $\times$ 64 por dirección, dropout 0.2 & sub-tramo completo & candidata \\
+CNN sin contexto & la misma CNN con filtros de tamaño 1 (37\,900 parámetros) & 1 fila & control, nunca candidata \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Función de pérdida y optimización.} La pérdida es la entropía cruzada ponderada de la sección~\ref{sec:fundamentos}. El peso de cada aparición de una fila combina tres factores: uno por solapamiento de recortes, para que cada fila sume lo mismo; uno por pozo, para que cada pozo sume lo mismo, como en la métrica; y uno por clase. El optimizador es AdamW con tasa de aprendizaje 0.001 y decaimiento de pesos 0.01, en lotes de 32 recortes y con el gradiente recortado a norma 1.
+
+\paragraph{Estrategia de entrenamiento.} El entrenamiento se detiene cuando la pérdida en el pliegue~0, promediada por pozo, no mejora en 8 épocas seguidas, con un máximo de 60. Cada arquitectura se entrenó con 3 semillas, y la semilla 0 se fijó como candidata antes de entrenar, para no elegir la mejor semilla mirando el pliegue~0. Tres variantes se probaron con contrastes declarados de antemano, y ninguna se adoptó porque ninguna mejoró el puntaje de forma real:
+\begin{itemize}[itemsep=2pt]
+\item Sumar a la pérdida el costo esperado de los errores según la matriz de FORCE: $+0.008$, IC [$-0.037$, 0.048].
+\item Dar más peso a las clases raras ($\alpha = 0.5$): $-0.009$, IC [$-0.059$, 0.034]. Sube el F1 macro de 0.324 a 0.402, es decir, encuentra mejor las clases raras, pero la métrica principal no lo premia porque esas clases ocupan pocas filas.
+\item Cambiar $W$ a 231 o 471 filas: diferencias entre +0.0002 y +0.0093, ninguna real. El resultado no depende de la elección exacta de $W$.
+\end{itemize}
+
+\subsubsection{Evaluación}
+\label{sec:evaluacion}
+
+\paragraph{Partición.} Los 118 pozos se dividieron una sola vez, por pozos completos: 22 de prueba y 96 de diseño repartidos en 5 pliegues. El pliegue~0 (20 pozos) es la validación fija y los pliegues 1 a 4 (76 pozos) son el entrenamiento. La partición se estratificó por presencia de clase en cada pozo, para que las clases raras aparezcan en entrenamiento y en prueba, y se fijó con una semilla antes de entrenar cualquier modelo.
+
+\paragraph{Métricas.} La métrica principal es el puntaje de la competencia FORCE 2020: cada fila mal clasificada cuesta según una matriz de penalización que castiga menos las confusiones entre rocas parecidas, y el puntaje se promedia primero dentro de cada pozo y luego entre pozos. Así, un pozo largo no pesa más que uno corto, que es lo que importa cuando el sistema se usa pozo por pozo. Como métricas complementarias se reportan el F1 macro, que da el mismo peso a cada clase, y la exactitud.
+
+\paragraph{Prueba de uso único.} La etiqueta de los 22 pozos de prueba se guardó en un archivo sellado, al que solo se accedía con una función que registra cada uso, y un revisor automático comprobaba que ningún cuaderno la leyera. Antes de abrirla se declararon por escrito la lista cerrada de modelos, los contrastes y los rangos esperados, y unas alarmas de fuga: un resultado demasiado bueno se investigaría antes de reportarlo. La prueba se evaluó una sola vez.
+
+\paragraph{Comparación de enfoques.} Dos modelos se comparan por la diferencia de sus puntajes en los mismos pozos. El IC~95\,\% de esa diferencia se obtiene con 2\,000 remuestreos de pozos (bootstrap). La diferencia es \emph{real} si el IC excluye el 0, y \emph{robusta} si también lo excluye el IC corregido por haber hecho 5 contrastes a la vez (Bonferroni). Este criterio evita declarar ganador a un modelo por una diferencia que el azar de qué pozos se evaluaron podría producir.
+
+% ==========================================
+% 4. TECNOLOGÍA - SISTEMAS DE ML (MLOps)
+% ==========================================
+\section{Tecnología - Sistemas de Aprendizaje Automático (MLOps)}
+\label{sec:mlops}
+
+El proyecto usa dos entornos. El trabajo experimental de las Etapas 1 a 8 corrió en Google Colab, con los datos en Google Drive y todo versionado con huellas, git y MLflow. El flujo de producción de la Etapa 9 corre en AWS con el patrón del curso: capas de datos en S3, procesamiento orquestado y un flujo de promoción del modelo con compuerta de calidad (Figura~\ref{fig:arquitectura}). La etiqueta de los 22 pozos de prueba nunca salió de la carpeta del custodio.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa9_arquitectura.png}
+\caption{Los datos pasan por capas con controles, y el modelo solo se registra y publica si pasa la compuerta y sus predicciones se validan: arquitectura del flujo en AWS (Etapa 9).}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Datos}
+
+La ingesta es por lotes. FORCE 2020 es un lote histórico, y un pozo nuevo llega como un archivo completo, no como un flujo continuo. En S3 hay una capa por estado del dato: \texttt{raw} (las curvas públicas, leídas sin las columnas de litofacies), \texttt{curated}, \texttt{features}, \texttt{models} y \texttt{predictions}. Cada ejecución deja su manifiesto de huellas y su reporte de calidad, identificados por la ejecución (\texttt{run\_id}). Un control sobre todo el bucket verifica que ningún objeto contenga la etiqueta de los pozos de prueba.
+
+\subsection{Procesamiento}
+
+La preparación es la de las Etapas 2 y 6, escrita en pandas y NumPy; los recortes de entrenamiento se arman al vuelo en PyTorch porque el conjunto cabe en memoria. En AWS, dos trabajos de Glue orquestados por Step Functions convierten \texttt{raw} en \texttt{curated} y \texttt{curated} en \texttt{features}, con controles que bloquean la publicación si algo falla. La ejecución terminó con todos los controles cumplidos y produjo los 296 sub-tramos.
+
+Hay una desviación declarada. La curación de la Etapa 2 no se reimplementó en Glue, porque incluye correcciones manuales del potencial espontáneo repartidas en el cuaderno. El trabajo \texttt{curated} valida y publica las curvas que curó el custodio (sin etiqueta, 118 pozos, mismas claves que \texttt{raw}) y reporta qué cambió la curación en cada curva. La consecuencia es que un pozo nuevo en su formato original todavía no recorre el flujo completo sin ese paso (sección~\ref{sec:limitaciones}).
+
+\subsection{Entrenamiento}
+
+Las redes se entrenaron en Colab con una GPU. Cada corrida tardó entre 0.7 y 5.1 minutos, así que el costo de cómputo no justificó entrenar en la nube. Todas las corridas de las Etapas 5 a 9 quedaron en MLflow con su configuración, sus métricas, las huellas de sus entradas y sus artefactos. Las corridas de diseño llevan la marca \texttt{oficial = false} y la evaluación de la prueba la marca \texttt{uso\_prueba = true}, de modo que el registro distingue lo exploratorio de lo reportado. En AWS el modelo no se reentrena: se empaqueta tal como quedó registrado.
+
+\subsection{Almacenamiento}
+
+Los datos y los modelos se guardan como archivos Parquet, JSON y pesos de PyTorch, cada uno con su huella SHA-256 en un manifiesto. Como un cambio de un solo byte cambia la huella, cada resultado queda atado a la versión exacta de los datos y del código que lo produjo. El código vive en GitHub; la base de MLflow y sus artefactos, en Drive; y en AWS, el bucket está versionado, cifrado y sin acceso público. El modelo se registra en el Model Registry de SageMaker con una clave idempotente, la huella del paquete más la versión del código, para que registrar dos veces lo mismo no cree una versión nueva.
+
+\subsection{Despliegue}
+
+La estrategia es la inferencia por lotes, sin un servicio encendido. Un pozo se interpreta completo y una vez, después de perforado, así que no necesita respuestas en milisegundos y un servicio permanente solo agregaría costo. El flujo de promoción de SageMaker reevalúa el modelo en el pliegue~0, exige que supere a la logística y al constante, predice con Batch Transform los pozos de prueba sin su etiqueta, valida esas predicciones, registra el modelo, publica y aprueba. Si un paso falla, no se registra ni se publica nada.
+
+La ejecución reprodujo el diseño con exactitud. La reevaluación dio $-0.6365736464803491$, el mismo valor de la Etapa 7 con todos sus decimales, y las predicciones de prueba hechas en CPU coincidieron con las hechas en GPU (concordancia 1.0, diferencia máxima de probabilidad 5.4e-7). El modelo quedó registrado y aprobado como \texttt{force2020-litofacies/1}. El crédito consumido fue USD 0 de 50, y al cierre quedaron 142 objetos en el bucket y ningún recurso con costo por hora. La compuerta usa el pliegue~0, que ya se usó en el diseño, así que es un control de integridad del paquete y no una estimación de desempeño; esa es la de la prueba.
+
+\paragraph{Consideraciones de uso.} Cada invocación procesa un pozo completo en una instancia con CPU (\texttt{ml.m5.large}). Para más pozos basta agregar instancias, porque los pozos son independientes; no se hicieron pruebas de carga.
+
+\paragraph{Monitoreo y reentrenamiento.} Sin etiqueta, el plan vigila en cada lote de pozos nuevos cuatro señales: la proporción del espesor con confianza baja (alerta si un pozo pasa del 40\,\%; en el pliegue~0 fue 22\,\% y en la prueba 24\,\%), la ausencia de \texttt{NPHI} o \texttt{PEF}, que son las curvas con más peso en la decisión, la fracción de valores recortados o interpolados frente a la de entrenamiento, y el costo esperado según las propias probabilidades del modelo. La referencia para juzgar la generalización es la caída medida entre pozos vistos y no vistos, de $-0.170$: una caída mayor en pozos nuevos etiquetados indicaría que los pozos nuevos son distintos de los de entrenamiento. El modelo se reentrena con la misma configuración cuando lleguen al menos 10 pozos etiquetados nuevos, y el candidato pasa la misma compuerta con esos pozos antes de registrarse como versión nueva. El plan está documentado pero no implementado como servicio.
+
+\subsection{Aplicación}
+
+El sistema se consume como archivo. Cada ejecución publica en S3 un Parquet con una fila por profundidad: el pozo, la profundidad, la litofacies predicha, la probabilidad de cada clase y el nivel de confianza de la capa predicha a la que pertenece la fila (alto, medio o bajo), junto con su reporte de validación. Está pensado para que el geólogo revise primero las capas de confianza baja, que concentran el error (sección~\ref{sec:resultados}).
+
+% ==========================================
+% 5. RESULTADOS
+% ==========================================
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Análisis de desempeño}
+
+La Tabla~\ref{tab:resultados} y la Figura~\ref{fig:resultados} muestran los cinco modelos de la lista cerrada en el pliegue~0 y en la prueba. El puntaje es negativo porque mide un costo: 0 sería perfecto y más alto es mejor.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Las redes ganan con claridad en el pliegue~0, pero en los 22 pozos de prueba quedan dentro del intervalo de la logística: puntaje por pozo con IC~95\,\% y F1 macro en la prueba.}
+\label{tab:resultados}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Modelo} & \textbf{Pliegue 0 (20 pozos)} & \textbf{Prueba (22 pozos)} & \textbf{F1 macro, prueba} \\
+\midrule
+CNN con contexto & $-0.637$ [$-0.730$, $-0.547$] & $-0.807$ [$-1.030$, $-0.622$] & 0.356 \\
+BiLSTM & $-0.692$ [$-0.836$, $-0.570$] & $-0.843$ [$-1.045$, $-0.666$] & 0.264 \\
+CNN sin contexto & $-0.682$ [$-0.808$, $-0.566$] & $-0.807$ [$-0.996$, $-0.653$] & 0.295 \\
+Regresión logística & $-0.820$ [$-1.018$, $-0.652$] & $-0.857$ [$-1.013$, $-0.720$] & 0.254 \\
+Constante & $-1.072$ [$-1.289$, $-0.888$] & $-1.192$ [$-1.421$, $-0.984$] & 0.086 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/etapa10_pliegue0_prueba.png}
+\caption{La ventaja de las redes medida en el diseño se redujo en pozos no vistos: puntaje por pozo de cada modelo, con su IC~95\,\%, en el pliegue~0 y en la prueba.}
+\label{fig:resultados}
+\end{figure}
+
+\paragraph{En el diseño.} Las redes superan con claridad a los modelos de referencia en el pliegue~0. La CNN con contexto mejora a la logística en +0.184 (IC [0.053, 0.334], gana en 14 de 20 pozos) y la BiLSTM en +0.128 (IC [0.032, 0.226]); las dos diferencias son reales y robustas. Pero casi toda la ganancia la consigue también la CNN sin contexto, que supera a la logística en +0.141 (IC [0.018, 0.277]). Lo que agrega el contexto es +0.033 (IC [0.007, 0.064]): una diferencia real, pero no robusta. La CNN y la BiLSTM no se distinguen entre sí (+0.035, IC [$-0.008$, 0.087]).
+
+\paragraph{En la prueba.} En los 22 pozos no vistos la CNN con contexto sigue muy por encima del constante: +0.386 (IC [0.255, 0.524]), gana en 20 de 22 pozos y la diferencia es robusta. Frente a la logística, la diferencia es +0.050 con IC [$-0.134$, 0.190]. La CNN gana en 16 de 22 pozos, pero el intervalo incluye el 0, así que la diferencia no es real. Frente a la misma red sin contexto, la diferencia es +0.0004 (IC [$-0.153$, 0.120]), es decir, ninguna. En pozos no vistos y con este número de pozos, no se pudo demostrar que el contexto vertical aporte ni que las redes superen a la logística. La CNN sí reconoce mejor las clases menos frecuentes: su F1 macro en la prueba es 0.356 frente a 0.254 de la logística, una comparación descriptiva, sin intervalo.
+
+\paragraph{Generalización.} Del pliegue~0 a la prueba, la CNN cae $-0.170$ y la logística solo $-0.037$. Una parte de la caída es común: los pozos de prueba son algo más difíciles, y hasta el constante cae $-0.121$. Otra parte es optimismo del diseño: la CNN se detuvo en la época 3 de 11 mirando la pérdida del pliegue~0, y esa sola elección explica un optimismo de 0.039. El resto indica que la ventaja aprendida en el diseño no se trasladó completa a pozos nuevos. No hay señales de fuga: ninguna de las 3 alarmas prerregistradas se activó y se cumplieron 11 de las 12 predicciones escritas antes de abrir la prueba.
+
+\subsection{Interpretación de resultados}
+
+Esta sección analiza la CNN con contexto en el pliegue~0, el modelo elegido para el despliegue. Ningún análisis usó la etiqueta de prueba más allá de la evaluación única.
+
+\paragraph{Dónde está el error.} El 66\,\% del puntaje perdido está en el continuo arenisca, arenisca arcillosa y lutita, y el 40\,\% en un solo par, arenisca arcillosa y lutita, en los dos sentidos (Figura~\ref{fig:descomposicion}). Es el par menos separable con estas curvas: la mejor curva por sí sola distingue arenisca arcillosa de lutita con un área bajo la curva ROC de 0.81 (porosidad neutrón), mientras que arenisca y lutita se separan con 0.95 (rayos gamma). La arenisca arcillosa es, por definición, una intercalación de las otras dos, así que su frontera con la lutita es la más difusa de la clasificación. La logística ya concentraba ahí el 60.5\,\% de su error.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa8_2_descomposicion.png}
+\caption{El error se concentra en la frontera entre arenisca arcillosa y lutita, y ahí la CNN gana y pierde frente a la logística: porcentaje del puntaje perdido por pareja de roca real y predicha (izquierda) y diferencia con la logística (derecha), pliegue~0.}
+\label{fig:descomposicion}
+\end{figure}
+
+\paragraph{Dónde está la ventaja.} El error de cada modelo se dividió en cuatro tipos: capas delgadas perdidas, contactos corridos, capas cortas inventadas y confusiones sostenidas a lo largo de una capa (Figura~\ref{fig:tipologia}). En la CNN pesan 19, 18, 8 y 56\,\% de su pérdida. Las capas delgadas y los contactos cuestan casi lo mismo en todos los modelos: ninguno resuelve mejor que otro lo que ocurre por debajo de la resolución de las curvas. El 78\,\% de la ventaja de la CNN sobre la logística está en las confusiones sostenidas, es decir, en reconocer mejor la roca de una capa completa. Lo único que el contexto mejora de forma visible son las capas cortas inventadas, cuyo costo baja de 0.109 en la red sin contexto a 0.046 en la red con contexto. Un suavizado semi-Markov sobre las predicciones, que imponía espesores realistas, no cambió el puntaje y no se adoptó.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa8_2_tipologia.png}
+\caption{La ventaja de las redes está en las confusiones sostenidas, no en las capas delgadas ni en los contactos: pérdida de cada modelo dividida por tipo de error, pliegue~0.}
+\label{fig:tipologia}
+\end{figure}
+
+\paragraph{Qué curvas pesan.} Para medir el peso de cada curva se ocultó como si nunca se hubiera medido y se recalculó el puntaje. Sin porosidad neutrón (\texttt{NPHI}) el puntaje cae $-0.246$ (IC [$-0.345$, $-0.146$]), una caída robusta; sin factor fotoeléctrico (\texttt{PEF}) cae $-0.042$ (IC [$-0.076$, $-0.004$]), real pero no robusta. Es coherente con el error: la porosidad neutrón es la curva que mejor separa la arenisca arcillosa de la lutita.
+
+\paragraph{Confianza.} Las probabilidades de la CNN están casi calibradas (error de calibración 0.025), así que no se recalibraron. Su confianza por capa sirve para priorizar la revisión: las capas de confianza baja son el 24\,\% del espesor y concentran el 51\,\% del costo del error, y revisar el 20\,\% del espesor menos confiable encuentra el 43\,\% de ese costo, frente al 20\,\% que encontraría una revisión al azar. En la prueba la distribución de la confianza se mantuvo: 55, 21 y 24\,\% de las filas en confianza alta, media y baja, frente a 52, 26 y 22\,\% en el pliegue~0.
+
+\subsection{Limitaciones}
+\label{sec:limitaciones}
+
+Lo que el trabajo no cubre o no pudo establecer:
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Tamaño de la prueba.} Con 22 pozos, los intervalos son anchos; una ventaja de la CNN sobre la logística del orden de la medida en el diseño podría existir y no ser detectable.
+\item \textbf{Contexto vertical.} Su aporte se midió en el diseño (+0.033) y no se confirmó en la prueba. La conclusión es que no se demostró, no que no exista.
+\item \textbf{Ventana.} Con la etiqueta de los pliegues 1 a 4, el mismo criterio de la sección~\ref{sec:eda-patrones} da 563 filas (IC [431, 741]), fuera del rango usado. $W$ no se cambió, y la sensibilidad de 231 y 471 filas no mostró efecto.
+\item \textbf{Modelos.} No se probaron transformadores ni aumentación de datos.
+\item \textbf{Flujo en AWS.} La curación de la Etapa 2 no corre en AWS: un pozo nuevo en su formato original no recorre todo el flujo, y las correcciones manuales del potencial espontáneo son una tabla de configuración que un pozo nuevo no tendría. El entrenamiento tampoco corre en AWS.
+\item \textbf{Operación.} El monitoreo es un plan, no un servicio. No hay integración continua, pruebas de carga ni API: el consumo es un archivo. La reutilización del registro idempotente, corregida después de la primera ejecución, no se volvió a comprobar en AWS.
+\item \textbf{Modelo reentrenado.} Un modelo reentrenado con los 118 pozos no tendría pozos de prueba y quedaría sin evaluar.
+\end{enumerate}
+
+Lo supuesto y no verificado: que los valores altos de \texttt{PEF} se deban a la barita del lodo, que la resolución de 1~m de las curvas corresponda al volumen que mide cada herramienta, y que las señales del plan de monitoreo detecten a tiempo un cambio en los pozos nuevos.
+
+% ==========================================
+% 6. CONCLUSIONES
+% ==========================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+La pregunta del proyecto era si el contexto vertical mejora la predicción del tipo de roca cuando se evalúa en pozos completos no vistos. Con los 22 pozos de prueba, no se pudo demostrar. La CNN con contexto supera con claridad al modelo constante, pero no se distingue de una regresión logística sin contexto ni de la misma red sin contexto. En el diseño, la ventaja de las redes sobre la logística sí fue real, y casi toda se debió a modelar relaciones no lineales entre las curvas, no a mirar a los vecinos. Por eso H1 (el contexto mejora la predicción) queda apoyada en el pliegue~0 y sin confirmar en la prueba, y H2 (las redes aprovechan el contexto mejor que los modelos estadísticos) queda sin confirmar: en el diseño las redes superan a la logística, pero en los pozos nuevos no se distinguen de ella.
+
+\subsection{Aportes del proyecto}
+
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Un resultado negativo confiable.} La partición por pozos completos, la prueba sellada de uso único y el prerregistro de cada decisión hacen creíble un resultado que no favorece a las redes. Sin esos controles, la cifra que se habría reportado es la del pliegue~0, que sobreestimaba la ventaja.
+\item \textbf{Un control que separa el contexto de la no linealidad.} Entrenar la misma red con un campo receptivo de una sola fila mostró de dónde viene la ganancia. Es una comparación barata, de minutos, que conviene repetir antes de atribuirle una mejora al contexto vertical.
+\item \textbf{Decisiones de diseño con evidencia estadística.} El análisis de series mostró que no existe una distancia de independencia entre lecturas, y el tamaño del contexto se fijó con un criterio explícito de contactos antes de entrenar. El diagnóstico de los supuestos del modelo de Markov explicó por qué la persistencia de las capas, aplicada como promedio, no ayuda.
+\item \textbf{Un sistema reproducible y con confianza utilizable.} El flujo en AWS reproduce en CPU las predicciones hechas en GPU, registra el modelo solo si pasa una compuerta y entrega una confianza por capa que permite encontrar el 43\,\% del costo del error revisando el 20\,\% del espesor.
+\end{itemize}
+
+\subsection{Posibles mejoras y trabajo futuro}
+
+En orden de prioridad:
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Más pozos de prueba.} Es lo que limita la conclusión. Una ventaja del tamaño medida en el diseño necesitaría más pozos no vistos para confirmarse o descartarse. Como los 118 pozos ya se usaron, hacen falta pozos etiquetados nuevos o un segundo conjunto público.
+\item \textbf{La curación en el flujo.} Llevar las reglas de la Etapa 2 a AWS, incluidas las correcciones del potencial espontáneo como reglas automáticas, para que un pozo nuevo en su formato original recorra el flujo completo.
+\item \textbf{Una referencia más exigente.} Un modelo no lineal por fila y barato, como un ensamble de árboles, podría alcanzar a las redes sin contexto y es la comparación que falta.
+\item \textbf{Las clases raras.} El peso por clase mejoró el F1 macro sin mejorar el puntaje; una corrección por la proporción de clases podría aprovecharlo.
+\item \textbf{Otras arquitecturas.} Un transformador o un modelo semi-Markov con espesores aprendidos por pozo.
+\end{enumerate}
+Cada una requiere su propio prerregistro y pozos de evaluación que no se hayan usado.
+
+% ==========================================
+% 7. REFERENCIAS BIBLIOGRÁFICAS
+% ==========================================
+\printbibliography[heading=bibintoc,title={Referencias}]
+
+
+\clearpage
+\appendix
+\section{Detalle de los datos}
+\label{anx:datos}
+
+La Tabla~\ref{tab:grupos} resume los tres grupos en que la competencia repartió los pozos, y la Figura~\ref{fig:curvas} muestra qué curvas se midieron en cada pozo.
+
+\begin{table}[htbp]
+\centering
+\caption{Grupos de pozos definidos por la competencia FORCE 2020.}
+\label{tab:grupos}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Grupo} & \textbf{Papel en la competencia} & \textbf{Pozos} & \textbf{Filas} \\
+\midrule
+\texttt{train} & entrenamiento, con etiqueta & 98 & 1\,170\,511 \\
+\texttt{hidden\_test} & prueba ciega & 10 & 122\,397 \\
+\texttt{leaderboard\_test} & prueba para la tabla de posiciones & 10 & 136\,786 \\
+\midrule
+Total & & 118 & 1\,429\,694 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/informe_curvas_por_pozo.png}
+\caption{Curvas medidas en cada pozo. Cada columna es un pozo y cada fila una curva. En azul aparecen las curvas que se midieron en ese pozo y en gris las que nunca se midieron, y a la derecha el número de pozos que tienen cada curva. Los pozos están ordenados de más a menos curvas medidas. Datos de la Etapa 1, antes de la curación.}
+\label{fig:curvas}
+\end{figure}
+
+
+\clearpage
+\section{Detalle de la limpieza de los datos}
+\label{anx:limpieza}
+
+Este anexo conserva el detalle del informe de avance (Etapas 1 y 2). Las decisiones que allí quedaban abiertas se cerraron después y se describen en las secciones~\ref{sec:eda} y~\ref{sec:modelado}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{La limpieza prefiere dejar un hueco reconocible a inventar un valor: reglas aplicadas, tratamiento y alcance.}
+\label{tab:limpieza}
+\begin{tabular}{p{3.4cm}p{4.9cm}p{2.2cm}p{3.3cm}}
+\toprule
+\textbf{Situación} & \textbf{Regla} & \textbf{Tratamiento} & \textbf{Alcance} \\
+\midrule
+Faltante pegado al borde de un tramo & Nunca se rellena, porque sería extrapolar & Enmascarar & Curvas no medidas y tramos de borde \\
+Hueco interior de 8 posiciones o menos & Interpolación lineal en la preparación para el modelo, con columna de marca & Imputar al preparar los tensores & 4\,818 celdas \\
+Hueco interior de más de 8 posiciones & Se conserva como faltante & Ninguno & El resto de los huecos interiores \\
+Valores centinela & Comparación con tolerancia de 0.01 & Enmascarar & 4 curvas \\
+Valores fuera de límite físico & Límites físicos de la industria, no el rango observado & Enmascarar & 20 curvas revisadas \\
+Escala de \texttt{MUDWEIGHT} & Reescalado por el orden de magnitud de la mediana de cada pozo & Corregir & 29 pozos \\
+Columna no confiable en un pozo & Exclusión de la curva completa en ese pozo & Enmascarar & \texttt{DRHO} en 2 pozos, \texttt{ROP} en 1 \\
+\texttt{PEF} mayor que 10 & Valor conservado con marca de posible barita & Marcar & 75\,106 filas \\
+Revestimiento y arranques de instrumento & Tramos identificados pozo por pozo & Enmascarar & 3 pozos revestidos y casos puntuales \\
+Rachas congeladas & 20 o más valores idénticos seguidos en curvas de formación & Enmascarar & 13\,869 celdas en 14 curvas \\
+Saltos de nivel de \texttt{SP} & Resta de la diferencia de medianas antes y después del salto & Corregir & 4 pozos \\
+Saltos de profundidad & División en tramos continuos, sin remuestrear & Ninguno & 296 sub-tramos \\
+Escalas distintas entre curvas & Logaritmo con razón física y escala global o por pozo según el cociente $r$ & Transformar & 8 curvas con logaritmo, 6 por pozo, 13 globales \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Entendimiento de los datos}
 
 Antes de analizar las curvas se revisó qué tan confiables son los datos tal como vienen. La primera comprobación fue la cobertura de la etiqueta. No bastaba con que cada pozo tuviera la columna de litofacies, porque un pozo puede tenerla y aun así dejar tramos sin interpretar. Por eso se contó, pozo por pozo, cuántas filas tienen una etiqueta válida. Los 118 pozos están etiquetados en el 100\,\% de sus filas, y no hay nombres de pozo repetidos entre los tres grupos de la competencia, de modo que se trata de 118 pozos distintos.
 
@@ -286,7 +670,7 @@ La tercera comprobación buscó valores que parecen mediciones pero no lo son. E
 \begin{table}[htbp]
 \centering
 \small
-\caption{Valores centinela encontrados en las curvas, es decir, números que representan la ausencia de dato.}
+\caption{Valores centinela encontrados en las curvas, es decir, números que representan la ausencia de dato. El conteo de casos de \texttt{RXO} no quedó en un archivo verificable y se omite.}
 \label{tab:centinelas}
 \begin{tabular}{llrr}
 \toprule
@@ -295,7 +679,7 @@ La tercera comprobación buscó valores que parecen mediciones pero no lo son. E
 \texttt{SP}   & $-999.0$            & 402      & 0.04 \\
 \texttt{RMIC} & $10\,000.0$         & 3        & $<0.01$ \\
 \texttt{ROPA} & $-999.25$           & 24       & 0.01 \\
-\texttt{RXO}  & $-999.0$ y $-999.9$ & 34\,481  & 9.41 \\
+\texttt{RXO}  & $-999.0$ y $-999.9$ & ---  & 9.41 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -304,15 +688,13 @@ La revisión encontró también valores aislados físicamente imposibles que no 
 
 Esta revisión dejó una lección de método que se aplicó en todo el proyecto. Un dato no se considera verificado porque se vea bien en pantalla, sino cuando se comprueba contra la fuente y con la precisión real. El paso entre mediciones, por ejemplo, se había registrado al principio como 0.1524~m (medio pie), porque en pantalla, con tres decimales, ese valor y 0.152 se ven idénticos. La cabecera del archivo original y los valores de profundidad confirmaron que el paso real es 0.152~m.
 
-\subsubsection{Preparación y limpieza}
-\label{sec:eda-limpieza}
+\subsection{Preparación y limpieza}
 
 La limpieza se rigió por un principio general. Es preferible dejar un hueco reconocible que introducir un número inventado, porque un valor inventado se ve igual que uno medido y el modelo no tiene forma de distinguirlos. Con esa preferencia, cada dato problemático recibió uno de cuatro tratamientos. Por defecto se enmascaró, es decir, se convirtió en faltante. Se corrigió solo cuando existía un patrón sistemático, reproducible y verificado que permitiera recuperar el valor correcto. Se marcó con una bandera, sin modificarlo, cuando el valor era extraño pero contenía información física real. Y se imputó, es decir, se rellenó con un valor estimado, solo cuando había datos reales a ambos lados y a una distancia justificada. Todas las reglas quedaron escritas como funciones en el cuaderno de trabajo, de modo que se aplican de nuevo desde cero y producen siempre el mismo resultado, y cada una se verificó comprobando que los conteos antes y después cuadraran exactamente.
 
 \paragraph{Valores faltantes.} La unidad de decisión no fue la curva completa en un pozo, sino cada tramo faltante por separado, porque una misma curva puede tener faltantes de naturaleza distinta. La regla distingue dos casos según dónde esté el tramo. Un tramo faltante que toca el borde de un tramo continuo de registro, ya sea el inicio o el final del pozo o uno de sus saltos de profundidad, nunca se rellena. Estimarlo sería extrapolar, es decir, inventar valores con información de un solo lado, y no hay forma de comprobar el resultado. Esta sola regla resuelve las curvas que nunca se midieron, cuyo pozo completo es borde, los tramos faltantes en la parte superior del pozo y la mayoría de los casos de faltantes extensos. Los tramos interiores, que tienen datos reales arriba y abajo, sí admiten interpolación, pero solo hasta una distancia máxima. Por encima de ella, el hueco podría ocultar una capa de roca distinta que la interpolación borraría. Esa distancia, de 8 posiciones (1.2~m), no se fijó a ojo sino a partir de la resolución propia de las curvas (sección~\ref{sec:eda-patrones}).
 
 Los huecos interiores son una fracción pequeña del problema. Suman 193\,674 celdas, repartidas en 2\,226 huecos, y aunque el 61\,\% de esos huecos mide 8 posiciones o menos, en conjunto solo representan 4\,818 celdas, el 2.5\,\% de las celdas interiores. El 86\,\% de ellas está en huecos de más de 100 posiciones (más de 15~m), que corresponden a intervalos donde la curva no se registró y que quedan como faltantes. La interpolación de los huecos cortos no se aplicó sobre el conjunto curado. Se aplicará en la preparación de los datos para el modelo, de forma lineal, usando solo los dos vecinos del mismo tramo y agregando una columna que marca qué valores fueron interpolados, para que el modelo pueda distinguirlos.
-% Pendiente: \ref a la subsección del pipeline de datos (3.4 o 4.2) cuando exista.
 \paragraph{Valores fuera de rango físico.} Para decidir qué valores son imposibles se usaron límites físicos de la industria y no el rango observado en los datos. Usar el rango observado sería circular, porque se calcula con los mismos datos que se quieren revisar, errores incluidos, y un valor erróneo extremo quedaría validado por definición. Un límite físico, en cambio, es una constante de la naturaleza. Los rayos gamma no pueden ser negativos, la porosidad no puede superar el 100\,\% y la densidad de una roca está entre 1.0 y 3.6~g/cm$^3$. Además, como no depende de ningún pozo, aplicarlo a los 118 no genera fuga de información. Los valores fuera de esos límites se enmascararon.
 
 \paragraph{Correcciones y exclusiones.} Solo una curva cumplió las condiciones para ser corregida. En el peso del lodo de perforación (\texttt{MUDWEIGHT}), cuya unidad no figura en ninguna fuente, la mediana de cada uno de los 29 pozos que la tienen cae en uno de tres niveles separados exactamente por potencias de diez. Al reescalar cada pozo con el orden de magnitud de su propia mediana, las 29 medianas quedan entre 1.08 y 1.80~g/cm$^3$, el rango esperado para un lodo de perforación. El patrón es sistemático y verificable, y la corrección de cada pozo usa solo sus propios datos. Cuando no existió un patrón así, la curva no confiable se excluyó completa en el pozo afectado en lugar de corregirla. Es el caso de la corrección de densidad (\texttt{DRHO}) en dos pozos donde la columna resultó ser una copia o una mezcla de la densidad misma, y de la velocidad de perforación (\texttt{ROP}) en un pozo cuya mediana, de 17\,778~m/h, es imposible en cualquier unidad.
@@ -342,36 +724,16 @@ z = \frac{x - \mathrm{mediana}_w}{1.4826 \cdot \mathrm{MAD}_w} ,
 donde $\mathrm{mediana}_w$ es la mediana de la curva en el pozo $w$ y $\mathrm{MAD}_w$ es la mediana de las distancias absolutas de cada valor a esa mediana. A diferencia de la media y la desviación estándar, estas medidas no se dejan arrastrar por unos pocos valores extremos, y el factor 1.4826 hace que la escala sea comparable con la desviación estándar cuando los datos siguen una distribución normal. Como cada pozo usa solo sus propios datos, el cálculo no genera fuga y puede repetirse en un pozo nuevo sin conocer su etiqueta. La tercera decisión fue revisar, antes de escalar, si había pozos en que la curva fuera casi constante. Cuando más de la mitad de las lecturas son idénticas, la MAD vale cero y la fórmula no puede aplicarse. Ocurrió con el peso del lodo en 12 pozos, donde el operador lo mantuvo constante durante tramos largos, y en ellos la columna escalada se dejó vacía sin modificar el valor original.
 
 \paragraph{Resumen y producto final.} La Tabla~\ref{tab:limpieza} resume las reglas aplicadas. El resultado de la curación es una tabla de 1\,429\,694 filas y 47 columnas, que contiene las curvas curadas, la marca de posible contaminación de \texttt{PEF}, el identificador del tramo continuo al que pertenece cada fila y las 15 columnas derivadas de la normalización por pozo y de la transformación logarítmica. Se guardó en un formato de archivo columnar comprimido (Parquet), junto con la versión consolidada sin curar y un manifiesto que registra, para cada archivo, su huella digital. La huella identifica de forma única esa versión de los datos. Cualquier cambio en las reglas de curación produce un archivo con una huella distinta, de modo que siempre es posible saber con qué versión exacta se obtuvo cada resultado. Al volver a leer los archivos guardados se comprobó que son idénticos a los datos en memoria, y el cuaderno completo se ejecutó de principio a fin sin errores, reproduciendo los mismos resultados. Este conjunto curado es la entrada de todas las etapas siguientes.
-% Pendiente: \ref a MLOps (Datos y Almacenamiento) cuando se redacte.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Reglas de preparación y limpieza de los datos.}
-\label{tab:limpieza}
-\begin{tabular}{p{3.4cm}p{4.9cm}p{2.2cm}p{3.3cm}}
-\toprule
-\textbf{Situación} & \textbf{Regla} & \textbf{Tratamiento} & \textbf{Alcance} \\
-\midrule
-Faltante pegado al borde de un tramo & Nunca se rellena, porque sería extrapolar & Enmascarar & Curvas no medidas y tramos de borde \\
-Hueco interior de 8 posiciones o menos & Interpolación lineal en la preparación para el modelo, con columna de marca & Imputar (diferido) & 4\,818 celdas \\
-Hueco interior de más de 8 posiciones & Se conserva como faltante & Ninguno & 188\,856 celdas \\
-Valores centinela & Comparación con tolerancia de 0.01 & Enmascarar & 4 curvas \\
-Valores fuera de límite físico & Límites físicos de la industria, no el rango observado & Enmascarar & 20 curvas revisadas \\
-Escala de \texttt{MUDWEIGHT} & Reescalado por el orden de magnitud de la mediana de cada pozo & Corregir & 29 pozos \\
-Columna no confiable en un pozo & Exclusión de la curva completa en ese pozo & Enmascarar & \texttt{DRHO} en 2 pozos, \texttt{ROP} en 1 \\
-\texttt{PEF} mayor que 10 & Valor conservado con marca de posible barita & Marcar & 75\,106 filas \\
-Revestimiento y arranques de instrumento & Tramos identificados pozo por pozo & Enmascarar & 3 pozos revestidos y casos puntuales \\
-Rachas congeladas & 20 o más valores idénticos seguidos en curvas de formación & Enmascarar & 13\,869 celdas en 14 curvas \\
-Saltos de nivel de \texttt{SP} & Resta de la diferencia de medianas antes y después del salto & Corregir & 4 pozos \\
-Saltos de profundidad & División en tramos continuos, sin remuestrear & Ninguno & 296 tramos \\
-Escalas distintas entre curvas & Logaritmo con razón física y escala global o por pozo según el cociente $r$ & Transformar & 8 curvas con logaritmo, 6 por pozo, 13 globales \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\subsubsection{Análisis descriptivo}
-\label{sec:eda-descriptivo}
+
+
+\section{Detalle del análisis de las series}
+\label{anx:series}
+
+Este anexo conserva el detalle del informe de avance (Etapa 3). Las decisiones que allí quedaban abiertas se cerraron después y se describen en las secciones~\ref{sec:eda} y~\ref{sec:modelado}.
+
+\subsection{Análisis descriptivo}
 
 En esta sección cada curva se analiza como una serie a lo largo de la profundidad, con las herramientas del curso de series de tiempo \cite{shumway2011}. Se analizaron las 19 curvas para las que el análisis tiene sentido. Se excluyó el diámetro de la broca, que cambia por escalones fijados por el operador. Las resistividades, el factor fotoeléctrico y las velocidades de perforación se analizaron en escala logarítmica, y el potencial espontáneo con su nivel de referencia corregido. Como el curso trabaja con una sola serie larga y aquí hay cientos de tramos de distinta longitud, la unidad de análisis fue el tramo continuo sin faltantes, y ningún cálculo combinó valores separados por un hueco, un salto de profundidad o el límite de un pozo.
 
@@ -381,12 +743,7 @@ En esta sección cada curva se analiza como una serie a lo largo de la profundid
 \end{equation}
 donde $\bar{x}$ es la media de la serie, $\hat{\gamma}(h)$ es la autocovarianza a distancia $h$ y $\hat{\rho}(h)$ es la autocorrelación, que vale 1 cuando las lecturas separadas por $h$ posiciones varían siempre juntas y 0 cuando no guardan relación lineal. Para combinar los tramos, cada uno se centró con la media de su pozo y los productos de la ecuación se sumaron sobre todos los tramos de al menos 2\,000 posiciones antes de dividir. En los rayos gamma (\texttt{GR}), la autocorrelación vale 0.991 entre lecturas consecutivas, 0.807 a 3.8~m, 0.635 a 19~m y todavía 0.374 a 76~m (Figura~\ref{fig:acf}). La comparación con el modelo de persistencia más simple del curso, un autorregresivo de orden uno, ayuda a dimensionar esta cifra. Con el mismo valor entre vecinas, ese modelo predice una autocorrelación de 0.011 a 76~m, unas 34 veces menos que la observada. Hasta unos 4~m ambos coinciden, pero a partir de allí la curva real conserva un parecido que el modelo simple pierde. Las 12 curvas que describen la roca muestran el mismo comportamiento. A distancias cortas el resultado es casi idéntico en todos los pozos, mientras que a distancias grandes la dispersión entre pozos es amplia.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figuras/etapa3_acf_formacion.png}
-\caption{Función de autocorrelación agregada de las 12 curvas que describen la roca, en función de la distancia entre lecturas (escala logarítmica). La línea continua es la autocorrelación agregada sobre los tramos de al menos 2\,000 posiciones, la discontinua es la mediana entre pozos y la banda contiene el 80\,\% central de los pozos. Las resistividades y el factor fotoeléctrico están en escala logarítmica.}
-\label{fig:acf}
-\end{figure}
+
 
 \paragraph{Autocorrelación parcial.} Parte del parecido entre dos lecturas lejanas no es directo, sino que se transmite en cadena a través de las lecturas intermedias. La autocorrelación parcial a distancia $h$ mide la correlación entre dos lecturas una vez descontado el efecto lineal de todas las que hay entre ellas, y se calculó a partir de la autocorrelación agregada con el algoritmo de Durbin y Levinson del curso. En \texttt{GR} es apreciable en las siete primeras posiciones y desde la octava, a 1.2~m, queda por debajo de 0.025. El vínculo directo de la curva alcanza entonces cerca de un metro, y todo el parecido a mayor distancia se hereda a través de las lecturas intermedias. En las 12 curvas de la roca esta escala directa está entre 0.9 y 1.7~m, la más gruesa en la resistividad profunda. Es plausible que corresponda al volumen de roca que cada herramienta integra en una lectura, aunque no se verificó con las especificaciones de los instrumentos.
 
@@ -433,8 +790,7 @@ El hallazgo más importante para el diseño del modelo está en la Figura~\ref{f
 
 \paragraph{Síntesis.} Las curvas que describen la roca tienen dos escalas bien definidas y un comportamiento sin escala entre ellas. En el extremo fino, su resolución directa es de aproximadamente 1~m. En el extremo grueso, la mayor parte de su variación ocurre a escala de formación. Entre ambos extremos la variación crece de forma continua con la escala, de modo que no existe una distancia de independencia que pueda leerse en los datos. Esto tiene dos consecuencias para el diseño. La primera es que el tamaño de la ventana de contexto no puede fijarse como la distancia a la que se pierde la correlación, porque esa distancia no existe, y requiere un criterio explícito distinto basado en los cambios de roca que muestran las curvas, que se desarrolla en la sección~\ref{sec:eda-patrones} y conduce a una ventana de 339 posiciones (51.5~m). La segunda es que la escala directa de aproximadamente 1~m es la referencia física para la distancia máxima a la que se interpolan los huecos interiores, fijada en 8 posiciones (1.2~m) en esa misma sección.
 
-\subsubsection{Identificación de patrones relevantes}
-\label{sec:eda-patrones}
+\subsection{Identificación de patrones relevantes}
 
 La sección anterior describió cada curva por separado. Esta se ocupa de dos preguntas que dependen de mirar varias curvas a la vez. La primera es cómo se relacionan entre sí y a qué escala comparten información. La segunda es dónde cambia la roca a lo largo del pozo y qué tan gruesas son las capas que esos cambios delimitan. De las respuestas salen los dos parámetros de diseño que la Sección~\ref{sec:eda-descriptivo} dejó anunciados, el tamaño de la ventana $W$ y la longitud máxima de hueco que se puede rellenar. Ninguno de los análisis de esta sección usa la etiqueta de litofacies.
 
@@ -474,18 +830,13 @@ La coherencia completa el cuadro. Es el equivalente de una correlación al cuadr
 \paragraph{Dónde cambia la roca.} Un contacto entre dos capas se manifiesta en los registros como un escalón, un cambio más o menos brusco en el nivel de varias curvas a la vez. Para localizar esos escalones de forma automática se usó un método de detección de puntos de cambio llamado PELT \cite{killick2012}. Este método no forma parte del material del curso y se tomó de la literatura estadística. La idea es dividir cada tramo del pozo en segmentos dentro de los cuales las cinco curvas núcleo tienen un nivel aproximadamente constante. El algoritmo busca las posiciones de corte $\tau_1, \dots, \tau_m$ que minimizan
 \begin{equation}
 \sum_{j=0}^{m} \; \sum_{t=\tau_j+1}^{\tau_{j+1}} \lVert \mathbf{x}_t - \bar{\mathbf{x}}_j \rVert^2 \; + \; \beta\, m ,
-\label{eq:pelt}
+\label{eq:pelt-anexo}
 \end{equation}
 donde $\mathbf{x}_t$ reúne los valores de las cinco curvas en la posición $t$ (escaladas dentro de cada pozo para que pesen lo mismo), $\bar{\mathbf{x}}_j$ es su promedio en el segmento $j$ y $\tau_0$ y $\tau_{m+1}$ son el inicio y el fin del tramo. El primer término mide cuánto se alejan las lecturas del nivel de su segmento y baja cada vez que se agrega un corte. El segundo cobra una penalización $\beta$ por cada corte. Un corte solo se acepta si reduce el desajuste en más de lo que cuesta. Con $\beta$ pequeño el algoritmo marca muchos contactos y capas delgadas, y con $\beta$ grande solo los cambios mayores. Es lo mismo que pedirle a un geólogo que describa un pozo con más o menos detalle.
 
 El análisis se hizo sobre los tramos de al menos 2\,000 filas con las cinco curvas presentes (150 tramos de 103 pozos, 782\,355 filas). El segmento mínimo se fijó en 8 filas (1.2\,m), la escala por debajo de la cual las curvas no comparten información. En lugar de elegir un solo valor de $\beta$, se recorrió una grilla de 13 valores entre $10^{0.5}$ y $10^{3.5}$, fijada antes de ver resultados. Cada valor de $\beta$ produce una segmentación, y la Figura~\ref{fig:puntos-cambio} (izquierda) muestra cómo cambia el espesor de los segmentos. En el rango en que la medida es confiable ($\beta$ entre 32 y 562), el espesor mediano pasa de 6.2 a 62\,m y el número de contactos baja de 70 a 8 por kilómetro. La curva no muestra ninguna meseta. Si las rocas de estos pozos tuvieran un espesor de capa típico, habría un rango de $\beta$ en que el número de contactos casi no cambiara, y ese rango no existe. La estratificación es jerárquica, con capas dentro de paquetes y paquetes dentro de formaciones, lo que concuerda con el espectro sin una escala dominante de la Sección~\ref{sec:eda-descriptivo}. Los contactos de un nivel grueso suelen reaparecer en los niveles más finos, aunque no siempre en la misma posición, de modo que la jerarquía es aproximada y no estricta.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figuras/etapa3_puntos_cambio.png}
-\caption{Puntos de cambio conjuntos de las cinco curvas núcleo. Izquierda, espesor de los segmentos entre contactos (mediana y rango entre los percentiles 10 y 90) en función de la penalización $\beta$, en escala logarítmica. La franja gris marca el rango confiable. No aparece un espesor de capa preferido. Derecha, cuánto superan al azar los contactos detectados al compararlos con los topes de formación y de grupo interpretados en el conjunto de datos, con una tolerancia de 2\,m.}
-\label{fig:puntos-cambio}
-\end{figure}
+
 
 Falta saber si esos escalones corresponden a contactos geológicos o a ruido de las herramientas. Para comprobarlo sin usar la etiqueta se recurrió a los topes de formación y de grupo que el conjunto de datos trae interpretados (columnas \texttt{FORMATION} y \texttt{GROUP}). Son límites litoestratigráficos definidos por geólogos, distintos de la litofacies que el modelo debe predecir, y aquí solo sirven como control externo. Para cada $\beta$ se calculó la fracción de topes con un contacto detectado a 2\,m o menos (sensibilidad) y la fracción de contactos detectados con un tope a esa distancia (precisión), y ambas se compararon con lo que se obtendría poniendo el mismo número de cortes al azar. Con $\beta = 31.6$, el 79\,\% de los topes de formación tiene un contacto cercano, frente al 24\,\% que se lograría al azar. En todo el rango de $\beta$ la sensibilidad y la precisión superan al azar entre 3 y 11 veces (Figura~\ref{fig:puntos-cambio}, derecha). Los contactos detectados son, entonces, contactos reales. La mayor ventaja sobre el azar se obtiene con $\beta$ entre 31.6 y 56.2, es decir, cuando los segmentos tienen un espesor mediano de 6 a 9\,m. Esa es la escala a la que la segmentación de las curvas recupera mejor los límites que interpreta un geólogo, y es la que se usa como referencia en lo que sigue.
 
@@ -529,13 +880,10 @@ La forma de contar importa. Si se cuentan capas, una capa de 1 fila y otra de 4 
 Con estos criterios, el percentil 90 de las distancias resultó de 24.5 a 25.7\,m según la cota usada en los bordes. Con la cota conservadora se obtiene $h = 169$ filas y una ventana de referencia de $W = 339$ filas, equivalentes a 51.5\,m. La mediana de las distancias es de unos 5\,m, de modo que el tamaño de la ventana lo deciden las muestras que están dentro de capas gruesas. Como contraste, se calcularon con el mismo criterio las ventanas correspondientes a los niveles de detalle vecinos, 231 filas (35.1\,m, $\beta = 17.8$) y 471 filas (71.6\,m, $\beta = 56.2$). Estas dos ventanas solo se evaluarán como análisis de sensibilidad y no reemplazarán a la de referencia, que quedó fijada antes de entrenar cualquier modelo.
 
 El criterio se cumple en promedio, pero no en todos los pozos. Solo el 55\,\% de los pozos alcanza por sí mismo el 90\,\% de muestras con contacto en la ventana, y agrandar la ventana no corrige esa proporción, porque los pozos con menor cobertura tienen capas mucho más gruesas que los demás. Es un rasgo de la geología de esos pozos y no un defecto del criterio. La ventana tiene además un costo pequeño. Hay 54 tramos continuos más cortos que $W$, que suman 5\,683 filas (0.40\,\% del total) en las que no cabe una ventana completa, y otro 5.7\,\% de las filas está tan cerca del borde de su tramo que la ventana centrada se saldría de él. Ningún pozo queda sin ventana. Cómo tratar esas filas se decidirá en la preparación de datos para los modelos.
-% Pendiente (Etapa 5): contrastar W con los contactos de litofacies, solo en pozos de entrenamiento. Agregar el resultado cuando exista.
-% Pendiente (Etapa 6): \ref al tratamiento de filas sin ventana completa y de borde.
 
 \paragraph{Longitud máxima de interpolación.} La Sección~\ref{sec:eda-limpieza} dejó pendiente cuál es el hueco más largo que se puede rellenar trazando una recta entre los valores vecinos. Se fijó en $G_{\max} = 8$ filas (1.2\,m), que es la resolución vertical de las propias curvas. Tres resultados de este análisis apuntan a esa escala. La escala de dependencia directa de las curvas, estimada con la autocorrelación parcial, va de 0.9 a 1.7\,m. Por debajo de 1.2\,m la coherencia entre curvas es nula. Y solo el 10\,\% de las capas delimitadas con $\beta = 31.6$ mide menos de 1.37\,m. El segmento mínimo de 1.2\,m usado en la detección de contactos es una elección de diseño coherente con esas tres evidencias. Un hueco de ese tamaño no puede esconder un contacto que el análisis sea capaz de resolver.
 
 Para comprobar que interpolar a esa distancia es seguro se hizo un experimento de control. Se ocultaron tramos de $g$ filas con dato real, se rellenaron con una recta y se midió el error dividido por la escala robusta de la curva en el pozo, la misma que se usó en la normalización. Se repitió 3\,000 veces por curva y por largo de hueco, eligiendo primero un pozo al azar y luego una posición. Antes del experimento se fijó una alarma, un error mediano mayor que 0.5 con $g = 8$ en alguna curva de formación. La alarma no se activó. Con $g = 8$ el error mediano va de 0.06 en la resistividad profunda a 0.21 en el factor fotoeléctrico. El error crece de forma continua con el largo del hueco, sin un quiebre en 8 filas, de modo que el experimento confirma la elección pero no habría servido para hacerla. En uno de cada diez huecos el error se acerca a 0.7 en las curvas de lectura más somera (\texttt{RXO}, \texttt{PEF}), por lo que cada valor rellenado irá acompañado de una columna que lo marque como interpolado. Se eligió la interpolación lineal porque no tiene parámetros. Un método ajustado a los datos, como un modelo autorregresivo, usaría información de todos los pozos, incluidos los que más adelante serán de prueba. La recta solo usa los dos vecinos del mismo pozo y del mismo tramo. La regla afecta a 4\,818 celdas, el 2.5\,\% de los faltantes interiores. El 86\,\% de esos faltantes está en huecos de más de 100 filas, que corresponden a intervalos donde la curva no se registró, y seguirá como faltante. La interpolación se aplicará en la preparación de datos para los modelos y no modifica la tabla curada.
-% Pendiente (Etapa 6): \ref al pipeline donde se aplica G_max.
 
 \paragraph{Revisión de pozos representativos.} Todo lo anterior se basa en estadísticos agregados de muchos pozos. Para comprobar sobre registros reales que los contactos detectados corresponden a cambios de roca, se examinaron siete pozos elegidos con reglas fijadas antes de graficar. Tres son pozos típicos, uno por cada grupo de pozos según el número de curvas disponibles, elegidos por código como el pozo más cercano al centro de su grupo (34/10-19, 7/1-1 y 16/4-1). Los otros cuatro representan cada uno de los problemas ya documentados, como desfases entre curvas, baja cobertura de la ventana o pérdida de filas por tramos cortos (25/4-5, 31/3-2, 25/3-1 y 34/4-10~R). Las figuras no muestran la litofacies, porque estos pozos pueden quedar en el conjunto de prueba, y la lista no se usará para construir la partición entre entrenamiento y prueba. Las Figuras~\ref{fig:pozo-tipico} y~\ref{fig:pozo-problematico} muestran dos de ellos.
 
@@ -555,106 +903,8 @@ Para comprobar que interpolar a esa distancia es seguro se hizo un experimento d
 
 La revisión dejó cuatro observaciones. Primera, los contactos detectados coinciden con escalones simultáneos en varias curvas. En 34/10-19 el contacto de 1\,777\,m, que coincide con el tope del grupo Cromer Knoll, aparece a la vez en la densidad, la porosidad y el sonido, y en ninguno de los pozos se vio un contacto producido por un pico de una sola curva. Segunda, las zonas donde la ventana no alcanza un contacto son unidades gruesas y homogéneas. En 31/3-2, el intervalo ampliado tiene solo dos contactos en unos 200\,m de roca uniforme, lo que explica su baja cobertura. Tercera, las capas de menos de 1.2\,m no generan contacto, como el pico delgado de densidad y sonido a 801\,m en ese mismo pozo. Por esa razón la ventana elegida tiende a ser conservadora. Cuarta, el pozo 34/4-10~R muestra escalones claros pero ningún contacto, porque su tramo continuo más largo con las cinco curvas núcleo (1\,762 filas) no alcanzó el mínimo de 2\,000 filas y quedó fuera de la detección. Es una limitación del alcance del análisis y no de la geología. Ninguna de estas observaciones llevó a modificar $W$, $\beta$ ni $G_{\max}$.
 
-\paragraph{Síntesis.} La Tabla~\ref{tab:escala-vertical} reúne las escalas verticales encontradas en esta sección y en la anterior. La estratificación de estos pozos es jerárquica y no tiene un espesor característico. La resolución de las curvas fija el límite inferior, alrededor de 1.2\,m, y la ventana del modelo, de unos 50\,m, abarca capas de pocos metros a decenas de metros. A esa escala el cambio de formación aparece dentro de la ventana casi como un desplazamiento constante del nivel de las curvas.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Escalas verticales encontradas en el análisis exploratorio.}
-\label{tab:escala-vertical}
-\begin{tabular}{p{5.2cm}p{4.2cm}p{4.8cm}}
-\toprule
-\textbf{Escala} & \textbf{Valor} & \textbf{Evidencia} \\
-\midrule
-Resolución propia de las curvas & 0.9 a 1.7\,m & Autocorrelación parcial y espectro \\
-Escala mínima con información compartida entre curvas & 1.2\,m & Coherencia nula por debajo \\
-Longitud máxima de interpolación ($G_{\max}$) & 1.2\,m (8 filas) & Resolución de las curvas \\
-Espesor típico de capa & Sin escala única, mediana de 6 a 62\,m & Puntos de cambio sin meseta y espectro sin escala dominante \\
-Escala que mejor recupera los límites geológicos & 6 a 9\,m de espesor mediano & Comparación con topes de formación y de grupo \\
-Distancia de una muestra al contacto más cercano & Mediana de 5\,m, percentil 90 de 24.5 a 25.7\,m & Contactos con $\beta = 31.6$ \\
-Ventana del modelo ($W$) & 51.5\,m (339 filas) & Contacto en el 90\,\% de las muestras \\
-Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Modelado}
-
-\subsubsection{Métodos Estadísticos y Líneas Base}
-\begin{itemize}
-    \item \textbf{Modelos de referencia:}
-    \item \textbf{Supuestos e interpretación:}
-\end{itemize}
-
-\subsubsection{Aprendizaje Profundo}
-\begin{itemize}
-    \item \textbf{Arquitecturas:}
-    \item \textbf{Función de pérdida y optimización:}
-    \item \textbf{Estrategia de entrenamiento:}
-\end{itemize}
-
-\subsubsection{Evaluación}
-\begin{itemize}
-    \item \textbf{Métricas:}
-    \item \textbf{Estrategia de validación:}
-    \item \textbf{Comparación de enfoques:}
-\end{itemize}
-
-% ==========================================
-% 4. TECNOLOGÍA - SISTEMAS DE ML (MLOps)
-% ==========================================
-\section{Tecnología - Sistemas de Aprendizaje Automático (MLOps)}
-
-\subsection{Datos}
-
-\subsection{Procesamiento}
-
-\subsection{Entrenamiento}
-
-\subsection{Almacenamiento}
-
-\subsection{Despliegue}
-
-\subsection{Aplicación}
-
-% ==========================================
-% 5. RESULTADOS
-% ==========================================
-\section{Resultados}
-
-\subsection{Análisis de desempeño}
-\begin{table}[H]
-\centering
-\caption{Comparativa de desempeño en el conjunto de prueba (pozos no vistos).}
-\label{tab:resultados}
-\begin{tabular}{lccc}
-\toprule
-\textbf{Modelo} & \textbf{Accuracy} & \textbf{F1-Score Macro} & \textbf{F1-Score Ponderado} \\
-\midrule
-Línea Base (Punto a Punto) & -- & -- & -- \\
-Bi-LSTM Secuencial & -- & -- & -- \\
-Transformer (Atención) & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Interpretación de resultados}
-
-\subsection{Limitaciones}
 
 
-% ==========================================
-% 6. CONCLUSIONES
-% ==========================================
-\section{Conclusiones}
 
-\subsection{Aportes del proyecto}
-
-\subsection{Posibles mejoras y trabajo futuro}
-
-% ==========================================
-% 7. REFERENCIAS BIBLIOGRÁFICAS
-% ==========================================
-\printbibliography[heading=bibintoc,title={Referencias}]
 
 \end{document}

@@ -18,7 +18,7 @@ Etapas 5 a 8 desarrolladas por Juan José Morales, custodio de los datos, inicia
 - La lista cerrada de modelos y los contrastes se declaran en `docs/paralelo/evaluacion-prueba.md` antes de correr código. La prueba se evalúa una sola vez con `evaluate_test`; `cnn_s0` ya estaba designado por validación y la prueba no elige nada.
 
 ## Contenido
-- `notebook/Proyecto_Integrador_II.ipynb`: notebook del custodio (368 celdas, con salidas). Necesita los datos de Drive, que no están aquí.
+- `notebook/Proyecto_Integrador_II.ipynb`: notebook del custodio (378 celdas, con salidas, incluidas las de la Etapa 9: adopción, evaluación única de la prueba y paquete de AWS). Necesita los datos de Drive, que no están aquí.
 - `etapa5/` a `etapa8/`: productos de cada etapa (JSON, CSV, figuras y parquet pequeños). Cierres: `etapa6/cierre_etapa6.json`, `etapa7/comparacion/cierre_etapa7.json`, `etapa8/cierre/cierre_etapa8.json`.
 - `huellas.json`: sha256 de cada archivo de `etapa5/` a `etapa8/`, calculado sobre los originales de Drive.
 - `../docs/paralelo/`: documentos de detalle de cada objetivo (prerregistro, enmiendas y resultados) y el del cierre de la Etapa 8.

@@ -1,0 +1,4 @@
+Repositorio del proyecto (Equipo 7, Proyecto Integrador II, MCDA 2026-2):
+https://github.com/juanjo2684/force2020-litofacies
+
+Rama principal: main. Instrucciones de datos y de reproducción en README.md.

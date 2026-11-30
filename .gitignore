@@ -12,3 +12,11 @@ informe/*.bbl
 informe/*.bcf
 informe/*.blg
 informe/*.run.xml
+informe/*.fdb_latexmk
+informe/*.fls
+informe/*.synctex.gz
+mlflow.db
+mlruns/
+mlartifacts/
+.env
+*.pem

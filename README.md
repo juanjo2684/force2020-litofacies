@@ -1,116 +1,77 @@
 # Predicción de litofacies a partir de registros de pozo (FORCE 2020)
 
-Proyecto Integrador II, Maestría en Ciencia de Datos y Analítica, Universidad EAFIT (2026-2). Equipo 7: Andrés Velasco, Daniel Pareja, Juan Morales, Santiago Molano, David Gómez.
+Proyecto Integrador II, Maestría en Ciencia de Datos y Analítica, Universidad EAFIT (2026-2). Equipo 7: Juan José Morales, David Gómez, Daniel Pareja, Andrés Velasco y Santiago Molano.
 
-El objetivo es predecir el tipo de roca (litofacies) a lo largo de un pozo a partir de sus registros geofísicos. Cada pozo se trata como una serie multivariada indexada por profundidad, y la evaluación se hace siempre sobre pozos completos que el modelo no vio durante el entrenamiento.
+## Qué hace
 
-## Estado (30 de noviembre de 2026)
+Predice el tipo de roca (litofacies, 12 clases) a cada profundidad de un pozo a partir de sus registros geofísicos, las curvas de propiedades físicas que se miden a lo largo del pozo. Cada pozo se trata como una serie multivariada indexada por profundidad, y la pregunta es si mirar el contexto vertical (las mediciones de arriba y de abajo) mejora la predicción en pozos completos que el modelo nunca vio. Se comparan, con el mismo protocolo, modelos estadísticos y redes con y sin contexto; el mejor se empaqueta en un flujo reproducible en AWS.
+
+## Resultado principal
+
+Puntaje de FORCE 2020 promediado por pozo (0 es perfecto, más alto es mejor) en los 22 pozos de prueba, evaluados una sola vez, con su IC 95 % por bootstrap de pozos:
+
+| modelo | prueba (22 pozos) |
+|---|---|
+| CNN dilatada con contexto (`cnn_s0`) | −0.807 [−1.030, −0.622] |
+| BiLSTM | −0.843 [−1.045, −0.666] |
+| CNN sin contexto (control) | −0.807 [−0.996, −0.653] |
+| Regresión logística | −0.857 [−1.013, −0.720] |
+| Constante (siempre lutita) | −1.192 [−1.421, −0.984] |
+
+La CNN supera con claridad al constante (+0.386, IC [0.255, 0.524]), pero no se distingue de la regresión logística (+0.050, IC [−0.134, 0.190]) ni de la misma red sin contexto (+0.0004). En pozos no vistos no se pudo demostrar que el contexto vertical aporte. Todas las cifras del informe, de la presentación y de esta tabla salen de `paralelo/etapa10/cifras_finales.md`, con su archivo de origen y su huella.
+
+## Cómo obtener los datos
+
+Los datos no están en este repositorio. La fuente es el conjunto público de la competencia FORCE 2020 (Bormann et al., 2020, Zenodo, DOI [10.5281/zenodo.4351156](https://doi.org/10.5281/zenodo.4351156)), con la copia de trabajo en <https://github.com/bolgebrygg/Force-2020-Machine-Learning-competition>, carpeta `lithology_competition/data`. El conjunto compilado tiene licencia CC BY 4.0 y los registros originales la licencia noruega de datos abiertos NOLD 2.0. El notebook descarga los archivos desde ahí y verifica sus huellas contra `manifiesto_datos.json`.
+
+## Cómo reproducir
+
+**Nivel 1, verificar huellas (minutos, sin datos ni GPU).** Comprueba que la partición, la matriz de penalización y los 186 productos de las Etapas 5 a 8 que están en el repositorio son los registrados:
+
+```bash
+git clone https://github.com/juanjo2684/force2020-litofacies.git
+cd force2020-litofacies
+pip install -r requirements.txt
+python verificar_huellas.py        # debe imprimir "190 de 190 huellas coinciden"
+```
+
+**Nivel 2, correr los notebooks en Colab (horas, con GPU).** Copiar el repositorio a `MyDrive/Proyecto_Integrador_II` y abrir `paralelo/notebook/Proyecto_Integrador_II.ipynb` en Colab con GPU. Las secciones 1 a 4 descargan la fuente, curan los datos y construyen la partición y la prueba sellada; las secciones 5 a 8 entrenan y analizan los modelos; las últimas celdas (Etapa 9) hacen la evaluación única de la prueba y arman el paquete para AWS. Las celdas de cierre de cada etapa imprimen las huellas de sus productos para compararlas con los manifiestos y con `paralelo/huellas.json`. Las reglas de evaluación están en `docs/protocolo/protocolo-evaluacion.md`.
+
+**Nivel 3, correr el flujo en AWS.** Con una cuenta de AWS (se usó AWS Academy Learner Lab, `us-east-1`), seguir `paralelo/etapa9/aws/README.md`: capas de datos en S3, Glue y Step Functions para el procesamiento, y un pipeline de SageMaker que reevalúa el modelo, aplica la compuerta, predice por lotes, valida y registra. La ejecución del 30 de noviembre de 2026 y sus resultados están en `docs/paralelo/etapa9-aws.md`.
+
+## Estado
 
 | etapa | estado |
 |---|---|
 | 1. Inspección y consolidación de los datos | completa |
 | 2. Curación y control de calidad | completa |
-| 3. Análisis exploratorio como series (ventana W = 339 filas, 51.5 m) | completa |
-| 4. Protocolo de evaluación (partición, prueba sellada, métricas) | completa, 12 controles de cierre cumplidos |
+| 3. Análisis exploratorio como series (W = 339 filas, 51.5 m) | completa |
+| 4. Protocolo de evaluación | completa |
 | 5. Modelos de referencia | completa (`paralelo/etapa5/`) |
 | 6. Preparación de datos para aprendizaje profundo | completa (`paralelo/etapa6/`) |
 | 7. Modelado profundo y comparación | completa (`paralelo/etapa7/`) |
 | 8. Interpretabilidad, incertidumbre y análisis de error | completa (`paralelo/etapa8/`) |
-| 9. Industrialización | en curso |
-| 10. Consolidación y comunicación | pendiente |
+| 9. Industrialización en AWS | completa (`paralelo/etapa9/aws/`); la curación de la Etapa 2 no corre en AWS |
+| 10. Consolidación y comunicación | completa: informe, presentación y este repositorio |
 
-Desde el 30 de noviembre de 2026 el trabajo de las Etapas 5 a 8 del custodio (`paralelo/` y `docs/paralelo/`) es el trabajo oficial del equipo, por decisión de los cinco integrantes; ver `paralelo/README.md`. Las rutas `paralelo/` se conservan por trazabilidad.
+Las Etapas 5 a 10 se desarrollaron como trabajo paralelo del custodio de los datos, que el equipo adoptó como oficial el 30 de noviembre de 2026. Las rutas `paralelo/` se conservan para que las huellas, los registros de MLflow y los documentos de cada etapa sigan apuntando a los mismos archivos.
 
-Exposición final: 2 de diciembre de 2026.
-
-El protocolo de evaluación se publicó en este repositorio antes de entrenar el primer modelo. Las reglas de `docs/protocolo/protocolo-evaluacion.md` no se cambian después de ver resultados.
-
-## Contenido
+## Estructura
 
 ```
-Proyecto_Integrador_II.ipynb   notebook principal del custodio (secciones 1 a 4)
-evaluacion_prueba.py           evaluate_test: evaluación única sobre la prueba, con registro (solo custodio)
-manifiesto_datos.json          huellas sha256 de la fuente, los productos, la partición y la matriz
-etapa4_particion.csv           partición por pozos: prueba (22) y 5 pliegues (96)
-registro_ensayo.json           registro de los ensayos de evaluate_test sobre el pliegue 0
-requirements.txt               dependencias del notebook
-equipo/                        copia de la carpeta compartida con el equipo (sin el parquet)
-  acceso_datos.py              load_split y load_partition: única vía de carga de datos con etiqueta
-  metricas.py                  evaluate, paired_difference, strata, mlflow_scalars: toda evaluación
-  revision_notebooks.py        scan_notebook: detecta lecturas directas de archivos con etiqueta
-  manifiesto_equipo.json       huellas esperadas de la partición, el archivo de trabajo y la matriz
-  etapa4_particion.csv         copia de la partición (misma huella)
-  penalty_matrix.npy           matriz de penalización de FORCE 2020, sin modificar
-docs/protocolo/                protocolo de evaluación consolidado y detalle de sus cuatro objetivos
-informe/                       documento del proyecto (LaTeX y PDF)
+(raíz)                 notebook de las Etapas 1 a 4 publicado con el protocolo, partición, manifiesto de datos y evaluate_test
+paralelo/notebook/     notebook del custodio, Etapas 1 a 9, con salidas
+paralelo/etapa5..8/    productos de cada etapa (tablas, figuras, modelo cnn_s0.pt, predicciones del pliegue 0)
+paralelo/etapa9/aws/   código del flujo en AWS (S3, Glue, Step Functions, SageMaker) y su diagrama
+paralelo/etapa10/      cifras finales, mapa de la rúbrica, verificador de cifras y presentación
+equipo/                módulos compartidos de acceso a datos y métricas, partición y matriz de penalización
+docs/protocolo/        protocolo de evaluación (Etapa 4)
+docs/paralelo/         prerregistro, resultados y enmiendas de cada objetivo de las Etapas 5 a 9
+informe/               informe final (LaTeX, referencias, figuras y PDF)
+verificar_huellas.py   verificación de huellas del nivel 1
 ```
 
-## Dónde están los datos
+## Informe y presentación
 
-Los datos no están en este repositorio. Viven en Google Drive:
-
-| carpeta | quién la ve | contenido |
-|---|---|---|
-| `MyDrive/Proyecto_Integrador_II/` | solo el custodio (Juan José) | datos curados, archivo sellado con las etiquetas de prueba, notebook |
-| `MyDrive/Proyecto_Integrador_II/equipo/` | todo el equipo (compartida) | `etapa4_pool_trabajo.parquet` y los módulos de esta carpeta `equipo/` |
-
-`etapa4_pool_trabajo.parquet` tiene los 118 pozos con todas sus curvas, pero la roca de los 22 pozos de prueba está vacía (NaN). Es la única entrada con etiqueta de las Etapas 5 a 8.
-
-La fuente original es el repositorio público de la competencia FORCE 2020 (<https://github.com/bolgebrygg/Force-2020-Machine-Learning-competition>, carpeta `lithology_competition/data`, licencias CC-BY 4.0 y NOLD 2.0). El notebook la descarga de ahí y verifica sus huellas contra `manifiesto_datos.json`.
-
-## Cómo empezar (Etapas 5, 6 y 7)
-
-1. En Google Drive, abre "Compartido conmigo", haz clic derecho sobre la carpeta `equipo` y elige "Organizar > Añadir acceso directo" dentro de "Mi unidad".
-2. En Colab:
-
-```python
-from google.colab import drive
-drive.mount("/content/drive")
-
-import sys
-sys.dont_write_bytecode = True
-TEAM_DIR = "/content/drive/MyDrive/equipo"   # ruta del acceso directo
-sys.path.insert(0, TEAM_DIR)
-
-from acceso_datos import load_split, load_partition
-from metricas import evaluate, strata, paired_difference
-
-train = load_split(["fold1", "fold2", "fold3", "fold4"])   # 76 pozos, con roca
-val = load_split(["fold0"])                                # 20 pozos, con roca
-test_x = load_split(["test"], labels=False)                # 22 pozos, solo curvas
-```
-
-Importa los módulos desde la carpeta de Drive, no desde una copia de este repositorio: buscan el parquet y los manifiestos en su misma carpeta, y verifican las huellas al cargar.
-
-Pedir `"test"` con etiqueta lanza un error a propósito. La roca de la prueba solo la lee `evaluate_test`, una vez, al final del proyecto.
-
-## Reglas que no se negocian
-
-- Toda carga de datos con etiqueta pasa por `load_split`. Nunca se leen directamente los parquet del custodio.
-- Entrenamiento = pliegues 1 a 4. Validación = pliegue 0. La validación sirve para elegir, nunca para ajustar parámetros.
-- Todo lo que se ajusta (normalización global, pesos de clase, imputadores) se calcula solo con pozos de entrenamiento.
-- Las ventanas nunca cruzan de un pozo a otro ni un salto de profundidad (`depth_segment`).
-- Todo modelo predice todas las filas del conjunto que se evalúa, incluidos bordes y tramos cortos.
-- Toda evaluación usa `evaluate` de `equipo/metricas.py`. La métrica principal es el puntaje de penalización de FORCE promediado por pozo (0 es perfecto, −4 el peor).
-- Dos modelos son distintos solo si el intervalo del 95% de su diferencia pareada pozo a pozo (`paired_difference`) no incluye el cero.
-- Antes de integrar un notebook, el custodio corre `scan_notebook` sobre él.
-
-El detalle y la justificación de cada regla están en `docs/protocolo/protocolo-evaluacion.md`.
-
-## Reproducir (custodio)
-
-1. Copiar el contenido del repositorio en `MyDrive/Proyecto_Integrador_II` y abrir `Proyecto_Integrador_II.ipynb` en Colab.
-2. Ejecutar las secciones 1 a 3 para regenerar los parquet. La sección 4 corre sola desde el parquet curado ("Ejecutar las celdas posteriores" desde su primera celda).
-3. Comprobar que las huellas impresas coinciden con `manifiesto_datos.json`: curado `82f590e8…`, partición `c55dc4d0…`, trabajo `45a0ed6f…`, sellado `1904defd…`, matriz `c312481a…`. La última celda de la sección 4 debe imprimir `Etapa 4 verificada: True`.
-
-El archivo con las etiquetas de los 22 pozos de prueba (`etapa4_prueba_sellada.parquet`) queda fuera del repositorio a propósito.
-
-## Documentos
-
-| documento | contenido |
-|---|---|
-| `docs/protocolo/protocolo-evaluacion.md` | protocolo completo en un solo documento; empezar por aquí |
-| `docs/protocolo/etapa4-objetivo1-particion.md` | cómo se construyó la partición por pozos |
-| `docs/protocolo/etapa4-objetivo2-prueba.md` | reserva de la prueba y regla de un solo uso |
-| `docs/protocolo/etapa4-objetivo3-metricas.md` | métricas, matriz de penalización e incertidumbre |
-| `docs/protocolo/etapa4-objetivo4-particion-aleatoria.md` | por qué no se reparten filas al azar, con la demostración |
+- Informe final: [`informe/Proyecto_integrador_II.pdf`](informe/Proyecto_integrador_II.pdf)
+- Presentación: [`paralelo/etapa10/presentacion/presentacion_final.pdf`](paralelo/etapa10/presentacion/presentacion_final.pdf) (también en PPTX, con notas del orador)

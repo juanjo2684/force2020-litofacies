@@ -1,0 +1,137 @@
+id,grupo,cifra,valor,mide,fuente,huella,exacto
+D01,datos,pozos del conjunto FORCE 2020 con etiqueta,118,pozos del archivo consolidado,manifiesto_datos.json,790b2fe9,
+D02,datos,filas (una por muestra de profundidad),"1,429,694",filas del archivo consolidado,manifiesto_datos.json,790b2fe9,
+D03,datos,clases de litofacies,12,etiquetas de clase de la partición,manifiesto_datos.json,790b2fe9,
+D04,datos,"pozos de prueba (reservados, uso único)",22,pozos con split = test,etapa4_particion.csv,c55dc4d0,
+D05,datos,pozos del pool de diseño,96,pozos con split = cv,etapa4_particion.csv,c55dc4d0,
+D06,datos,pozos del pliegue 0 (validación fija),20,pozos con fold = 0,etapa4_particion.csv,c55dc4d0,
+D07,datos,pozos de entrenamiento (pliegues 1–4),76,pozos con fold 1–4,etapa4_particion.csv,c55dc4d0,
+D09,datos,paso de muestreo en profundidad,0.152 m,diferencia de profundidad más frecuente entre filas consecutivas (pozos del pliegue 0),paralelo/etapa7/pred_pliegue0_cnn_s0.parquet,ea453cf0,0.152
+D10,datos,"filas por pozo, promedio","12,116",aritmética de D02 / D01,manifiesto_datos.json,790b2fe9,12116.050847457627
+D08,datos,filas de prueba,"242,918",filas evaluadas en la prueba,Drive paralelo/etapa9/prueba/registro_prueba.json,28a2c732,
+D11,datos,pozos con la confianza del intérprete,108 de 118,"pozos fuera del grupo leaderboard de la competencia, cuyo archivo no trae esa columna",Drive etapa1_inventario_pozos.csv,74d140d4,108
+D18,datos,grupo train de la competencia,"98 pozos, 1,170,511 filas",pozos y filas por grupo de origen,Drive etapa1_inventario_pozos.csv,74d140d4,
+D19,datos,grupo hidden_test de la competencia,"10 pozos, 122,397 filas",pozos y filas por grupo de origen,Drive etapa1_inventario_pozos.csv,74d140d4,
+D20,datos,grupo leaderboard_test de la competencia,"10 pozos, 136,786 filas",pozos y filas por grupo de origen,Drive etapa1_inventario_pozos.csv,74d140d4,
+D21,datos,"filas por pozo, mínimo y máximo","1,734 y 25,131",extremos de filas por pozo,Drive etapa1_inventario_pozos.csv,74d140d4,
+D22,datos,pozos de prueba que estaban en el entrenamiento de la competencia,17 de 22,cruce de la partición con el grupo de origen,Drive etapa1_inventario_pozos.csv,74d140d4,17
+D12,datos,curvas de registro en el conjunto,20,columnas de curvas de la matriz de faltantes,Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,
+D13,datos,curvas medidas en los 118 pozos,5,curvas sin ningún pozo con 100% de faltante,Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,
+D14,datos,máximo de curvas medidas en un pozo,18,"curvas con menos de 100% de faltante, por pozo",Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,
+D15,datos,"curvas nunca medidas por pozo, promedio",6.7,"curvas con 100% de faltante, promedio sobre 118 pozos",Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,6.745762711864407
+D23,datos,columnas de la tabla curada,47,manifiesto de la Etapa 2,manifiesto_datos.json,790b2fe9,
+D24,datos,"pares pozo–curva completos, nunca medidos y parciales","676, 796 y 888 de 2360","0%, 100% y faltante intermedio, con el filtro de centinelas corregido (Etapa 1, celda 26)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+D25,datos,pozos con etiqueta en todas sus filas,118 de 118,cobertura de la litofacies por pozo,Drive etapa1_inventario_pozos.csv,74d140d4,
+C01,clases,Shale: filas y pozos,61.31% en 118 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,61.31
+C02,clases,Sandstone: filas y pozos,14.48% en 118 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,14.48
+C03,clases,Sandstone/Shale: filas y pozos,12.61% en 117 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,12.61
+C04,clases,Limestone: filas y pozos,4.86% en 114 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,4.86
+C05,clases,Marl: filas y pozos,2.87% en 92 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,2.87
+C06,clases,Tuff: filas y pozos,1.22% en 67 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,1.22
+C07,clases,Halite: filas y pozos,1.03% en 4 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,1.03
+C08,clases,Chalk: filas y pozos,0.98% en 15 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.98
+C09,clases,Coal: filas y pozos,0.33% en 63 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.33
+C10,clases,Dolomite: filas y pozos,0.17% en 47 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.17
+C11,clases,Anhydrite: filas y pozos,0.13% en 10 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.13
+C12,clases,Basement: filas y pozos,0.01% en 1 pozos,"porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.01
+D16,datos,filas etiquetadas como lutita,61.3%,"proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,61.31
+D17,datos,"filas de lutita, arenisca y arenisca arcillosa",88.4%,"suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,88.4
+E01,eda,autocorrelación de GR entre lecturas consecutivas,0.991,"ACF agregada a 0.152 m (Etapa 3, celda 117 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.991
+W01,ventana,ventana W_ref,339 filas (51.5 m),"largo del recorte de entrenamiento, fijado en la Etapa 3 antes de modelar; paso de 0.1524 m de FORCE 2020",paralelo/etapa6/representacion.json,3cf52a35,
+W02,ventana,W con los contactos de la etiqueta (pliegues 1–4),"563 filas [431, 741]",mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos,paralelo/etapa5/matriz_transicion/verificacion_W.json,f4c9f36a,
+E02,eda,autocorrelación de GR a 3.8 m,0.807,"ACF agregada (Etapa 3, celda 117 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.807
+E03,eda,autocorrelación de GR a 19 m,0.635,"ACF agregada (Etapa 3, celda 117 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.635
+E04,eda,autocorrelación de GR a 76 m,0.374,"ACF agregada (Etapa 3, celda 117 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.374
+E05,eda,autocorrelación a 76 m de un autorregresivo de orden 1 con la misma ρ(1),0.011,aritmética: E01 elevado a 500,paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.01088497015577749
+E06,eda,escala directa de las 12 curvas de roca,0.9 a 1.7 m,"último rezago con autocorrelación parcial apreciable (Etapa 3, celdas 117 a 119)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+E07,eda,ADF en GR: tramos que rechazan la caminata aleatoria,92%; 100% en tramos largos,"rechazo al 5%, regla de rezagos del curso; largos = 10 000 filas o más (celda 117)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+E08,eda,mediana del coeficiente γ̂ de la ADF en GR,-0.008,velocidad de regreso al nivel (celda 117),paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,-0.008
+E09,eda,varianza de GR por debajo de 4.6 m y por encima de 76 m,8.6% y 67%,"fracción del espectro (segmentos de 8 000 filas, celda 117)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+E10,eda,correlación cruda RHOB–DTC,-0.795,correlación en la misma profundidad antes de preblanquear (celda 127),paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,-0.795
+E11,eda,máxima correlación preblanqueada entre curvas núcleo,0.138,"valor absoluto, 10 pares de las 5 curvas núcleo (celda 127)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,0.138
+E12,eda,tramos y pozos del análisis de puntos de cambio,150 tramos de 103 pozos,tramos de al menos 2 000 filas con las 5 curvas núcleo (celda 131),paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+E13,eda,"espesor mediano y contactos por km, β = 31.6 y β = 562",6.2 → 62 m; 70 → 8 por km,rango confiable de β; 13 valores en la grilla (celda 132),paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+E14,eda,"topes de formación con un contacto a 2 m o menos, β = 31.6",79% (azar 24%),sensibilidad frente a cortes al azar (celda 133),paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+E15,eda,"distancia de una fila al contacto más cercano, β = 31.6",mediana 4.9 a 5.0 m; percentil 90 24.5 a 25.7 m,cota baja y alta según el tratamiento de los bordes (celda 136),paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+W04,ventana,medio ancho h y sensibilidad de W,h = 169; W = 231 y 471 con β = 17.8 y 56.2,"percentil 90 de la distancia al contacto, ponderado por pozo (celda 137)",paralelo/notebook/Proyecto_Integrador_II.ipynb,478e53d9,
+W05,ventana,hueco máximo que se interpola (G_max),8 filas,representación de la Etapa 6,paralelo/etapa6/representacion.json,3cf52a35,
+W03,ventana,campo receptivo de la CNN,339 filas,filas de contexto vertical que ve cada predicción,paralelo/etapa7/config.json,7b58a652,
+H01,markov,"permanencia media en lutita, arenisca y arenisca arcillosa",9.6 / 4.2 / 3.0 m,espesor medio implícito en la diagonal de la matriz de transición (pliegues 1–4),paralelo/etapa5/matriz_transicion/permanencias.csv,697fcbd0,
+H02,markov,variación de la permanencia entre pozos (P90/P10) en las tres clases mayoritarias,4 a 8 veces,una cadena homogénea supone el mismo valor en todos los pozos,paralelo/etapa5/matriz_transicion/permanencias.csv,697fcbd0,
+H03,markov,coeficiente de variación del espesor de capa,2.1 a 3.7,las 5 clases con 1 000 capas o más; una distribución geométrica da cerca de 1,paralelo/etapa5/matriz_transicion/espesores_por_clase.csv,d0b6490e,
+H04,markov,persistencia de la etiqueta a 25.7 m: observada y según la cadena,0.69 y 0.41 (+0.27),probabilidad de seguir en la misma clase; la cadena de orden 1 olvida antes,paralelo/etapa5/matriz_transicion/persistencia.csv,9451775c,
+M01,redes,canales de entrada,42 + 1,"14 curvas escaladas, 14 marcas de faltante y 14 de interpolado, más la marca de fila real",paralelo/etapa6/representacion.json,3cf52a35,
+M02,redes,recortes de entrenamiento,"5,563 de 339 filas, paso 169",con 169 filas de contexto a cada lado (677 filas de entrada),paralelo/etapa6/bordes.json,551de5e8,
+M03,redes,entrenamiento,"lote 32, AdamW 0.001 / 0.01, recorte 1, hasta 60 épocas, paciencia 8",configuración común a todas las redes,paralelo/etapa7/config.json,7b58a652,
+M04,redes,arquitecturas,"CNN de 8 bloques, ancho 64, dropout 0.1; BiLSTM de 2 capas × 64, dropout 0.2","dilataciones 1, 2, 4, 8, 16, 32, 64, 42",paralelo/etapa7/config.json,7b58a652,
+M07,redes,tiempo de entrenamiento por corrida en GPU,0.7 a 5.1 min,6 corridas de la comparación de arquitecturas,paralelo/etapa7/config.json,7b58a652,
+M05,redes,semillas por arquitectura,3,la semilla 0 de cada arquitectura se fijó antes como candidata,paralelo/etapa7/config.json,7b58a652,
+M06,redes,parámetros de la CNN sin contexto,"37,900",misma CNN con filtros de tamaño 1,paralelo/etapa7/comparacion/control/config_control.json,7e890587,
+R01,referencia_cv96,"regresión logística, validación cruzada","-0.920 [-1.022, -0.829]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-0.9201605073046176
+R02,referencia_cv96,"constante (siempre lutita), validación cruzada","-1.221 [-1.332, -1.112]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-1.220974277647003
+R03,referencia_cv96,"Markov oculto A, validación cruzada","-1.108 [-1.215, -1.005]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-1.1075484673083664
+R04,referencia_cv96,"Markov oculto B, validación cruzada","-0.930 [-1.030, -0.838]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-0.9301434857275852
+R05,referencia_cv96,"logística − constante, validación cruzada",+0.30,diferencia de medias por pozo (aritmética de R01 y R02),paralelo/etapa5/tabla_comparativa.csv,a0c92481,0.3008137703423853
+R06,referencia_cv96,error de la logística en el continuo arena–arena arcillosa–lutita,60.5%,"fracción del puntaje perdido entre Ss, SsSh y Sh",paralelo/etapa5/analisis_error/descomposicion.csv,f7607b4c,0.6046181733667122
+P01,pliegue0,"CNN con contexto (cnn_s0), pliegue 0","-0.637 [-0.730, -0.547]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos",paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,-0.6365736464803491
+P02,pliegue0,"BiLSTM (bilstm_s0), pliegue 0","-0.692 [-0.836, -0.570]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos",paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,-0.692126794039695
+P03,pliegue0,"CNN sin contexto (cnn_r1_s0), pliegue 0","-0.682 [-0.808, -0.566]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos",paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,-0.6821763597076833
+P04,pliegue0,"regresión logística, pliegue 0","-0.820 [-1.018, -0.652]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos",paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,-0.8201179541561837
+P05,pliegue0,"constante, pliegue 0","-1.072 [-1.289, -0.888]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 20 pozos",paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,-1.0718062916810214
+P06,pliegue0,"F1 macro de cnn_s0, pliegue 0",0.339,"promedio del F1 de las clases; de 0 a 1, más alto es mejor",paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,0.3390121531585039
+P07,pliegue0,"cnn_s0 − logística, pliegue 0","+0.184 [0.053, 0.334]; gana en 14 de 20; real, robusto","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.18354430767583446
+P08,pliegue0,"bilstm_s0 − logística, pliegue 0","+0.128 [0.032, 0.226]; gana en 13 de 20; real, robusto","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.12799116011648873
+P09,pliegue0,"cnn_s0 − constante, pliegue 0","+0.435 [0.307, 0.585]; gana en 20 de 20; real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.43523264520067195
+P10,pliegue0,"CNN con contexto − CNN sin contexto (medias de 3 semillas), pliegue 0","+0.033 [0.007, 0.064]; gana en 13 de 20; real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.03310592119583261
+P11,pliegue0,"CNN sin contexto − logística (medias de 3 semillas), pliegue 0","+0.141 [0.018, 0.277]; gana en 15 de 20; real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.1406229433066429
+P12,pliegue0,"CNN − BiLSTM (medias de 3 semillas), pliegue 0","+0.035 [-0.008, 0.087]; gana en 11 de 20; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.03450982128459214
+P13,pliegue0,peso por clase α = 0.5 − α = 0 (CNN),"-0.009 [-0.059, 0.034]; gana en 11 de 20; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó",paralelo/etapa7/hiperparametros/contraste_alfa.json,8d7feecc,-0.008859681154363988
+P14,pliegue0,pérdida con penalización − sin penalización (CNN),"+0.008 [-0.037, 0.048]; gana en 10 de 20; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó",paralelo/etapa7/penalizacion/contraste_con_sin.json,401bab4c,0.007940777529676748
+P15,pliegue0,F1 macro de la CNN con α = 0 y α = 0.5 (media de 3 semillas),0.324 y 0.402,el peso por clase mejora las clases raras sin mejorar el puntaje,paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,
+P16,pliegue0,"sensibilidad de W (231 y 471 filas) frente a 339, CNN y BiLSTM",+0.0002 a +0.0093; ninguna real,"4 diferencias, IC entre -0.042 y 0.054",paralelo/etapa7/hiperparametros/sensibilidad_W.json,651156db,
+V01,evaluacion,remuestreos bootstrap por pozo,"2,000",IC 95% por percentiles,equipo/metricas.py,d9cb995e,
+V03,evaluacion,"costo de confundir arenisca con arenisca arcillosa, con lutita y con sal","2, 3.5 y 4 (máximo de la matriz 4)",matriz de penalización de FORCE 2020; el puntaje es el costo promedio con signo negativo,equipo/penalty_matrix.npy,c312481a,
+V04,evaluacion,"submatriz de penalización: arenisca, arenisca arcillosa, lutita y sal",0 2 3.5 4; 2 0 2.375 3.875; 3.5 2.375 0 4; 4 3.875 4 0,filas y columnas en ese orden,equipo/penalty_matrix.npy,c312481a,
+V02,evaluacion,contrastes de la familia declarada (Bonferroni),5,IC al 1 − 0.05/k,paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,
+I01,etapa8,suavizado semi-Markov − salida cruda (cnn_s0),0.000 (empate en 20 de 20),el criterio sin etiqueta eligió no suavizar (λ = ∞); no se adoptó,paralelo/etapa8/suavizado/contrastes_suavizado.json,f6e9058b,0.0
+I02,etapa8,error de calibración (ECE) de cnn_s0,0.025,distancia media entre confianza y acierto; 0 es perfecto; no se recalibró (T = 1),paralelo/etapa8/calibracion/calibracion.json,3dcd19ae,0.024590113316545585
+I03,etapa8,error de cnn_s0 en el continuo Ss–SsSh–Sh,66%,fracción del puntaje perdido,paralelo/etapa8/analisis_error/descomposicion.csv,087306b7,0.6633253122295705
+I04,etapa8,error de cnn_s0 entre arena arcillosa y lutita (ambos sentidos),40%,fracción del puntaje perdido,paralelo/etapa8/analisis_error/descomposicion.csv,087306b7,0.3994866954315303
+I05,etapa8,tipología del error de cnn_s0 (delgada / contacto / espuria / sostenida),19 / 18 / 8 / 56%,"capa delgada perdida, contacto corrido, capa espuria, confusión sostenida",paralelo/etapa8/analisis_error/tipologia.csv,c610a9e9,
+I06,etapa8,parte de la ventaja de cnn_s0 sobre la logística que está en la confusión sostenida,78%,aritmética sobre las columnas absolutas de la tipología,paralelo/etapa8/analisis_error/tipologia.csv,c610a9e9,0.7790195309683984
+I09,etapa8,costo del error encontrado al revisar el 20% del espesor menos confiable,43%,"cnn_s0, pliegue 0; revisar al azar encontraría el 20%",paralelo/etapa8/calibracion/validacion_confianza.json,dd6688e7,
+I10,etapa8,capas de confianza baja: espesor y costo del error,24% y 51%,"cnn_s0, pliegue 0",paralelo/etapa8/calibracion/validacion_confianza.json,dd6688e7,
+I11,etapa8,separabilidad por la mejor curva: SsSh–Sh y Ss–Sh,AUC 0.81 (NPHI) y 0.95 (GR),"área bajo la curva ROC de una sola curva, etiqueta de los pliegues 1–4",paralelo/etapa8/analisis_error/separabilidad_pliegues1-4.csv,90d38bc6,
+I12,etapa8,costo de las capas espurias: CNN sin contexto y con contexto (medias),0.109 y 0.046,el contexto reduce las capas cortas inventadas,paralelo/etapa8/analisis_error/tipologia.csv,c610a9e9,
+I13,etapa8,optimismo de la parada temprana en cnn_s0,0.039,mejor época 3 de 11; puntaje con la época elegida por las otras semillas,paralelo/etapa7/comparacion/optimismo_parada.json,91a61fdc,0.038567905531617375
+I07,etapa8,ocluir NPHI (cnn_s0),"-0.246 [-0.345, -0.146]; gana en 4 de 20; real, robusto",cambio del puntaje al quitar la curva; negativo = la curva ayuda,paralelo/etapa8/saliencia/contrastes_oclusion.json,93685d3d,-0.24624137496663207
+I08,etapa8,ocluir PEF (cnn_s0),"-0.042 [-0.076, -0.004]; gana en 5 de 19; real",cambio del puntaje al quitar la curva; negativo = la curva ayuda,paralelo/etapa8/saliencia/contrastes_oclusion.json,93685d3d,-0.04204137837796603
+T01,prueba,"CNN con contexto (cnn_s0), prueba","-0.807 [-1.030, -0.622]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.8069037605419962
+T02,prueba,"BiLSTM (bilstm_s0), prueba","-0.843 [-1.045, -0.666]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.8428999779918546
+T03,prueba,"CNN sin contexto (cnn_r1_s0), prueba","-0.807 [-0.996, -0.653]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.8073378509889374
+T04,prueba,"regresión logística, prueba","-0.857 [-1.013, -0.720]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.8567183268068326
+T05,prueba,"constante, prueba","-1.192 [-1.421, -0.984]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; 22 pozos no vistos",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-1.1924334834348358
+T06,prueba,"cnn_s0 − logística, prueba","+0.050 [-0.134, 0.190]; gana en 16 de 22; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.049814566264836276
+T07,prueba,"cnn_s0 − constante, prueba","+0.386 [0.255, 0.524]; gana en 20 de 22; real, robusto","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.38552972289283965
+T08,prueba,"cnn_s0 − CNN sin contexto, prueba","+0.0004 [-0.153, 0.120]; gana en 15 de 22; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.0004340904469412245
+T09,prueba,"F1 macro de cnn_s0, prueba",0.356,"promedio del F1 de las clases; de 0 a 1, más alto es mejor",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.35639460655299116
+T10,prueba,"F1 macro de logistica, prueba",0.254,"promedio del F1 de las clases; de 0 a 1, más alto es mejor",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.25366760812001937
+T18,prueba,"F1 macro de bilstm_s0, prueba",0.264,"promedio del F1 de las clases; de 0 a 1, más alto es mejor",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.263901141884559
+T19,prueba,"F1 macro de cnn_r1_s0, prueba",0.295,"promedio del F1 de las clases; de 0 a 1, más alto es mejor",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.29512273669207806
+T20,prueba,"F1 macro de constante, prueba",0.086,"promedio del F1 de las clases; de 0 a 1, más alto es mejor",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,0.08575986877215452
+T11,prueba,"caída pliegue 0 → prueba, cnn_s0",-0.637 → -0.807 (-0.170),brecha entre pozos usados en el diseño y pozos no vistos,Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.1703301140616471
+T12,prueba,"caída pliegue 0 → prueba, logistica",-0.820 → -0.857 (-0.037),brecha entre pozos usados en el diseño y pozos no vistos,Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.03660037265064886
+T21,prueba,"caída pliegue 0 → prueba, constante",-1.072 → -1.192 (-0.121),brecha entre pozos usados en el diseño y pozos no vistos,Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,-0.12062719175381442
+T13,prueba,"filas por nivel de confianza, prueba (alta / media / baja)",55% / 21% / 24%,"proporción de filas en capas predichas con pureza esperada ≥ 0.80, ≥ 0.60, < 0.60",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,
+T14,prueba,"filas por nivel de confianza, pliegue 0 (alta / media / baja)",52% / 26% / 22%,"misma medida que T13, calculada igual",Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,
+T15,prueba,capas predichas por cnn_s0 en la prueba,"5,703",rachas de la misma clase dentro de un sub-tramo,Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,
+T16,prueba,predicciones prerregistradas cumplidas,11 de 12,falla P6,Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,
+T17,prueba,alarmas de fuga activadas,0 de 3,resultado demasiado bueno frente a umbrales prerregistrados,Drive paralelo/etapa9/prueba/resultados_prueba.json,8f23e604,
+A01,aws,reproducción en CPU (SageMaker) de las predicciones de prueba hechas en GPU,concordancia 1.0; diferencia máxima de probabilidad 5.4e-7,"fracción de filas con la misma clase y mayor diferencia de probabilidad (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A02,aws,reevaluación de cnn_s0 en el pliegue 0 dentro del pipeline,-0.6365736464803491,"igual a P01 con todos los decimales (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A03,aws,sub-tramos generados por el flujo de datos (raw → features),296,"tramos continuos de pozo listos para el modelo (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A04,aws,versión registrada del modelo,force2020-litofacies/1 (aprobada),"Model Registry de SageMaker, sin endpoint (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A05,aws,costo del Learner Lab,USD 0 de 50,"crédito consumido al cierre (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A06,aws,alerta de monitoreo por confianza baja,más de 40% del espesor de un pozo,"umbral del plan de monitoreo aprobado (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A07,aws,criterio de reentrenamiento,al menos 10 pozos etiquetados nuevos,"del orden de un pliegue; el candidato pasa la misma compuerta (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
+A08,aws,objetos en el bucket al cierre,142,"inventario de cierre, sin recursos con costo por hora (registro de ejecución, no archivo de salida)",docs/paralelo/etapa9-aws.md,bf21ec35,
