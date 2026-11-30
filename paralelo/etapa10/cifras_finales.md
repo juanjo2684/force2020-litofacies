@@ -46,38 +46,38 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | D14 | máximo de curvas medidas en un pozo | 18 | curvas con menos de 100% de faltante, por pozo | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D15 | curvas nunca medidas por pozo, promedio | 6.7 | curvas con 100% de faltante, promedio sobre 118 pozos | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D23 | columnas de la tabla curada | 47 | manifiesto de la Etapa 2 | `manifiesto_datos.json` | `790b2fe9` |
-| D24 | pares pozo–curva completos, nunca medidos y parciales | 676, 796 y 888 de 2360 | 0%, 100% y faltante intermedio, con el filtro de centinelas corregido (Etapa 1, celda 26) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| D24 | pares pozo–curva completos, nunca medidos y parciales | 676, 796 y 888 de 2360 | 0%, 100% y faltante intermedio, con el filtro de centinelas corregido (Etapa 1, celda 26) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
 | D25 | pozos con etiqueta en todas sus filas | 118 de 118 | cobertura de la litofacies por pozo | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
 
 ### clases
 
 | id | cifra | valor | qué mide | fuente | huella |
 |---|---|---|---|---|---|
-| C01 | Shale: filas y pozos | 61.31% en 118 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C02 | Sandstone: filas y pozos | 14.48% en 118 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C03 | Sandstone/Shale: filas y pozos | 12.61% en 117 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C04 | Limestone: filas y pozos | 4.86% en 114 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C05 | Marl: filas y pozos | 2.87% en 92 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C06 | Tuff: filas y pozos | 1.22% en 67 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C07 | Halite: filas y pozos | 1.03% en 4 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C08 | Chalk: filas y pozos | 0.98% en 15 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C09 | Coal: filas y pozos | 0.33% en 63 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C10 | Dolomite: filas y pozos | 0.17% en 47 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C11 | Anhydrite: filas y pozos | 0.13% en 10 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| C12 | Basement: filas y pozos | 0.01% en 1 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C01 | Shale: filas y pozos | 61.31% en 118 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C02 | Sandstone: filas y pozos | 14.48% en 118 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C03 | Sandstone/Shale: filas y pozos | 12.61% en 117 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C04 | Limestone: filas y pozos | 4.86% en 114 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C05 | Marl: filas y pozos | 2.87% en 92 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C06 | Tuff: filas y pozos | 1.22% en 67 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C07 | Halite: filas y pozos | 1.03% en 4 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C08 | Chalk: filas y pozos | 0.98% en 15 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C09 | Coal: filas y pozos | 0.33% en 63 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C10 | Dolomite: filas y pozos | 0.17% en 47 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C11 | Anhydrite: filas y pozos | 0.13% en 10 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| C12 | Basement: filas y pozos | 0.01% en 1 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
 
 ### datos
 
 | id | cifra | valor | qué mide | fuente | huella |
 |---|---|---|---|---|---|
-| D16 | filas etiquetadas como lutita | 61.3% | proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| D17 | filas de lutita, arenisca y arenisca arcillosa | 88.4% | suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| D16 | filas etiquetadas como lutita | 61.3% | proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| D17 | filas de lutita, arenisca y arenisca arcillosa | 88.4% | suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
 
 ### eda
 
 | id | cifra | valor | qué mide | fuente | huella |
 |---|---|---|---|---|---|
-| E01 | autocorrelación de GR entre lecturas consecutivas | 0.991 | ACF agregada a 0.152 m (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E01 | autocorrelación de GR entre lecturas consecutivas | 0.991 | ACF agregada a 0.152 m (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
 
 ### ventana
 
@@ -90,26 +90,26 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 
 | id | cifra | valor | qué mide | fuente | huella |
 |---|---|---|---|---|---|
-| E02 | autocorrelación de GR a 3.8 m | 0.807 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E03 | autocorrelación de GR a 19 m | 0.635 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E04 | autocorrelación de GR a 76 m | 0.374 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E05 | autocorrelación a 76 m de un autorregresivo de orden 1 con la misma ρ(1) | 0.011 | aritmética: E01 elevado a 500 | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E06 | escala directa de las 12 curvas de roca | 0.9 a 1.7 m | último rezago con autocorrelación parcial apreciable (Etapa 3, celdas 117 a 119) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E07 | ADF en GR: tramos que rechazan la caminata aleatoria | 92%; 100% en tramos largos | rechazo al 5%, regla de rezagos del curso; largos = 10 000 filas o más (celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E08 | mediana del coeficiente γ̂ de la ADF en GR | -0.008 | velocidad de regreso al nivel (celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E09 | varianza de GR por debajo de 4.6 m y por encima de 76 m | 8.6% y 67% | fracción del espectro (segmentos de 8 000 filas, celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E10 | correlación cruda RHOB–DTC | -0.795 | correlación en la misma profundidad antes de preblanquear (celda 127) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E11 | máxima correlación preblanqueada entre curvas núcleo | 0.138 | valor absoluto, 10 pares de las 5 curvas núcleo (celda 127) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E12 | tramos y pozos del análisis de puntos de cambio | 150 tramos de 103 pozos | tramos de al menos 2 000 filas con las 5 curvas núcleo (celda 131) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E13 | espesor mediano y contactos por km, β = 31.6 y β = 562 | 6.2 → 62 m; 70 → 8 por km | rango confiable de β; 13 valores en la grilla (celda 132) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E14 | topes de formación con un contacto a 2 m o menos, β = 31.6 | 79% (azar 24%) | sensibilidad frente a cortes al azar (celda 133) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
-| E15 | distancia de una fila al contacto más cercano, β = 31.6 | mediana 4.9 a 5.0 m; percentil 90 24.5 a 25.7 m | cota baja y alta según el tratamiento de los bordes (celda 136) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| E02 | autocorrelación de GR a 3.8 m | 0.807 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E03 | autocorrelación de GR a 19 m | 0.635 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E04 | autocorrelación de GR a 76 m | 0.374 | ACF agregada (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E05 | autocorrelación a 76 m de un autorregresivo de orden 1 con la misma ρ(1) | 0.011 | aritmética: E01 elevado a 500 | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E06 | escala directa de las 12 curvas de roca | 0.9 a 1.7 m | último rezago con autocorrelación parcial apreciable (Etapa 3, celdas 117 a 119) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E07 | ADF en GR: tramos que rechazan la caminata aleatoria | 92%; 100% en tramos largos | rechazo al 5%, regla de rezagos del curso; largos = 10 000 filas o más (celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E08 | mediana del coeficiente γ̂ de la ADF en GR | -0.008 | velocidad de regreso al nivel (celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E09 | varianza de GR por debajo de 4.6 m y por encima de 76 m | 8.6% y 67% | fracción del espectro (segmentos de 8 000 filas, celda 117) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E10 | correlación cruda RHOB–DTC | -0.795 | correlación en la misma profundidad antes de preblanquear (celda 127) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E11 | máxima correlación preblanqueada entre curvas núcleo | 0.138 | valor absoluto, 10 pares de las 5 curvas núcleo (celda 127) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E12 | tramos y pozos del análisis de puntos de cambio | 150 tramos de 103 pozos | tramos de al menos 2 000 filas con las 5 curvas núcleo (celda 131) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E13 | espesor mediano y contactos por km, β = 31.6 y β = 562 | 6.2 → 62 m; 70 → 8 por km | rango confiable de β; 13 valores en la grilla (celda 132) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E14 | topes de formación con un contacto a 2 m o menos, β = 31.6 | 79% (azar 24%) | sensibilidad frente a cortes al azar (celda 133) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
+| E15 | distancia de una fila al contacto más cercano, β = 31.6 | mediana 4.9 a 5.0 m; percentil 90 24.5 a 25.7 m | cota baja y alta según el tratamiento de los bordes (celda 136) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
 
 ### ventana
 
 | id | cifra | valor | qué mide | fuente | huella |
 |---|---|---|---|---|---|
-| W04 | medio ancho h y sensibilidad de W | h = 169; W = 231 y 471 con β = 17.8 y 56.2 | percentil 90 de la distancia al contacto, ponderado por pozo (celda 137) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| W04 | medio ancho h y sensibilidad de W | h = 169; W = 231 y 471 con β = 17.8 y 56.2 | percentil 90 de la distancia al contacto, ponderado por pozo (celda 137) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `478e53d9` |
 | W05 | hueco máximo que se interpola (G_max) | 8 filas | representación de la Etapa 6 | `paralelo/etapa6/representacion.json` | `3cf52a35` |
 | W03 | campo receptivo de la CNN | 339 filas | filas de contexto vertical que ve cada predicción | `paralelo/etapa7/config.json` | `7b58a652` |
 
