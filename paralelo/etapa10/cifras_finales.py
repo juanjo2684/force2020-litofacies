@@ -297,6 +297,47 @@ cfg7 = load("paralelo/etapa7/config.json")
 add("W03", "ventana", "campo receptivo de la CNN", f"{cfg7['campo_receptivo_cnn']} filas",
     "filas de contexto vertical que ve cada predicción", "paralelo/etapa7/config.json")
 
+perm = load("paralelo/etapa5/matriz_transicion/permanencias.csv").set_index(pd.Index(load("paralelo/etapa5/matriz_transicion/permanencias.csv").iloc[:, 0]))
+main3 = ["Sh", "Ss", "SsSh"]
+add("H01", "markov", "permanencia media en lutita, arenisca y arenisca arcillosa",
+    " / ".join(f"{perm.loc[c, 'perm_m']:.1f}" for c in main3) + " m",
+    "espesor medio implícito en la diagonal de la matriz de transición (pliegues 1–4)",
+    "paralelo/etapa5/matriz_transicion/permanencias.csv")
+ratio = [perm.loc[c, "pozo_p90"] / perm.loc[c, "pozo_p10"] for c in main3]
+add("H02", "markov", "variación de la permanencia entre pozos (P90/P10) en las tres clases mayoritarias",
+    f"{min(ratio):.0f} a {max(ratio):.0f} veces", "una cadena homogénea supone el mismo valor en todos los pozos",
+    "paralelo/etapa5/matriz_transicion/permanencias.csv")
+esp = load("paralelo/etapa5/matriz_transicion/espesores_por_clase.csv")
+cv = esp[esp.capas >= 1000].cv
+add("H03", "markov", "coeficiente de variación del espesor de capa", f"{cv.min():.1f} a {cv.max():.1f}",
+    "las 5 clases con 1 000 capas o más; una distribución geométrica da cerca de 1",
+    "paralelo/etapa5/matriz_transicion/espesores_por_clase.csv")
+pers = load("paralelo/etapa5/matriz_transicion/persistencia.csv").set_index("m")
+add("H04", "markov", "persistencia de la etiqueta a 25.7 m: observada y según la cadena",
+    f"{pers.loc[25.7, 'obs']:.2f} y {pers.loc[25.7, 'cadena']:.2f} (+{pers.loc[25.7, 'obs_menos_cadena']:.2f})",
+    "probabilidad de seguir en la misma clase; la cadena de orden 1 olvida antes",
+    "paralelo/etapa5/matriz_transicion/persistencia.csv")
+
+add("M01", "redes", "canales de entrada", f"{len(rep['canales'])} + 1",
+    f"{len(rep['curvas'])} curvas escaladas, {len(rep['curvas'])} marcas de faltante y {len(rep['curvas'])} de interpolado, más la marca de fila real",
+    "paralelo/etapa6/representacion.json")
+bor = load("paralelo/etapa6/bordes.json")
+add("M02", "redes", "recortes de entrenamiento", f"{bor['entradas']:,} de {bor['nucleo']} filas, paso {bor['paso']}",
+    f"con {bor['margen']} filas de contexto a cada lado ({bor['largo_entrada']} filas de entrada)", "paralelo/etapa6/bordes.json")
+tr = cfg7["entrenamiento"]
+add("M03", "redes", "entrenamiento", f"lote {tr['batch']}, AdamW {tr['lr']:g} / {tr['weight_decay']:g}, recorte {tr['clip_norm']:g}, "
+    f"hasta {tr['max_epochs']} épocas, paciencia {tr['patience']}", "configuración común a todas las redes", "paralelo/etapa7/config.json")
+ar = cfg7["arquitecturas"]
+add("M04", "redes", "arquitecturas", f"CNN de {len(ar['cnn']['dilations'])} bloques, ancho {ar['cnn']['width']}, dropout {ar['cnn']['dropout']}; "
+    f"BiLSTM de {ar['bilstm']['layers']} capas × {ar['bilstm']['hidden']}, dropout {ar['bilstm']['dropout']}",
+    "dilataciones " + ", ".join(map(str, ar["cnn"]["dilations"])), "paralelo/etapa7/config.json")
+seeds = sorted({v["seed"] for v in cfg7["corridas"].values()})
+add("M05", "redes", "semillas por arquitectura", f"{len(seeds)}", "la semilla 0 de cada arquitectura se fijó antes como candidata",
+    "paralelo/etapa7/config.json")
+ctl = load("paralelo/etapa7/comparacion/control/config_control.json")
+add("M06", "redes", "parámetros de la CNN sin contexto", f"{ctl['parametros']:,}", "misma CNN con filtros de tamaño 1",
+    "paralelo/etapa7/comparacion/control/config_control.json")
+
 # Modelos de referencia, validación cruzada en los 96 pozos (Etapa 5)
 t5 = load("paralelo/etapa5/tabla_comparativa.csv")
 cv = t5[t5.conjunto == "validacion_cruzada_96"].set_index("modelo")
@@ -351,6 +392,22 @@ add("P13", "pliegue0", "peso por clase α = 0.5 − α = 0 (CNN)", contrast(ca, 
 cp = load("paralelo/etapa7/penalizacion/contraste_con_sin.json")["contrastes"]["cnn"]
 add("P14", "pliegue0", "pérdida con penalización − sin penalización (CNN)", contrast(cp, 20),
     DIF + "; no se adoptó", "paralelo/etapa7/penalizacion/contraste_con_sin.json", cp["diferencia"])
+
+f1 = {m: p0.loc[[f"cnn_s{i}" if m == "a0" else f"cnn_a05_s{i}" for i in range(3)]].f1_macro.mean() for m in ("a0", "a05")}
+add("P15", "pliegue0", "F1 macro de la CNN con α = 0 y α = 0.5 (media de 3 semillas)", f"{f1['a0']:.3f} y {f1['a05']:.3f}",
+    "el peso por clase mejora las clases raras sin mejorar el puntaje", "paralelo/etapa7/comparacion/tabla_comparativa.csv")
+sw = load("paralelo/etapa7/hiperparametros/sensibilidad_W.json")["contrastes"]
+lo = min(c["ic95"][0] for c in sw.values()); hi = max(c["ic95"][1] for c in sw.values())
+add("P16", "pliegue0", "sensibilidad de W (231 y 471 filas) frente a 339, CNN y BiLSTM",
+    f"{min(c['diferencia'] for c in sw.values()):+.4f} a {max(c['diferencia'] for c in sw.values()):+.4f}; ninguna real",
+    f"4 diferencias, IC entre {lo:.3f} y {hi:.3f}", "paralelo/etapa7/hiperparametros/sensibilidad_W.json")
+
+met = src("equipo/metricas.py").read_text(encoding="utf-8")
+n_boot = int([l for l in met.splitlines() if l.startswith("N_BOOT")][0].split("=")[1])
+add("V01", "evaluacion", "remuestreos bootstrap por pozo", f"{n_boot:,}", "IC 95% por percentiles", "equipo/metricas.py")
+k = load("paralelo/etapa7/comparacion/contrastes.json")["regla"].split("0.05/")[1].split(")")[0]
+add("V02", "evaluacion", "contrastes de la familia declarada (Bonferroni)", k, "IC al 1 − 0.05/k",
+    "paralelo/etapa7/comparacion/contrastes.json")
 
 # Etapa 8, sobre cnn_s0 en el pliegue 0
 cs = load("paralelo/etapa8/suavizado/contrastes_suavizado.json")["contrastes"]["1 hsmm(cnn_s0) - cnn_s0"]

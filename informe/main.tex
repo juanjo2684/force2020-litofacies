@@ -124,6 +124,7 @@ El objetivo es construir y evaluar un sistema reproducible que prediga la litofa
 \section{Marco Teórico}
 
 \subsection{Fundamentos de los métodos utilizados}
+\label{sec:fundamentos}
 
 Los métodos se presentan en el orden en que se usan: primero los que describen la dependencia en profundidad, después los modelos, del más simple al más complejo, y al final la forma de evaluarlos.
 
@@ -394,27 +395,64 @@ Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
 \subsection{Modelado}
 \label{sec:modelado}
 
+Todos los modelos se entrenan con los pliegues 1 a 4 (76 pozos) y se comparan en el pliegue~0 (20 pozos) con la misma métrica. Las decisiones de diseño se tomaron solo con el pliegue~0, y la prueba se usó una vez, al final (sección~\ref{sec:evaluacion}). Cada decisión de modelado se escribió antes de ver su resultado, en un documento de prerregistro con fecha.
+
 \subsubsection{Métodos Estadísticos y Líneas Base}
 \label{sec:modelado-estadistico}
-\begin{itemize}
-    \item \textbf{Modelos de referencia:}
-    \item \textbf{Supuestos e interpretación:}
+
+\paragraph{Modelos de referencia.} El modelo constante responde siempre lutita, la clase más frecuente en los pozos de entrenamiento. Es el piso: cualquier modelo útil tiene que superarlo. La regresión logística multinomial usa las 14 curvas escaladas y una marca de faltante por curva, con la escala ajustada dentro de cada pliegue y una regularización L2 elegida por validación cruzada anidada. No ve contexto. En la validación cruzada de los 96 pozos obtiene $-0.920$ frente a $-1.221$ del constante, una mejora de 0.30 en el puntaje.
+
+El modelo de Markov oculto agrega a la logística la persistencia de las capas. Se probaron dos formas de combinar la logística con la cadena: la prevista (A), que divide la probabilidad de la logística por la proporción de cada clase, y una variante (B), registrada antes de evaluarla. En la validación cruzada, A obtiene $-1.108$ y B $-0.930$: \textbf{ninguna supera a la logística sin contexto}, que obtiene $-0.920$.
+
+\paragraph{Supuestos e interpretación.} La razón está en los supuestos de la cadena de Markov, que se contrastaron con la etiqueta de los pliegues 1 a 4:
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Homogeneidad.} La cadena supone las mismas transiciones en todos los pozos. La permanencia media en lutita, arenisca y arenisca arcillosa es de 9.6, 4.2 y 3.0~m, pero entre pozos varía de 4 a 8 veces.
+\item \textbf{Espesor geométrico.} La cadena supone que el espesor de una capa sigue una distribución geométrica, cuyo coeficiente de variación es cercano a 1. En las cinco clases con más capas está entre 2.1 y 3.7: hay más capas delgadas y más capas muy gruesas de las que la cadena admite.
+\item \textbf{Memoria de orden 1.} La cadena olvida rápido. A 25.7~m, la probabilidad de seguir en la misma clase es 0.69 en la etiqueta y 0.41 según la cadena.
 \end{itemize}
+El Markov oculto aplica a todos los pozos una persistencia promedio que no describe a ninguno, y la información de continuidad que intenta agregar ya está en buena parte en las curvas, que son muy persistentes (sección~\ref{sec:eda-descriptivo}). Un modelo semi-Markov, con espesores explícitos, se probó más tarde como suavizado de las redes y tampoco mejoró el puntaje (sección~\ref{sec:resultados}).
 
 \subsubsection{Aprendizaje Profundo}
-\begin{itemize}
-    \item \textbf{Arquitecturas:}
-    \item \textbf{Función de pérdida y optimización:}
-    \item \textbf{Estrategia de entrenamiento:}
+
+\paragraph{Preparación de los datos.} Las redes reciben 43 canales por fila: las 14 curvas escaladas, una marca de faltante y una de valor interpolado por curva, y una marca de fila real. Los huecos interiores de hasta 8 filas se interpolan; el resto de los faltantes queda en cero y señalado. Para entrenar, cada sub-tramo se corta en recortes de 339 filas con paso 169, 5\,563 en total, y cada recorte recibe 169 filas de contexto real a cada lado, que la red lee pero no puntúa. Ningún recorte cruza el límite de un sub-tramo ni de un pozo. Al predecir, la red recibe el sub-tramo completo, y una verificación con pesos aleatorios confirmó que las dos formas dan el mismo resultado salvo error de redondeo. Así, cada fila se predice una sola vez y con todo su contexto disponible.
+
+\paragraph{Arquitecturas.} Se compararon dos redes con contexto (Tabla~\ref{tab:arquitecturas}). La CNN dilatada tiene 8 bloques residuales con dilataciones 1, 2, 4, 8, 16, 32, 64 y 42, elegidas para que su campo receptivo sea exactamente $W = 339$ filas. La BiLSTM tiene 2 capas de 64 unidades por dirección y ve todo el sub-tramo. Como control se entrenó la misma CNN con filtros de tamaño 1: tiene la misma profundidad y el mismo entrenamiento, pero no ve a las vecinas. La diferencia entre la CNN y su control es el aporte del contexto vertical; la diferencia entre el control y la logística es el aporte de modelar relaciones no lineales entre curvas. No se probó un transformador.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Los tres modelos profundos comparten la preparación y el entrenamiento; solo cambia cuánto contexto ven.}
+\label{tab:arquitecturas}
+\begin{tabular}{p{3.1cm}p{5.2cm}p{2.6cm}p{2.9cm}}
+\toprule
+\textbf{Modelo} & \textbf{Estructura} & \textbf{Contexto} & \textbf{Papel} \\
+\midrule
+CNN dilatada & 8 bloques residuales, ancho 64, dropout 0.1 & 339 filas (51.5~m) & candidata \\
+BiLSTM & 2 capas $\times$ 64 por dirección, dropout 0.2 & sub-tramo completo & candidata \\
+CNN sin contexto & la misma CNN con filtros de tamaño 1 (37\,900 parámetros) & 1 fila & control, nunca candidata \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Función de pérdida y optimización.} La pérdida es la entropía cruzada ponderada de la sección~\ref{sec:fundamentos}. El peso de cada aparición de una fila combina tres factores: uno por solapamiento de recortes, para que cada fila sume lo mismo; uno por pozo, para que cada pozo sume lo mismo, como en la métrica; y uno por clase. El optimizador es AdamW con tasa de aprendizaje 0.001 y decaimiento de pesos 0.01, en lotes de 32 recortes y con el gradiente recortado a norma 1.
+
+\paragraph{Estrategia de entrenamiento.} El entrenamiento se detiene cuando la pérdida en el pliegue~0, promediada por pozo, no mejora en 8 épocas seguidas, con un máximo de 60. Cada arquitectura se entrenó con 3 semillas, y la semilla 0 se fijó como candidata antes de entrenar, para no elegir la mejor semilla mirando el pliegue~0. Tres variantes se probaron con contrastes declarados de antemano, y ninguna se adoptó porque ninguna mejoró el puntaje de forma real:
+\begin{itemize}[itemsep=2pt]
+\item Sumar a la pérdida el costo esperado de los errores según la matriz de FORCE: $+0.008$, IC [$-0.037$, 0.048].
+\item Dar más peso a las clases raras ($\alpha = 0.5$): $-0.009$, IC [$-0.059$, 0.034]. Sube el F1 macro de 0.324 a 0.402, es decir, encuentra mejor las clases raras, pero la métrica principal no lo premia porque esas clases ocupan pocas filas.
+\item Cambiar $W$ a 231 o 471 filas: diferencias entre +0.0002 y +0.0093, ninguna real. El resultado no depende de la elección exacta de $W$.
 \end{itemize}
 
 \subsubsection{Evaluación}
 \label{sec:evaluacion}
-\begin{itemize}
-    \item \textbf{Métricas:}
-    \item \textbf{Estrategia de validación:}
-    \item \textbf{Comparación de enfoques:}
-\end{itemize}
+
+\paragraph{Partición.} Los 118 pozos se dividieron una sola vez, por pozos completos: 22 de prueba y 96 de diseño repartidos en 5 pliegues. El pliegue~0 (20 pozos) es la validación fija y los pliegues 1 a 4 (76 pozos) son el entrenamiento. La partición se estratificó por presencia de clase en cada pozo, para que las clases raras aparezcan en entrenamiento y en prueba, y se fijó con una semilla antes de entrenar cualquier modelo.
+
+\paragraph{Métricas.} La métrica principal es el puntaje de la competencia FORCE 2020: cada fila mal clasificada cuesta según una matriz de penalización que castiga menos las confusiones entre rocas parecidas, y el puntaje se promedia primero dentro de cada pozo y luego entre pozos. Así, un pozo largo no pesa más que uno corto, que es lo que importa cuando el sistema se usa pozo por pozo. Como métricas complementarias se reportan el F1 macro, que da el mismo peso a cada clase, y la exactitud.
+
+\paragraph{Prueba de uso único.} La etiqueta de los 22 pozos de prueba se guardó en un archivo sellado, al que solo se accedía con una función que registra cada uso, y un revisor automático comprobaba que ningún cuaderno la leyera. Antes de abrirla se declararon por escrito la lista cerrada de modelos, los contrastes y los rangos esperados, y unas alarmas de fuga: un resultado demasiado bueno se investigaría antes de reportarlo. La prueba se evaluó una sola vez.
+
+\paragraph{Comparación de enfoques.} Dos modelos se comparan por la diferencia de sus puntajes en los mismos pozos. El IC~95\,\% de esa diferencia se obtiene con 2\,000 remuestreos de pozos (bootstrap). La diferencia es \emph{real} si el IC excluye el 0, y \emph{robusta} si también lo excluye el IC corregido por haber hecho 5 contrastes a la vez (Bonferroni). Este criterio evita declarar ganador a un modelo por una diferencia que el azar de qué pozos se evaluaron podría producir.
 
 % ==========================================
 % 4. TECNOLOGÍA - SISTEMAS DE ML (MLOps)

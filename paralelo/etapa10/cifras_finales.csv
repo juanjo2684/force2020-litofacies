@@ -55,6 +55,16 @@ E14,eda,"topes de formación con un contacto a 2 m o menos, β = 31.6",79% (azar
 W04,ventana,medio ancho h y sensibilidad de W,h = 169; W = 231 y 471 con β = 17.8 y 56.2,"percentil 90 de la distancia al contacto, ponderado por pozo (celda 137)",paralelo/notebook/Proyecto_Integrador_II.ipynb,cad7661e,
 W05,ventana,hueco máximo que se interpola (G_max),8 filas,representación de la Etapa 6,paralelo/etapa6/representacion.json,3cf52a35,
 W03,ventana,campo receptivo de la CNN,339 filas,filas de contexto vertical que ve cada predicción,paralelo/etapa7/config.json,7b58a652,
+H01,markov,"permanencia media en lutita, arenisca y arenisca arcillosa",9.6 / 4.2 / 3.0 m,espesor medio implícito en la diagonal de la matriz de transición (pliegues 1–4),paralelo/etapa5/matriz_transicion/permanencias.csv,697fcbd0,
+H02,markov,variación de la permanencia entre pozos (P90/P10) en las tres clases mayoritarias,4 a 8 veces,una cadena homogénea supone el mismo valor en todos los pozos,paralelo/etapa5/matriz_transicion/permanencias.csv,697fcbd0,
+H03,markov,coeficiente de variación del espesor de capa,2.1 a 3.7,las 5 clases con 1 000 capas o más; una distribución geométrica da cerca de 1,paralelo/etapa5/matriz_transicion/espesores_por_clase.csv,d0b6490e,
+H04,markov,persistencia de la etiqueta a 25.7 m: observada y según la cadena,0.69 y 0.41 (+0.27),probabilidad de seguir en la misma clase; la cadena de orden 1 olvida antes,paralelo/etapa5/matriz_transicion/persistencia.csv,9451775c,
+M01,redes,canales de entrada,42 + 1,"14 curvas escaladas, 14 marcas de faltante y 14 de interpolado, más la marca de fila real",paralelo/etapa6/representacion.json,3cf52a35,
+M02,redes,recortes de entrenamiento,"5,563 de 339 filas, paso 169",con 169 filas de contexto a cada lado (677 filas de entrada),paralelo/etapa6/bordes.json,551de5e8,
+M03,redes,entrenamiento,"lote 32, AdamW 0.001 / 0.01, recorte 1, hasta 60 épocas, paciencia 8",configuración común a todas las redes,paralelo/etapa7/config.json,7b58a652,
+M04,redes,arquitecturas,"CNN de 8 bloques, ancho 64, dropout 0.1; BiLSTM de 2 capas × 64, dropout 0.2","dilataciones 1, 2, 4, 8, 16, 32, 64, 42",paralelo/etapa7/config.json,7b58a652,
+M05,redes,semillas por arquitectura,3,la semilla 0 de cada arquitectura se fijó antes como candidata,paralelo/etapa7/config.json,7b58a652,
+M06,redes,parámetros de la CNN sin contexto,"37,900",misma CNN con filtros de tamaño 1,paralelo/etapa7/comparacion/control/config_control.json,7e890587,
 R01,referencia_cv96,"regresión logística, validación cruzada","-0.920 [-1.022, -0.829]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-0.9201605073046176
 R02,referencia_cv96,"constante (siempre lutita), validación cruzada","-1.221 [-1.332, -1.112]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-1.220974277647003
 R03,referencia_cv96,"Markov oculto A, validación cruzada","-1.108 [-1.215, -1.005]","puntaje de penalización de FORCE promediado por pozo; 0 es perfecto, más alto es mejor; IC 95% bootstrap por pozo",paralelo/etapa5/tabla_comparativa.csv,a0c92481,-1.1075484673083664
@@ -75,6 +85,10 @@ P11,pliegue0,"CNN sin contexto − logística (medias de 3 semillas), pliegue 0"
 P12,pliegue0,"CNN − BiLSTM (medias de 3 semillas), pliegue 0","+0.035 [-0.008, 0.087]; gana en 11 de 20; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0",paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,0.03450982128459214
 P13,pliegue0,peso por clase α = 0.5 − α = 0 (CNN),"-0.009 [-0.059, 0.034]; gana en 11 de 20; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó",paralelo/etapa7/hiperparametros/contraste_alfa.json,8d7feecc,-0.008859681154363988
 P14,pliegue0,pérdida con penalización − sin penalización (CNN),"+0.008 [-0.037, 0.048]; gana en 10 de 20; no real","diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó",paralelo/etapa7/penalizacion/contraste_con_sin.json,401bab4c,0.007940777529676748
+P15,pliegue0,F1 macro de la CNN con α = 0 y α = 0.5 (media de 3 semillas),0.324 y 0.402,el peso por clase mejora las clases raras sin mejorar el puntaje,paralelo/etapa7/comparacion/tabla_comparativa.csv,e94692d4,
+P16,pliegue0,"sensibilidad de W (231 y 471 filas) frente a 339, CNN y BiLSTM",+0.0002 a +0.0093; ninguna real,"4 diferencias, IC entre -0.042 y 0.054",paralelo/etapa7/hiperparametros/sensibilidad_W.json,651156db,
+V01,evaluacion,remuestreos bootstrap por pozo,"2,000",IC 95% por percentiles,equipo/metricas.py,d9cb995e,
+V02,evaluacion,contrastes de la familia declarada (Bonferroni),5,IC al 1 − 0.05/k,paralelo/etapa7/comparacion/contrastes.json,d9cd5a9c,
 I01,etapa8,suavizado semi-Markov − salida cruda (cnn_s0),0.000 (empate en 20 de 20),el criterio sin etiqueta eligió no suavizar (λ = ∞); no se adoptó,paralelo/etapa8/suavizado/contrastes_suavizado.json,f6e9058b,0.0
 I02,etapa8,error de calibración (ECE) de cnn_s0,0.025,distancia media entre confianza y acierto; 0 es perfecto; no se recalibró (T = 1),paralelo/etapa8/calibracion/calibracion.json,3dcd19ae,0.024590113316545585
 I03,etapa8,error de cnn_s0 en el continuo Ss–SsSh–Sh,66%,fracción del puntaje perdido,paralelo/etapa8/analisis_error/descomposicion.csv,087306b7,0.6633253122295705

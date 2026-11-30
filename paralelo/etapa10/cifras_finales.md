@@ -112,6 +112,26 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | W05 | hueco máximo que se interpola (G_max) | 8 filas | representación de la Etapa 6 | `paralelo/etapa6/representacion.json` | `3cf52a35` |
 | W03 | campo receptivo de la CNN | 339 filas | filas de contexto vertical que ve cada predicción | `paralelo/etapa7/config.json` | `7b58a652` |
 
+### markov
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| H01 | permanencia media en lutita, arenisca y arenisca arcillosa | 9.6 / 4.2 / 3.0 m | espesor medio implícito en la diagonal de la matriz de transición (pliegues 1–4) | `paralelo/etapa5/matriz_transicion/permanencias.csv` | `697fcbd0` |
+| H02 | variación de la permanencia entre pozos (P90/P10) en las tres clases mayoritarias | 4 a 8 veces | una cadena homogénea supone el mismo valor en todos los pozos | `paralelo/etapa5/matriz_transicion/permanencias.csv` | `697fcbd0` |
+| H03 | coeficiente de variación del espesor de capa | 2.1 a 3.7 | las 5 clases con 1 000 capas o más; una distribución geométrica da cerca de 1 | `paralelo/etapa5/matriz_transicion/espesores_por_clase.csv` | `d0b6490e` |
+| H04 | persistencia de la etiqueta a 25.7 m: observada y según la cadena | 0.69 y 0.41 (+0.27) | probabilidad de seguir en la misma clase; la cadena de orden 1 olvida antes | `paralelo/etapa5/matriz_transicion/persistencia.csv` | `9451775c` |
+
+### redes
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| M01 | canales de entrada | 42 + 1 | 14 curvas escaladas, 14 marcas de faltante y 14 de interpolado, más la marca de fila real | `paralelo/etapa6/representacion.json` | `3cf52a35` |
+| M02 | recortes de entrenamiento | 5,563 de 339 filas, paso 169 | con 169 filas de contexto a cada lado (677 filas de entrada) | `paralelo/etapa6/bordes.json` | `551de5e8` |
+| M03 | entrenamiento | lote 32, AdamW 0.001 / 0.01, recorte 1, hasta 60 épocas, paciencia 8 | configuración común a todas las redes | `paralelo/etapa7/config.json` | `7b58a652` |
+| M04 | arquitecturas | CNN de 8 bloques, ancho 64, dropout 0.1; BiLSTM de 2 capas × 64, dropout 0.2 | dilataciones 1, 2, 4, 8, 16, 32, 64, 42 | `paralelo/etapa7/config.json` | `7b58a652` |
+| M05 | semillas por arquitectura | 3 | la semilla 0 de cada arquitectura se fijó antes como candidata | `paralelo/etapa7/config.json` | `7b58a652` |
+| M06 | parámetros de la CNN sin contexto | 37,900 | misma CNN con filtros de tamaño 1 | `paralelo/etapa7/comparacion/control/config_control.json` | `7e890587` |
+
 ### referencia_cv96
 
 | id | cifra | valor | qué mide | fuente | huella |
@@ -141,6 +161,15 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | P12 | CNN − BiLSTM (medias de 3 semillas), pliegue 0 | +0.035 [-0.008, 0.087]; gana en 11 de 20; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0 | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
 | P13 | peso por clase α = 0.5 − α = 0 (CNN) | -0.009 [-0.059, 0.034]; gana en 11 de 20; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó | `paralelo/etapa7/hiperparametros/contraste_alfa.json` | `8d7feecc` |
 | P14 | pérdida con penalización − sin penalización (CNN) | +0.008 [-0.037, 0.048]; gana en 10 de 20; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; no se adoptó | `paralelo/etapa7/penalizacion/contraste_con_sin.json` | `401bab4c` |
+| P15 | F1 macro de la CNN con α = 0 y α = 0.5 (media de 3 semillas) | 0.324 y 0.402 | el peso por clase mejora las clases raras sin mejorar el puntaje | `paralelo/etapa7/comparacion/tabla_comparativa.csv` | `e94692d4` |
+| P16 | sensibilidad de W (231 y 471 filas) frente a 339, CNN y BiLSTM | +0.0002 a +0.0093; ninguna real | 4 diferencias, IC entre -0.042 y 0.054 | `paralelo/etapa7/hiperparametros/sensibilidad_W.json` | `651156db` |
+
+### evaluacion
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| V01 | remuestreos bootstrap por pozo | 2,000 | IC 95% por percentiles | `equipo/metricas.py` | `d9cb995e` |
+| V02 | contrastes de la familia declarada (Bonferroni) | 5 | IC al 1 − 0.05/k | `paralelo/etapa7/comparacion/contrastes.json` | `d9cd5a9c` |
 
 ### etapa8
 
