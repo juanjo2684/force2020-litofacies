@@ -1,0 +1,19 @@
+{
+ "calibracion-costo-minimo": "b1577c3cbefe40adb9151f381dcd764a",
+ "cnn_s0_cal": "059f861301fd4ac9b5f2486d43f681e0",
+ "cnn_s1_cal": "eafe01ca180a4829a93a3ac630339cf0",
+ "cnn_s2_cal": "ecb49ade4ace4021af3406bb31272bba",
+ "bilstm_s0_cal": "ee6da53a83d64b29909b3060d671315c",
+ "bilstm_s1_cal": "b50db2132abf41d49e30c4d50a2e8b58",
+ "bilstm_s2_cal": "01b9fd37a8c14a35bf5d15f84d4781fd",
+ "cnn_r1_s0_cal": "0d6ba43ef978499baa1edd8bfb0ad5ad",
+ "cnn_r1_s1_cal": "b034aabbb7c9448c83784d908f08ade5",
+ "cnn_r1_s2_cal": "b17b87e82b1a478d81e3eb557a48595b",
+ "cnn_a05_s0_corr_cal": "478eac2451884cdbb36caf2b1c76ecbd",
+ "cnn_a05_s1_corr_cal": "a46f01fb310847548e0d21af15992353",
+ "cnn_a05_s2_corr_cal": "f5f03ee4309346eb820913361cfd94d7",
+ "bilstm_a05_s0_corr_cal": "3bf156a3de9c4bf4a5e08426cf76c51c",
+ "bilstm_a05_s1_corr_cal": "90af503007514d2bb28223a5a381be85",
+ "bilstm_a05_s2_corr_cal": "d63e7659538b4233bf755bd602642168",
+ "designacion-despliegue": "8f8de0fa481e4f3ba591a18c40169875"
+}

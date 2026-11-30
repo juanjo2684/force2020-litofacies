@@ -1,0 +1,268 @@
+{
+ "etapa": 8,
+ "objetivo": 4,
+ "oficial": false,
+ "prerregistro": "claude/etapa8-objetivo4-saliencia.md",
+ "objeto": "cnn_s0, argmax, T = 1 (modelo de despliegue); cnn_s1, cnn_s2 y cnn_r1_s0 de comparacion",
+ "decisiones_que_cambian_predicciones": 0,
+ "reuso_pliegue0": {
+  "decisiones": 0,
+  "afirmaciones_inferenciales": 2,
+  "acumulado": "27 -> 29"
+ },
+ "metodo": {
+  "ig": "gradientes integrados, regla del punto medio, linea base 0 en los canales 0-13, indicadores y fila real fijos",
+  "m": 128,
+  "ventana_filas": 339,
+  "salidas": [
+   "log p clase decidida",
+   "z_Sh - z_SsSh",
+   "log p clase decidida",
+   "log p clase decidida",
+   "log p clase decidida",
+   "z_Coal - z_otra (carbon real)"
+  ],
+  "oclusion": "no corrida en todo el sub-tramo: valor 0, faltante 1, interpolado 0",
+  "oclusion_en_distribucion": [
+   "RHOB",
+   "NPHI",
+   "DRHO",
+   "RSHA_log10",
+   "RMIC_log10",
+   "RXO_log10",
+   "PEF_log10",
+   "SP_scaled",
+   "SGR_scaled",
+   "DTS_scaled"
+  ],
+  "ausencia_pliegues1_4": {
+   "GR": 0.0002699069503665273,
+   "RHOB": 0.14203301896700204,
+   "NPHI": 0.34996219202251677,
+   "DTC": 0.06023440946039614,
+   "DRHO": 0.16705769917452581,
+   "RSHA_log10": 0.5413125669516268,
+   "RMED_log10": 0.04454304858325107,
+   "RDEP_log10": 0.011432712302295785,
+   "RMIC_log10": 0.8492847990926086,
+   "RXO_log10": 0.8040160473859984,
+   "PEF_log10": 0.3989665819487912,
+   "SP_scaled": 0.29388245919889094,
+   "SGR_scaled": 0.9347612846310571,
+   "DTS_scaled": 0.8038732172488395
+  },
+  "frontera_disputada": "|p_Sh - p_SsSh| < 0.3 (E6)",
+  "referencia_aleatoria": "cnn_s0 con todas las capas reiniciadas, semilla 0 (E7)"
+ },
+ "muestras": {
+  "a": 4000,
+  "b": 2000,
+  "c": 300,
+  "union": 6299,
+  "frontera": 5087,
+  "carbon": 699,
+  "cordura": 199,
+  "disputada": {
+   "pozos": 17,
+   "filas": 1146
+  }
+ },
+ "completitud": {
+  "s0_logp": {
+   "filas": 6299.0,
+   "P50": 0.0012147576,
+   "P99": 0.0127655675,
+   "max": 0.0296052098,
+   "seg": 205.0
+  },
+  "s0_front": {
+   "filas": 5087.0,
+   "P50": 0.0016975666,
+   "P99": 0.0218688416,
+   "max": 0.044891119,
+   "seg": 164.8
+  },
+  "s0_coal": {
+   "filas": 699.0,
+   "P50": 0.0033577677,
+   "P99": 0.0891087798,
+   "max": 0.1948318481,
+   "seg": 22.6
+  },
+  "s1_logp": {
+   "filas": 4000.0,
+   "P50": 0.0015839763,
+   "P99": 0.0186331852,
+   "max": 0.0466136932,
+   "seg": 129.9
+  },
+  "s2_logp": {
+   "filas": 4000.0,
+   "P50": 0.0016676825,
+   "P99": 0.0177358535,
+   "max": 0.0336929229,
+   "seg": 130.0
+  },
+  "r1_logp": {
+   "filas": 4000.0,
+   "P50": 0.0019707606,
+   "P99": 0.0216699008,
+   "max": 0.0607478023,
+   "seg": 117.7
+  }
+ },
+ "m_pliegues1_4": {
+  "16": {
+   "P50": 0.0095317038,
+   "P99": 0.1155051173,
+   "max": 0.2770212305,
+   "seg": 6.2
+  },
+  "32": {
+   "P50": 0.0047908437,
+   "P99": 0.0625026544,
+   "max": 0.1270041734,
+   "seg": 12.2
+  },
+  "64": {
+   "P50": 0.0021873696,
+   "P99": 0.0275073439,
+   "max": 0.0634649521,
+   "seg": 25.1
+  },
+  "128": {
+   "P50": 0.0010797804,
+   "P99": 0.0134307077,
+   "max": 0.0279493332,
+   "seg": 49.7
+  }
+ },
+ "f_x0": {
+  "coincidencia_no_shale": 0.17017828200972449,
+  "alarma": false
+ },
+ "carbon_descomposicion": {
+  "f_x0": -6.394400356744082,
+  "suma_A": 3.900341510772705,
+  "f_x": -2.489639542030014,
+  "filas_decididas_otra": 655
+ },
+ "enmiendas": {
+  "E1": "control 3 sin cumplir al 1%; respaldo m = 128",
+  "E4": "clase objetivo = decision guardada",
+  "E2_E3_E5": "propuestas y descartadas al recuperar la GPU",
+  "E6": "corte disputada / resuelta en la frontera (descriptivo)",
+  "E7": "posterior al control 5: diagnostico y referencia de red aleatoria; lectura por exceso, signo y oclusion",
+  "E8": "figura 1 = exceso, signo y frontera disputada; figura 4 marca la curva con mayor atribucion con signo"
+ },
+ "desviaciones": [
+  "13 filas sin ninguna curva en la ventana (30/3-3): cuota indefinida, excluidas (5a-bis)",
+  "cuota condicionada a que la curva exista: descriptivo posterior",
+  "entrada separabilidad_pliegues1-4.csv no usada"
+ ],
+ "controles": {
+  "1_reproduccion": true,
+  "2_ventanas": true,
+  "3_completitud_G9": {
+   "cumple_1pct": false,
+   "m": 128,
+   "enmienda": "E1"
+  },
+  "4_lineal": true,
+  "5_cordura": {
+   "reportado": true,
+   "P11": "falla",
+   "enmienda": "E7"
+  },
+  "6_cnn1": true,
+  "7_oclusion": true,
+  "8_frontera": true
+ },
+ "predicciones": {
+  "P1": {
+   "enunciado": "P1 frontera top-2 = {NPHI, GR}",
+   "estado": "falla"
+  },
+  "P2": {
+   "enunciado": "P2 global top-3 = {GR, NPHI, RDEP} y suma >= 0.50",
+   "estado": "falla"
+  },
+  "P3": {
+   "enunciado": "P3 DRHO + SP < 0.15",
+   "estado": "cumple"
+  },
+  "P4": {
+   "enunciado": "P4 |h|<=8 >= 0.70, h80 <= 25, cerca - lejos fuera de 8 >= 0.05",
+   "estado": "falla"
+  },
+  "P5": {
+   "valor": {
+    "D": -0.04204137837796603,
+    "cambio_argmax": 0.10187466315478419
+   },
+   "estado": "cumple en parte"
+  },
+  "P6": {
+   "valor": {
+    "D": -0.24624137496663207,
+    "robusto": true
+   },
+   "estado": "cumple en parte"
+  },
+  "P7": {
+   "enunciado": "P7 sin PEF sube RHOB+NPHI+GR >= 0.05",
+   "estado": "falla"
+  },
+  "P8": {
+   "enunciado": "P8 carbon: RDEP > 0 en >= 60% (decididas otra)",
+   "estado": "cumple"
+  },
+  "P9": {
+   "enunciado": "P9 30/3-3 entre los 3 mas alejados",
+   "estado": "falla"
+  },
+  "P10": {
+   "enunciado": "P10 semillas rho mediana >= 0.7",
+   "estado": "cumple como fue escrita; no informativa por E7 (ceros compartidos y magnitud de entrada)"
+  },
+  "P11": {
+   "enunciado": "P11 cordura: cabeza < 0.5 y completa < 0.2",
+   "estado": "falla"
+  },
+  "P12": {
+   "enunciado": "P12 f(x0) < 0.3",
+   "estado": "cumple"
+  }
+ },
+ "entradas_sha256": {
+  "cnn_s0.pt": "4d133cc7fa48081929484a01118e8f4fe7968e23581145c83325a1b249641659",
+  "cnn_s1.pt": "61f8dc77c8b2b8f3de3d98378a1bf5dab5a9aabbef3c8129578baadae30a6572",
+  "cnn_s2.pt": "d26d339e2f9c99d1fc26e81a6f9aae90384586dda70343cc6dc812b9d346bbbb",
+  "cnn_r1_s0.pt": "2cab079c5a9ce47e8229112cf0ec2af2fd47f75b0e7311794576273e3a6a0319",
+  "pred_pliegue0_cnn_s0": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12",
+  "pred_pliegue0_cnn_s1": "41ca080a855fea21743dbd92c0825f3da35da74fa29f08ff9f8667d2aaa1047f",
+  "pred_pliegue0_cnn_s2": "f03fb03970af3dcb3e235593edd873687240cbb0c5518c71a60df68edee8c248",
+  "pred_pliegue0_cnn_r1_s0": "9646d0478c837ef918827b19ecf547cb0d6bc7908ec28f1e97d525dd80da8c7b",
+  "intervalos_pliegue0_cnn_s0.parquet": "7b86c9a13284c198aa2c85f9b5c74c4e98fb1ffcb098fdab296b550304bf7fac"
+ },
+ "origen_sha256": {
+  "particion": "c55dc4d030d48c5cd95960a05c15f41b458e770e8e78eafe55292b1a558e405a",
+  "trabajo": "45a0ed6f4ef48cc25b32172d1c71d9888231645c79e9fbdcfd96493659380210"
+ },
+ "cache_sha256": {
+  "cache_ig.npz": "97c4f393129ba7f009561fa833da6f440a700bb1a279783e0973d97c02cdd07d",
+  "cache_oclusion.npz": "e0e68e0bc8c43353a01b106935b52c02d987175d597d28eb5bf76a4027a6ada6"
+ },
+ "figuras": {
+  "etapa8_4_curvas.png": "2114ffec5a19b25bc0950dc6e7498d968e012d10e767e71e2765150bbbf456ed",
+  "etapa8_4_perfil.png": "4e8a94e75f69936979666f31d8a1b588433905fdcf4b835a54c193562b65eb8c",
+  "etapa8_4_oclusion.png": "b60841396c0b6919404d10c379c51eb0e603214796ab1d238fff7a04107a2e92",
+  "etapa8_4_pozo_30-3-3.png": "f095c8dcb51a7d9015272b1f5d1a518dafa81bd9f63fdbdfd40a956564fdb78c"
+ },
+ "versiones": {
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "torch": "2.14.1+cu130",
+  "gpu": "Tesla T4"
+ }
+}

@@ -1,0 +1,315 @@
+{
+ "regla": "real si el IC 95% bootstrap por pozo excluye 0; robusto si ademas el IC de Bonferroni (1 - 0.05/5) lo excluye",
+ "familia": [
+  "bilstm_s0 - logistica",
+  "cnn_media - bilstm_media",
+  "cnn_media - cnn_r1_media",
+  "cnn_r1_media - logistica",
+  "cnn_s0 - logistica"
+ ],
+ "veredicto_D6": "candidatas s0",
+ "cifra_informe": "media de semillas",
+ "contrastes": {
+  "cnn_s0 - logistica": {
+   "diferencia": 0.18354430767583446,
+   "ic95": [
+    0.05332809231902211,
+    0.33355011535632373
+   ],
+   "real": true,
+   "gana_a": 14,
+   "gana_b": 6,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.02276878057453177,
+    0.3863132853712955
+   ],
+   "familia": true,
+   "robusto": true
+  },
+  "bilstm_s0 - logistica": {
+   "diferencia": 0.12799116011648873,
+   "ic95": [
+    0.03233494254521805,
+    0.22606932940798968
+   ],
+   "real": true,
+   "gana_a": 13,
+   "gana_b": 7,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.003042826395601005,
+    0.2507707509333095
+   ],
+   "familia": true,
+   "robusto": true
+  },
+  "cnn_s0 - constante": {
+   "diferencia": 0.43523264520067195,
+   "ic95": [
+    0.3071635512247677,
+    0.5847576336699712
+   ],
+   "real": true,
+   "gana_a": 20,
+   "gana_b": 0,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.27965935770218286,
+    0.6382514507638658
+   ],
+   "familia": false,
+   "robusto": false
+  },
+  "bilstm_s0 - constante": {
+   "diferencia": 0.37967949764132625,
+   "ic95": [
+    0.2695891915291343,
+    0.48806567174495796
+   ],
+   "real": true,
+   "gana_a": 19,
+   "gana_b": 1,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.2490668132041451,
+    0.5267100489151176
+   ],
+   "familia": false,
+   "robusto": false
+  },
+  "cnn_media - logistica": {
+   "diferencia": 0.17372886450247543,
+   "ic95": [
+    0.05310926070099655,
+    0.3092048750173782
+   ],
+   "real": true,
+   "gana_a": 14,
+   "gana_b": 6,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.023612459861988042,
+    0.3498333890549184
+   ],
+   "familia": false,
+   "robusto": false
+  },
+  "bilstm_media - logistica": {
+   "diferencia": 0.13921904321788334,
+   "ic95": [
+    0.018551788211150725,
+    0.26126288961829647
+   ],
+   "real": true,
+   "gana_a": 14,
+   "gana_b": 6,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.020440162842547446,
+    0.29365787248849395
+   ],
+   "familia": false,
+   "robusto": false
+  },
+  "cnn_media - constante": {
+   "diferencia": 0.42541720202731304,
+   "ic95": [
+    0.296727132451579,
+    0.5648335749095407
+   ],
+   "real": true,
+   "gana_a": 18,
+   "gana_b": 2,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.2697258846739487,
+    0.6162183731387597
+   ],
+   "familia": false,
+   "robusto": false
+  },
+  "bilstm_media - constante": {
+   "diferencia": 0.3909073807427209,
+   "ic95": [
+    0.26547755563792663,
+    0.5225398837462134
+   ],
+   "real": true,
+   "gana_a": 17,
+   "gana_b": 3,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.2327434872732236,
+    0.5649119238341056
+   ],
+   "familia": false,
+   "robusto": false
+  },
+  "cnn_media - bilstm_media": {
+   "diferencia": 0.03450982128459214,
+   "ic95": [
+    -0.008200525153398388,
+    0.08738033815081371
+   ],
+   "real": false,
+   "gana_a": 11,
+   "gana_b": 9,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.017385225033729048,
+    0.10231035409026062
+   ],
+   "familia": true,
+   "robusto": false
+  },
+  "cnn_media - cnn_r1_media": {
+   "diferencia": 0.03310592119583261,
+   "ic95": [
+    0.007457648009179553,
+    0.06418004447967583
+   ],
+   "real": true,
+   "gana_a": 13,
+   "gana_b": 7,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.0007008496591049961,
+    0.07462694065680057
+   ],
+   "familia": true,
+   "robusto": false,
+   "prerregistrado": true
+  },
+  "cnn_r1_media - logistica": {
+   "diferencia": 0.1406229433066429,
+   "ic95": [
+    0.01841284883967927,
+    0.27725252894093627
+   ],
+   "real": true,
+   "gana_a": 15,
+   "gana_b": 5,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.013430732631830955,
+    0.3181574326452142
+   ],
+   "familia": true,
+   "robusto": false,
+   "prerregistrado": true
+  },
+  "cnn_s0 - cnn_r1_s0": {
+   "diferencia": 0.04560271322733429,
+   "ic95": [
+    -0.015650169913636817,
+    0.1119451521065527
+   ],
+   "real": false,
+   "gana_a": 12,
+   "gana_b": 8,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.03698449123000031,
+    0.12514997414346749
+   ],
+   "familia": false,
+   "robusto": false,
+   "prerregistrado": false
+  },
+  "cnn_r1_media - constante": {
+   "diferencia": 0.3923112808314805,
+   "ic95": [
+    0.26676212851587827,
+    0.532655477395441
+   ],
+   "real": true,
+   "gana_a": 17,
+   "gana_b": 3,
+   "empates": 0,
+   "ic_bonferroni": [
+    0.2350623342003861,
+    0.5736389752139814
+   ],
+   "familia": false,
+   "robusto": false,
+   "prerregistrado": false
+  },
+  "bilstm_media - cnn_r1_media": {
+   "diferencia": -0.001403900088759527,
+   "ic95": [
+    -0.05208783150328081,
+    0.040923192414747185
+   ],
+   "real": false,
+   "gana_a": 11,
+   "gana_b": 9,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.06571325144698442,
+    0.049754139453248934
+   ],
+   "familia": false,
+   "robusto": false,
+   "prerregistrado": false
+  }
+ },
+ "interaccion_interior_borde": {
+  "cnn_s0": {
+   "diferencia": 0.09355238860372764,
+   "ic95": [
+    -0.10496084127551561,
+    0.3017483558651632
+   ],
+   "pozos": 20
+  },
+  "bilstm_s0": {
+   "diferencia": 0.07043768592500683,
+   "ic95": [
+    -0.09818564354951598,
+    0.2575153353452602
+   ],
+   "pozos": 20
+  },
+  "cnn_media": {
+   "diferencia": 0.12869591072349426,
+   "ic95": [
+    -0.024536774753468413,
+    0.2887588993782961
+   ],
+   "pozos": 20
+  },
+  "bilstm_media": {
+   "diferencia": 0.14821691622162475,
+   "ic95": [
+    -0.005398703066071704,
+    0.31091777580862784
+   ],
+   "pozos": 20
+  }
+ },
+ "continuo": {
+  "cnn_s0": {
+   "ganancia_continuo": 0.12671011601872395,
+   "part_continuo_%": 69.03516519973596
+  },
+  "bilstm_s0": {
+   "ganancia_continuo": 0.06625430537108029,
+   "part_continuo_%": 51.764751027164834
+  },
+  "cnn_media": {
+   "ganancia_continuo": 0.11320476890420329,
+   "part_continuo_%": 65.16175031040409
+  },
+  "bilstm_media": {
+   "ganancia_continuo": 0.08040490465489211,
+   "part_continuo_%": 57.754243095217404
+  }
+ },
+ "fraccion_contexto": 0.1905608563703062,
+ "no_prerregistrados": [
+  "cnn_s0 - cnn_r1_s0",
+  "cnn_r1_media - constante",
+  "bilstm_media - cnn_r1_media"
+ ]
+}

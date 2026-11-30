@@ -1,0 +1,8 @@
+numpy==2.4.6
+pandas==2.2.3
+pyarrow
+scipy
+scikit-learn
+matplotlib
+torch==2.14.1
+mlflow==3.18.0

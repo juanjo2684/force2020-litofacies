@@ -1,0 +1,103 @@
+{
+ "regla": "Spearman por pozo con G = S_cnn_s0 - S_const; bootstrap de pozos B = 2000, semilla 0; real si el IC 95% excluye 0; robusta si lo excluye el IC de Bonferroni (1 - 0.05/3); composicion si |rho con S_const| >= |rho con S_cnn_s0|",
+ "asociaciones": {
+  "A1 nearest_train": {
+   "rho_G": 0.10977443609022557,
+   "ic95": [
+    -0.389,
+    0.603
+   ],
+   "real": false,
+   "ic_bonferroni": [
+    -0.453,
+    0.676
+   ],
+   "robusta": false,
+   "rho_S_cnn": -0.04661654135338346,
+   "rho_S_const": -0.09924812030075188,
+   "composicion": true,
+   "rho_G_media": -0.12481203007518797,
+   "rho_G_log": -0.08421052631578946
+  },
+  "A2 miss_pef": {
+   "rho_G": -0.0888555224537905,
+   "ic95": [
+    -0.538,
+    0.366
+   ],
+   "real": false,
+   "ic_bonferroni": [
+    -0.624,
+    0.456
+   ],
+   "robusta": false,
+   "rho_S_cnn": -0.1189760385398212,
+   "rho_S_const": 0.13554232238713804,
+   "composicion": true,
+   "rho_G_media": -0.009036154825809203,
+   "rho_G_log": -0.1822291223204856
+  },
+  "A3 confianza 2-3": {
+   "rho_G": -0.2820609451067755,
+   "ic95": [
+    -0.771,
+    0.186
+   ],
+   "real": false,
+   "ic_bonferroni": [
+    -0.86,
+    0.306
+   ],
+   "robusta": false,
+   "rho_S_cnn": 0.06694246430534137,
+   "rho_S_const": 0.291839057870477,
+   "composicion": true,
+   "rho_G_media": -0.26325688209965703,
+   "rho_G_log": -0.06468597674448716
+  }
+ },
+ "descriptivo": {
+  "n_curves": {
+   "G": 0.1521328349,
+   "S_cnn_s0": 0.232080192,
+   "S_const": 0.0170761345,
+   "cnn_s0 - log": 0.0108666311
+  },
+  "rows": {
+   "G": 0.0015037594,
+   "S_cnn_s0": 0.0180451128,
+   "S_const": 0.0661654135,
+   "cnn_s0 - log": -0.207518797
+  },
+  "core_gap": {
+   "G": -0.3593984962,
+   "S_cnn_s0": 0.0661654135,
+   "S_const": 0.3112781955,
+   "cnn_s0 - log": -0.1669172932
+  }
+ },
+ "grupos": {
+  "baja cobertura": {
+   "pozos": 5,
+   "G_grupo": 0.3323453603920274,
+   "G_resto": 0.4695284068035535,
+   "S_cnn_grupo": -0.4983443463162911,
+   "S_const_grupo": -0.8306897067083184
+  },
+  "fuera de cp_runs": {
+   "pozos": 1,
+   "G_grupo": 0.4605147382314123,
+   "G_resto": 0.4339020087253699,
+   "S_cnn_grupo": -0.5788605367355917,
+   "S_const_grupo": -1.039375274967004
+  },
+  "con señal documentada": {
+   "pozos": 12,
+   "G_grupo": 0.3542196748745911,
+   "G_resto": 0.5567521006897934,
+   "S_cnn_grupo": -0.6583079422880008,
+   "S_const_grupo": -1.0125276171625919
+  }
+ },
+ "nota": "34/5-1 A y 34/5-1 S (una familia) cuentan como dos pozos"
+}

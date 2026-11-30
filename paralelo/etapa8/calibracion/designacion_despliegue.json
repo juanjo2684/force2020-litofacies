@@ -1,0 +1,37 @@
+{
+ "modelo": "cnn_s0",
+ "decision": "argmax",
+ "temperatura": 1.0,
+ "confianza": "pureza esperada por capa predicha (validacion_confianza.json)",
+ "criterio": "CNN por defecto; BiLSTM solo si el contraste 5 (CNN final - BiLSTM final, medias de semillas) es real a su favor",
+ "contraste_5": {
+  "diferencia": 0.03450982128459214,
+  "ic95": [
+   -0.008200525153398388,
+   0.08738033815081371
+  ],
+  "real": false,
+  "gana_a": 11,
+  "gana_b": 9,
+  "empates": 0,
+  "ic_bonferroni": [
+   -0.017385225033729048,
+   0.10231035409026062
+  ],
+  "robusto": false
+ },
+ "candidata_registro": {
+  "corrida": "cnn_s0",
+  "arch": "cnn",
+  "seed": 0,
+  "best_epoch": 3,
+  "epochs": 11,
+  "minutes": 0.8,
+  "val_loss": 0.7071781158447266,
+  "score_pozo": -0.6365736464803491,
+  "pesos_sha256": "4d133cc7fa48081929484a01118e8f4fe7968e23581145c83325a1b249641659",
+  "pred_sha256": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12"
+ },
+ "pred_sha256": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12",
+ "prueba": "solo si el equipo lo incluye en su lista cerrada"
+}

@@ -1,0 +1,54 @@
+{
+ "regla": "media por pozo de las semillas 0-2; adoptar si real (IC 95% excluye 0) y positiva",
+ "contrastes": {
+  "cnn": {
+   "diferencia": 0.007940777529676748,
+   "ic95": [
+    -0.03660955032389092,
+    0.047565825753982695
+   ],
+   "real": false,
+   "gana_a": 10,
+   "gana_b": 10,
+   "empates": 0
+  },
+  "cnn_s0_descriptivo": {
+   "diferencia": -0.01489936955469955,
+   "ic95": [
+    -0.08674107984192983,
+    0.056845978239941766
+   ],
+   "real": false,
+   "gana_a": 10,
+   "gana_b": 10,
+   "empates": 0
+  },
+  "bilstm": {
+   "diferencia": 0.025123955234444016,
+   "ic95": [
+    -0.005538272253284831,
+    0.06584072478115997
+   ],
+   "real": false,
+   "gana_a": 12,
+   "gana_b": 8,
+   "empates": 0
+  },
+  "bilstm_s0_descriptivo": {
+   "diferencia": 0.08312964879900846,
+   "ic95": [
+    0.0118493845382833,
+    0.1794252775790891
+   ],
+   "real": true,
+   "gana_a": 13,
+   "gana_b": 7,
+   "empates": 0
+  }
+ },
+ "adopcion": {
+  "cnn": false,
+  "bilstm": false
+ },
+ "nota": "los *_s0_descriptivo no deciden"
+}

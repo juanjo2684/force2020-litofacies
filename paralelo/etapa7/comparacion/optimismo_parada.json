@@ -1,0 +1,70 @@
+{
+ "regla": "epoca cruzada = entero mas cercano a la media de las mejores epocas de las otras dos semillas (empate -> menor)",
+ "por_corrida": {
+  "cnn_s0": {
+   "epocas": 11,
+   "mejor_epoca": 3,
+   "epoca_cruzada": 2,
+   "principal_mejor": -0.6365736464803491,
+   "principal_cruzada": -0.6751415520119665,
+   "optimismo": 0.038567905531617375,
+   "principal_max_epocas": -0.6139982261249961,
+   "coincide_evaluate": true
+  },
+  "cnn_s1": {
+   "epocas": 10,
+   "mejor_epoca": 2,
+   "epoca_cruzada": 3,
+   "principal_mejor": -0.6762396424634214,
+   "principal_cruzada": -0.6617401084894048,
+   "optimismo": -0.014499533974016598,
+   "principal_max_epocas": -0.6319583510208555,
+   "coincide_evaluate": true
+  },
+  "cnn_s2": {
+   "epocas": 11,
+   "mejor_epoca": 3,
+   "epoca_cruzada": 2,
+   "principal_mejor": -0.6263539800173539,
+   "principal_cruzada": -0.6671880286329948,
+   "optimismo": 0.04083404861564088,
+   "principal_max_epocas": -0.6263539800173539,
+   "coincide_evaluate": true
+  },
+  "bilstm_s0": {
+   "epocas": 14,
+   "mejor_epoca": 6,
+   "epoca_cruzada": 4,
+   "principal_mejor": -0.692126794039695,
+   "principal_cruzada": -0.7337739925973332,
+   "optimismo": 0.04164719855763821,
+   "principal_max_epocas": -0.6751659526910359,
+   "coincide_evaluate": true
+  },
+  "bilstm_s1": {
+   "epocas": 13,
+   "mejor_epoca": 5,
+   "epoca_cruzada": 4,
+   "principal_mejor": -0.6508149060375535,
+   "principal_cruzada": -0.6488112610574036,
+   "optimismo": -0.0020036449801499323,
+   "principal_max_epocas": -0.6488112610574036,
+   "coincide_evaluate": true
+  },
+  "bilstm_s2": {
+   "epocas": 11,
+   "mejor_epoca": 3,
+   "epoca_cruzada": 5,
+   "principal_mejor": -0.6997550327376525,
+   "principal_cruzada": -0.702121263660519,
+   "optimismo": 0.0023662309228664746,
+   "principal_max_epocas": -0.6983872078150439,
+   "coincide_evaluate": true
+  }
+ },
+ "media": {
+  "cnn": 0.02163414005774722,
+  "bilstm": 0.01400326150011825,
+  "todas": 0.017818700778932734
+ }
+}

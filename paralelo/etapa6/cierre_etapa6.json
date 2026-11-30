@@ -1,0 +1,60 @@
+{
+  "etapa": 6,
+  "oficial": false,
+  "controles": {
+    "K1a_F_desde_json": true,
+    "K1b_indice": true,
+    "K1c_bordes": true,
+    "K1d_pesos_desde_json": true,
+    "K2_pozos_disjuntos": true,
+    "K2_entradas_pl14_subtramo": true,
+    "K2_escala_solo_pl14": true,
+    "K2_pesos_solo_pl14": true,
+    "K2_pliegue0_una_vez": true,
+    "K2_scan": true,
+    "K2_prueba_sin_usar": true,
+    "K2_equipo": true,
+    "K3_entrenamiento": true,
+    "K3_validacion": true,
+    "K3_prueba_estructura": true
+  },
+  "productos_sha256": {
+    "indice_recortes.parquet": "61bd7ebfba8f660b2ece1bf5339aabb3dd2ebb68799d8042384bf4ec9fe54856",
+    "subtramos_pool.parquet": "bff2c775ab40c064b8d5c1dc3db7669867cdf1bd8ba93b8c4b08399923fa6bee",
+    "representacion.json": "3cf52a35fc887959345d1e3387b582141d327ec6850e9ffc24460b9afe11a6b5",
+    "manifiesto_etapa6.json": "49ce6c778ead075db1f3f0f72cbc3ba1e38869f509d1eae8a13750b2c4240779",
+    "bordes.json": "551de5e822d17a7d15c4a2a0b2dbab0f6560e72a60faf7fe1277b20c3dca48df",
+    "normalizacion.json": "b8bbd53fb4f5e29c7d6946cee8a72b4d1f2067d0f0a27798ee6cb9cd1e7e9664",
+    "desbalance.json": "2594dff265e5e3f848ef658becebfba2c3bab6d89d486d05ab406f95cfab72f1"
+  },
+  "mlflow_paralelo_etapa6": {
+    "ventaneo": "408174bf2cf94d828c78c1e9ca21e5ed",
+    "bordes": "8c0a48d3b20647d4ae23b61e8d2009ac",
+    "normalizacion": "a03ccb9ba15742ed8b4ca71992e9ca32",
+    "desbalance": "b42771c454b84aa995d5fcbbcda3da27"
+  },
+  "conjuntos": {
+    "entrenamiento": {
+      "entradas": 5563,
+      "forma": [
+        677,
+        43
+      ],
+      "pesos": "desbalance.json"
+    },
+    "validacion": {
+      "subtramos": 47,
+      "filas": 234596
+    },
+    "prueba": {
+      "filas": 242918,
+      "canales": 42,
+      "etiqueta": "no leida",
+      "predicciones": "ninguna"
+    }
+  },
+  "huellas_equipo": {
+    "particion": "c55dc4d030d48c5cd95960a05c15f41b458e770e8e78eafe55292b1a558e405a",
+    "trabajo": "45a0ed6f4ef48cc25b32172d1c71d9888231645c79e9fbdcfd96493659380210"
+  }
+}

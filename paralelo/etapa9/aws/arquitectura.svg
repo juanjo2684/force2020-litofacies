@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/></marker>
+    <style>
+      .box{fill:#f7fafc;stroke:#4a5568;stroke-width:2;rx:10}
+      .s3{fill:#ebf8ff;stroke:#2b6cb0}
+      .glue{fill:#f0fff4;stroke:#2f855a}
+      .sm{fill:#fffaf0;stroke:#c05621}
+      .gate{fill:#fff5f5;stroke:#c53030}
+      .local{fill:#faf5ff;stroke:#6b46c1}
+      .t{font-size:20px;fill:#1a202c;font-weight:bold}
+      .s{font-size:15px;fill:#2d3748}
+      .h{font-size:17px;fill:#4a5568;font-weight:bold;letter-spacing:1px}
+      .ln{stroke:#4a5568;stroke-width:2;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#1a202c">FORCE 2020 · litofacies por pozo — flujo reproducible en AWS (Etapa 9)</text>
+  <text x="40" y="82" class="s">AWS Academy Learner Lab · us-east-1 · rol LabRole · sin endpoint encendido · todo versionado por run_id, manifiesto y reporte de calidad</text>
+
+  <text x="40" y="135" class="h">DATOS (Step Functions: force2020-data-pipeline)</text>
+  <rect x="40" y="150" width="300" height="150" rx="10" class="box local"/>
+  <text x="60" y="185" class="t">Fuentes</text>
+  <text x="60" y="212" class="s">GitHub FORCE 2020 (público)</text>
+  <text x="60" y="234" class="s">sin columnas de litofacies</text>
+  <text x="60" y="256" class="s">Custodio (Colab): curvas curadas,</text>
+  <text x="60" y="278" class="s">etiquetas solo de 96 pozos del pool</text>
+
+  <rect x="400" y="150" width="250" height="150" rx="10" class="box s3"/>
+  <text x="420" y="185" class="t">S3 raw/</text>
+  <text x="420" y="212" class="s">bucket versionado y privado</text>
+  <text x="420" y="234" class="s">manifiesto de huellas</text>
+  <text x="420" y="256" class="s">K-raw: ninguna etiqueta</text>
+  <text x="420" y="278" class="s">de los 22 pozos de prueba</text>
+
+  <rect x="710" y="150" width="250" height="150" rx="10" class="box glue"/>
+  <text x="730" y="185" class="t">Glue: curated</text>
+  <text x="730" y="212" class="s">valida esquema, 118 pozos,</text>
+  <text x="730" y="234" class="s">claves = raw, sin etiqueta</text>
+  <text x="730" y="256" class="s">reglas de la Etapa 2</text>
+  <text x="730" y="278" class="s">(observadas por curva)</text>
+
+  <rect x="1020" y="150" width="250" height="150" rx="10" class="box glue"/>
+  <text x="1040" y="185" class="t">Glue: features</text>
+  <text x="1040" y="212" class="s">transform de la Etapa 6</text>
+  <text x="1040" y="234" class="s">42 canales, escala de los</text>
+  <text x="1040" y="256" class="s">pliegues 1–4 (no se reajusta)</text>
+  <text x="1040" y="278" class="s">finitos y recorte ±10</text>
+
+  <rect x="1320" y="150" width="240" height="150" rx="10" class="box s3"/>
+  <text x="1340" y="185" class="t">S3 curated/</text>
+  <text x="1340" y="212" class="s">S3 features/</text>
+  <text x="1340" y="234" class="s">_quality/ y manifests/</text>
+  <text x="1340" y="256" class="s">por run_id</text>
+
+  <path class="ln" d="M340,225 L400,225"/>
+  <path class="ln" d="M650,225 L710,225"/>
+  <path class="ln" d="M960,225 L1020,225"/>
+  <path class="ln" d="M1270,225 L1320,225"/>
+
+  <text x="40" y="380" class="h">MODELO (SageMaker Pipelines: force2020-promotion-pipeline)</text>
+  <rect x="40" y="395" width="250" height="170" rx="10" class="box local"/>
+  <text x="60" y="430" class="t">model.tar.gz</text>
+  <text x="60" y="457" class="s">cnn_s0.pt (4d133cc7)</text>
+  <text x="60" y="479" class="s">representacion.json</text>
+  <text x="60" y="501" class="s">inference.py + núcleo</text>
+  <text x="60" y="523" class="s">probado antes en Colab (CPU)</text>
+  <text x="60" y="545" class="s">S3 models/</text>
+
+  <rect x="340" y="395" width="250" height="170" rx="10" class="box sm"/>
+  <text x="360" y="430" class="t">Reevaluación</text>
+  <text x="360" y="457" class="s">pliegue 0 (20 pozos)</text>
+  <text x="360" y="479" class="s">puntaje FORCE por pozo</text>
+  <text x="360" y="501" class="s">reproducción vs. predicción</text>
+  <text x="360" y="523" class="s">registrada (ea453cf0)</text>
+
+  <rect x="640" y="395" width="230" height="170" rx="10" class="box gate"/>
+  <text x="660" y="430" class="t">Compuerta</text>
+  <text x="660" y="457" class="s">cnn_s0 ≥ logística</text>
+  <text x="660" y="479" class="s">(−0.8201)</text>
+  <text x="660" y="501" class="s">cnn_s0 ≥ constante</text>
+  <text x="660" y="523" class="s">(−1.0718)</text>
+  <text x="660" y="545" class="s">si no: se rechaza</text>
+
+  <rect x="920" y="395" width="300" height="170" rx="10" class="box sm"/>
+  <text x="940" y="430" class="t">Batch Transform</text>
+  <text x="940" y="457" class="s">22 pozos de prueba sin etiqueta</text>
+  <text x="940" y="479" class="s">un pozo completo por invocación</text>
+  <text x="940" y="501" class="s">ml.m5.large (CPU)</text>
+  <text x="940" y="523" class="s">litofacies + confianza por capa</text>
+
+  <rect x="1270" y="395" width="290" height="170" rx="10" class="box sm"/>
+  <text x="1290" y="430" class="t">Validación</text>
+  <text x="1290" y="457" class="s">filas, pozos, suma 1, claves</text>
+  <text x="1290" y="479" class="s">reproducibilidad vs. Colab:</text>
+  <text x="1290" y="501" class="s">concordancia ≥ 0.999</text>
+  <text x="1290" y="523" class="s">máx. |Δp| ≤ 1e-4</text>
+
+  <path class="ln" d="M290,480 L340,480"/>
+  <path class="ln" d="M590,480 L640,480"/>
+  <path class="ln" d="M870,480 L920,480"/>
+  <path class="ln" d="M1220,480 L1270,480"/>
+  <path class="ln" d="M1415,300 C1415,340 1100,350 1070,395"/>
+  <text x="1240" y="372" class="s">curated</text>
+
+  <rect x="640" y="640" width="300" height="140" rx="10" class="box sm"/>
+  <text x="660" y="675" class="t">Model Registry</text>
+  <text x="660" y="702" class="s">registro idempotente</text>
+  <text x="660" y="724" class="s">SHA-256(model.tar.gz) + código</text>
+  <text x="660" y="746" class="s">Pending → Approved</text>
+
+  <rect x="990" y="640" width="300" height="140" rx="10" class="box s3"/>
+  <text x="1010" y="675" class="t">S3 predictions/</text>
+  <text x="1010" y="702" class="s">environment=staging</text>
+  <text x="1010" y="724" class="s">run_id = ejecución</text>
+  <text x="1010" y="746" class="s">+ prediction_validation.json</text>
+
+  <rect x="40" y="640" width="540" height="140" rx="10" class="box"/>
+  <text x="60" y="675" class="t">Fuera de AWS (custodia)</text>
+  <text x="60" y="702" class="s">Etiqueta de prueba sellada en Drive: no sube a S3</text>
+  <text x="60" y="724" class="s">Evaluación única de la prueba: Colab, una sola vez</text>
+  <text x="60" y="746" class="s">MLflow (etapa9): adopción y evaluación de la prueba</text>
+  <text x="60" y="768" class="s">Código: GitHub, rama paralelo-custodio</text>
+
+  <path class="ln" d="M1415,565 C1415,610 900,600 860,640"/>
+  <path class="ln" d="M940,710 L990,710"/>
+  <text x="40" y="850" class="s">Orden de promoción: validar predicciones → registrar como pendiente → publicar → aprobar. Si algo falla antes, no se registra ni se publica.</text>
+</svg>

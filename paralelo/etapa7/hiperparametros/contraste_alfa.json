@@ -1,0 +1,59 @@
+{
+ "regla": "media por pozo de las semillas 0-2; alfa = 0.5 si alfa0.5 - alfa0 es real (IC 95% excluye 0) y positiva",
+ "brazo_alfa0": "corridas del objetivo 1 (config.json)",
+ "contrastes": {
+  "cnn": {
+   "diferencia": -0.008859681154363988,
+   "ic95": [
+    -0.05914058502727401,
+    0.03429970557655317
+   ],
+   "real": false,
+   "gana_a": 11,
+   "gana_b": 9,
+   "empates": 0
+  },
+  "cnn_s0_descriptivo": {
+   "diferencia": -0.006867229615418233,
+   "ic95": [
+    -0.1090908435397334,
+    0.08080166284405993
+   ],
+   "real": false,
+   "gana_a": 12,
+   "gana_b": 8,
+   "empates": 0
+  },
+  "bilstm": {
+   "diferencia": -0.04357326246400525,
+   "ic95": [
+    -0.1282918402441936,
+    0.0533347232150476
+   ],
+   "real": false,
+   "gana_a": 6,
+   "gana_b": 14,
+   "empates": 0
+  },
+  "bilstm_s0_descriptivo": {
+   "diferencia": -0.04829204648567843,
+   "ic95": [
+    -0.1834108535392471,
+    0.0983045836765388
+   ],
+   "real": false,
+   "gana_a": 7,
+   "gana_b": 13,
+   "empates": 0
+  }
+ },
+ "alfa_elegido": {
+  "cnn": 0.0,
+  "bilstm": 0.0
+ },
+ "candidatas": {
+  "cnn": "cnn_s0",
+  "bilstm": "bilstm_s0"
+ },
+ "nota": "los *_s0_descriptivo no deciden"
+}

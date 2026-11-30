@@ -1,0 +1,105 @@
+{
+ "regla": "real si el IC 95% bootstrap por pozo excluye 0; robusto si ademas lo excluye el IC de Bonferroni (1 - 0.05/5); adopcion por arquitectura solo si el contraste suavizado - crudo de la candidata es real y positivo",
+ "contrastes": {
+  "1 hsmm(cnn_s0) - cnn_s0": {
+   "diferencia": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ],
+   "real": false,
+   "gana_a": 0,
+   "gana_b": 0,
+   "empates": 20,
+   "ic_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "robusto": false
+  },
+  "2 hsmm(bilstm_s0) - bilstm_s0": {
+   "diferencia": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ],
+   "real": false,
+   "gana_a": 0,
+   "gana_b": 0,
+   "empates": 20,
+   "ic_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "robusto": false
+  },
+  "3 hsmm(cnn1) - cnn1 (medias)": {
+   "diferencia": 0.004279187328418027,
+   "ic95": [
+    -0.0013226327511205451,
+    0.010169900211908103
+   ],
+   "real": false,
+   "gana_a": 13,
+   "gana_b": 7,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.0035798483200207938,
+    0.012632451731947597
+   ],
+   "robusto": false
+  },
+  "4 hsmm(cnn1) - cnn339 (medias)": {
+   "diferencia": -0.02882673386741459,
+   "ic95": [
+    -0.06077389367766485,
+    -0.0025266712802897375
+   ],
+   "real": true,
+   "gana_a": 7,
+   "gana_b": 13,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.07044195977441547,
+    0.005151301276543155
+   ],
+   "robusto": false
+  },
+  "5 [hsmm(cnn1) - cnn1] - [hsmm(cnn339) - cnn339]": {
+   "diferencia": 0.004279187328418027,
+   "ic95": [
+    -0.0013226327511205451,
+    0.010169900211908103
+   ],
+   "real": false,
+   "gana_a": 13,
+   "gana_b": 7,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.0035798483200207938,
+    0.012632451731947597
+   ],
+   "robusto": false
+  }
+ },
+ "adopcion": {
+  "cnn": false,
+  "bilstm": false
+ },
+ "alarma": false,
+ "medias_semillas": {
+  "cnn": {
+   "crudo": -0.6463890896537081,
+   "hsmm": -0.6463890896537081
+  },
+  "bilstm": {
+   "crudo": -0.6808989109383004,
+   "hsmm": -0.6808989109383004
+  },
+  "cnn_r1": {
+   "crudo": -0.6794950108495408,
+   "hsmm": -0.6752158235211227
+  }
+ },
+ "fraccion_brecha_contexto_cerrada": 0.1292574613195386
+}

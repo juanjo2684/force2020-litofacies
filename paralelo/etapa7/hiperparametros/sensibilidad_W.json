@@ -1,0 +1,75 @@
+{
+ "regla": "descriptivo, sin reseleccion: W_ref = 339 se mantiene; modelos de sensibilidad nunca candidatos",
+ "contrastes": {
+  "cnn_L231": {
+   "diferencia": 0.004543752241188098,
+   "ic95": [
+    -0.028136929735226662,
+    0.03590681040409315
+   ],
+   "real": false,
+   "gana_a": 10,
+   "gana_b": 10,
+   "empates": 0
+  },
+  "cnn_L471": {
+   "diferencia": 0.009267432380397655,
+   "ic95": [
+    -0.04231946621052585,
+    0.053957054379724784
+   ],
+   "real": false,
+   "gana_a": 13,
+   "gana_b": 7,
+   "empates": 0
+  },
+  "bilstm_L231": {
+   "diferencia": 0.0002314169398428073,
+   "ic95": [
+    -0.03336530510853773,
+    0.03394853711381966
+   ],
+   "real": false,
+   "gana_a": 12,
+   "gana_b": 8,
+   "empates": 0
+  },
+  "bilstm_L471": {
+   "diferencia": 0.004799618613221907,
+   "ic95": [
+    -0.032319401015801365,
+    0.05410662261827108
+   ],
+   "real": false,
+   "gana_a": 8,
+   "gana_b": 12,
+   "empates": 0
+  }
+ },
+ "dilataciones_cnn": {
+  "231": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32,
+   32,
+   20
+  ],
+  "471": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32,
+   64,
+   108
+  ]
+ },
+ "k_norm": {
+  "231": 116.06289614822037,
+  "471": 238.34292866082603
+ }
+}

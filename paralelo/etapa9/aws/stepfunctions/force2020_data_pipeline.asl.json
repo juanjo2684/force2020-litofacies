@@ -1,0 +1,36 @@
+{
+  "Comment": "FORCE 2020: raw -> curated -> features (patron del Lab 2)",
+  "StartAt": "Curated",
+  "States": {
+    "Curated": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "force2020-curated",
+        "Arguments": {
+          "--bucket.$": "$.bucket",
+          "--raw_run_id.$": "$.raw_run_id",
+          "--custodio_run_id.$": "$.custodio_run_id",
+          "--run_id.$": "$.curated_run_id"
+        }
+      },
+      "ResultPath": "$.curated_job",
+      "Next": "Features"
+    },
+    "Features": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "force2020-features",
+        "Arguments": {
+          "--bucket.$": "$.bucket",
+          "--curated_run_id.$": "$.curated_run_id",
+          "--custodio_run_id.$": "$.custodio_run_id",
+          "--run_id.$": "$.features_run_id"
+        }
+      },
+      "ResultPath": "$.features_job",
+      "End": true
+    }
+  }
+}

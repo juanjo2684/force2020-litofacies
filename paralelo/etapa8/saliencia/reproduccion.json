@@ -1,0 +1,43 @@
+{
+ "dispositivo": "cuda",
+ "gpu": "Tesla T4",
+ "cudnn_deterministico": true,
+ "corridas": {
+  "cnn_s0": {
+   "huella": true,
+   "clases": true,
+   "n_in": true,
+   "parametros": 103436,
+   "y_pred_igual": true,
+   "max_dif_prob": 0.0
+  },
+  "cnn_s1": {
+   "huella": true,
+   "clases": true,
+   "n_in": true,
+   "parametros": 103436,
+   "y_pred_igual": true,
+   "max_dif_prob": 0.0
+  },
+  "cnn_s2": {
+   "huella": true,
+   "clases": true,
+   "n_in": true,
+   "parametros": 103436,
+   "y_pred_igual": true,
+   "max_dif_prob": 0.0
+  },
+  "cnn_r1_s0": {
+   "huella": true,
+   "clases": true,
+   "n_in": true,
+   "parametros": 37900,
+   "y_pred_igual": true,
+   "max_dif_prob": 0.0
+  }
+ },
+ "control_1": true,
+ "exacto": true,
+ "etapa6_huellas_iguales": true,
+ "e4_filas_distintas": 0
+}

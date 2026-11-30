@@ -6,3 +6,4 @@ statsmodels
 scikit-learn
 matplotlib
 requests
+mlflow==3.18.0

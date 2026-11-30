@@ -1,0 +1,62 @@
+{
+ "etapa": 8,
+ "objetivo": 3,
+ "oficial": false,
+ "prerregistro": "claude/etapa8-objetivo3-calibracion.md",
+ "decisiones": {
+  "recalibracion": "ninguna (T = 1)",
+  "alfa05": "corregido por prior p/v, descriptivo",
+  "reentrenamiento": "no",
+  "adopcion_costo_minimo": {
+   "cnn": false,
+   "bilstm": false
+  },
+  "despliegue": "cnn_s0"
+ },
+ "v_alfa05": [
+  1.0528241378067753,
+  1.1335249882796563,
+  0.554834543394208,
+  2.443665305752337,
+  10.546821184817794,
+  1.8435665253760254,
+  4.0948544633520445,
+  5.314670322268085,
+  11.943751054584103,
+  3.7549443502081266,
+  7.986595092991535,
+  0.554834543394208
+ ],
+ "entradas_pred_sha256": {
+  "cnn_s0": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12",
+  "cnn_s1": "41ca080a855fea21743dbd92c0825f3da35da74fa29f08ff9f8667d2aaa1047f",
+  "cnn_s2": "f03fb03970af3dcb3e235593edd873687240cbb0c5518c71a60df68edee8c248",
+  "bilstm_s0": "97f82d58358c01b6cc60a3984fca9388b653679c85f10a8b544bb567b9c7bec9",
+  "bilstm_s1": "a108a8dd6647262f10da8dc558332146cd29240bc2d4850030722921141309f0",
+  "bilstm_s2": "374849b3b61efa140f126d863778a4834f56cd0d81666b534882514eec31810b",
+  "cnn_r1_s0": "9646d0478c837ef918827b19ecf547cb0d6bc7908ec28f1e97d525dd80da8c7b",
+  "cnn_r1_s1": "fcc592bab6b2c352a648198d5705ad374532961bfdd2fdcedd40be366202003b",
+  "cnn_r1_s2": "f5bffd3a578908bb30c92f2063d29999c14b9abd9b85be2e96d4f94f18dbb070",
+  "cnn_a05_s0": "013586fe65187f5bbd815c89e2b585efeb2c7e3bfc47ed77e4a8171c5e979528",
+  "cnn_a05_s1": "fd32d0506dcd2ee845abd98ebcc9a590c662cd72b68bc0a1c0cc6a0b9978144b",
+  "cnn_a05_s2": "44e4e41d613fafafee9e81d57073dd8da77fc7eb83202bd5c873fa5d1ebb920c",
+  "bilstm_a05_s0": "53ec1d7d9e7791959c07695467c95fe5d22ffe8b397663ccfaa1b68cadb212c4",
+  "bilstm_a05_s1": "f5e190187aa1a9cb8c49002c5d7015332e3d7abae6ffff7851c8d062074ef6e3",
+  "bilstm_a05_s2": "c396972604a214ada73cdbc1af67c3692aa86d9c329c89f62bf0d6088087bed0"
+ },
+ "origen_sha256": {
+  "config_hiperparametros.json": "591cfa0911dfa568ae1c13704c4240cb73903da9403ff29dd41d90ec128887bf",
+  "desbalance.json": "2594dff265e5e3f848ef658becebfba2c3bab6d89d486d05ab406f95cfab72f1",
+  "particion": "c55dc4d030d48c5cd95960a05c15f41b458e770e8e78eafe55292b1a558e405a",
+  "trabajo": "45a0ed6f4ef48cc25b32172d1c71d9888231645c79e9fbdcfd96493659380210"
+ },
+ "figuras": [
+  "etapa8_3_confiabilidad.png",
+  "etapa8_3_confianza_capas.png",
+  "etapa8_3_columna_25-4-5.png"
+ ],
+ "versiones": {
+  "numpy": "2.4.6",
+  "pandas": "2.2.3"
+ }
+}

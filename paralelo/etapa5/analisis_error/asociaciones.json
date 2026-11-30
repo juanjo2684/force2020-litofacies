@@ -1,0 +1,35 @@
+{
+  "H1 nearest_train (rho)": {
+    "G": -0.2011,
+    "ic95": [
+      -0.3899,
+      -0.0023
+    ],
+    "real": true,
+    "S_log": -0.2709,
+    "S_const": -0.1312,
+    "composicion": false
+  },
+  "H2 tercil 2 - tercil 0": {
+    "G": 0.0944,
+    "ic95": [
+      -0.1048,
+      0.3273
+    ],
+    "real": false,
+    "S_log": -0.0797,
+    "S_const": -0.174,
+    "composicion": true
+  },
+  "H3 Q15-17 - resto": {
+    "G": 0.0757,
+    "ic95": [
+      -0.1029,
+      0.2736
+    ],
+    "real": false,
+    "S_log": -0.2352,
+    "S_const": -0.311,
+    "composicion": true
+  }
+}
