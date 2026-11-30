@@ -644,7 +644,7 @@ Este anexo conserva el detalle del informe de avance (Etapas 1 y 2). Las decisio
 \midrule
 Faltante pegado al borde de un tramo & Nunca se rellena, porque sería extrapolar & Enmascarar & Curvas no medidas y tramos de borde \\
 Hueco interior de 8 posiciones o menos & Interpolación lineal en la preparación para el modelo, con columna de marca & Imputar al preparar los tensores & 4\,818 celdas \\
-Hueco interior de más de 8 posiciones & Se conserva como faltante & Ninguno & 188\,856 celdas \\
+Hueco interior de más de 8 posiciones & Se conserva como faltante & Ninguno & El resto de los huecos interiores \\
 Valores centinela & Comparación con tolerancia de 0.01 & Enmascarar & 4 curvas \\
 Valores fuera de límite físico & Límites físicos de la industria, no el rango observado & Enmascarar & 20 curvas revisadas \\
 Escala de \texttt{MUDWEIGHT} & Reescalado por el orden de magnitud de la mediana de cada pozo & Corregir & 29 pozos \\
@@ -670,7 +670,7 @@ La tercera comprobación buscó valores que parecen mediciones pero no lo son. E
 \begin{table}[htbp]
 \centering
 \small
-\caption{Valores centinela encontrados en las curvas, es decir, números que representan la ausencia de dato.}
+\caption{Valores centinela encontrados en las curvas, es decir, números que representan la ausencia de dato. El conteo de casos de \texttt{RXO} no quedó en un archivo verificable y se omite.}
 \label{tab:centinelas}
 \begin{tabular}{llrr}
 \toprule
@@ -679,7 +679,7 @@ La tercera comprobación buscó valores que parecen mediciones pero no lo son. E
 \texttt{SP}   & $-999.0$            & 402      & 0.04 \\
 \texttt{RMIC} & $10\,000.0$         & 3        & $<0.01$ \\
 \texttt{ROPA} & $-999.25$           & 24       & 0.01 \\
-\texttt{RXO}  & $-999.0$ y $-999.9$ & 34\,481  & 9.41 \\
+\texttt{RXO}  & $-999.0$ y $-999.9$ & ---  & 9.41 \\
 \bottomrule
 \end{tabular}
 \end{table}
