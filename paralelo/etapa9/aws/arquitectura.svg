@@ -48,9 +48,9 @@
   <text x="1040" y="278" class="s">finitos y recorte ±10</text>
 
   <rect x="1320" y="150" width="240" height="150" rx="10" class="box s3"/>
-  <text x="1340" y="185" class="t">S3 curated/</text>
-  <text x="1340" y="212" class="s">S3 features/</text>
-  <text x="1340" y="234" class="s">_quality/ y manifests/</text>
+  <text x="1340" y="185" class="t">S3: capas</text>
+  <text x="1340" y="212" class="s">curated/ y features/</text>
+  <text x="1340" y="234" class="s">+ _quality/ y manifests/</text>
   <text x="1340" y="256" class="s">por run_id</text>
 
   <path class="ln" d="M340,225 L400,225"/>
@@ -120,7 +120,7 @@
   <text x="60" y="702" class="s">Etiqueta de prueba sellada en Drive: no sube a S3</text>
   <text x="60" y="724" class="s">Evaluación única de la prueba: Colab, una sola vez</text>
   <text x="60" y="746" class="s">MLflow (etapa9): adopción y evaluación de la prueba</text>
-  <text x="60" y="768" class="s">Código: GitHub, rama paralelo-custodio</text>
+  <text x="60" y="768" class="s">Código: GitHub, rama main</text>
 
   <path class="ln" d="M1415,565 C1415,610 900,600 860,640"/>
   <path class="ln" d="M940,710 L990,710"/>
