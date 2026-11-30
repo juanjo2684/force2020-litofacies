@@ -444,6 +444,24 @@ add("I06", "etapa8", "parte de la ventaja de cnn_s0 sobre la logística que est�
     pct(share), "aritmética sobre las columnas absolutas de la tipología",
     "paralelo/etapa8/analisis_error/tipologia.csv", share)
 
+vc = load("paralelo/etapa8/calibracion/validacion_confianza.json")["validacion"]["cnn_s0"]
+add("I09", "etapa8", "costo del error encontrado al revisar el 20% del espesor menos confiable", f"{100 * vc['costo_en_10_20_30pct_espesor'][1]:.0f}%",
+    "cnn_s0, pliegue 0; revisar al azar encontraría el 20%", "paralelo/etapa8/calibracion/validacion_confianza.json")
+lv = vc["niveles"]["baja"]
+add("I10", "etapa8", "capas de confianza baja: espesor y costo del error", f"{100 * lv['frac_espesor']:.0f}% y {100 * lv['frac_costo_error']:.0f}%",
+    "cnn_s0, pliegue 0", "paralelo/etapa8/calibracion/validacion_confianza.json")
+sep = load("paralelo/etapa8/analisis_error/separabilidad_pliegues1-4.csv").set_index("par")
+add("I11", "etapa8", "separabilidad por la mejor curva: SsSh–Sh y Ss–Sh",
+    f"AUC {sep.loc['SsSh->Sh', 'auc_mejor']:.2f} ({sep.loc['SsSh->Sh', 'mejor_curva']}) y {sep.loc['Ss->Sh', 'auc_mejor']:.2f} ({sep.loc['Ss->Sh', 'mejor_curva']})",
+    "área bajo la curva ROC de una sola curva, etiqueta de los pliegues 1–4", "paralelo/etapa8/analisis_error/separabilidad_pliegues1-4.csv")
+add("I12", "etapa8", "costo de las capas espurias: CNN sin contexto y con contexto (medias)",
+    f"{tip.loc['cnn_r1_media'].espuria_abs:.3f} y {tip.loc['cnn_media'].espuria_abs:.3f}",
+    "el contexto reduce las capas cortas inventadas", "paralelo/etapa8/analisis_error/tipologia.csv")
+opt = load("paralelo/etapa7/comparacion/optimismo_parada.json")["por_corrida"]["cnn_s0"]
+add("I13", "etapa8", "optimismo de la parada temprana en cnn_s0", f"{opt['optimismo']:.3f}",
+    f"mejor época {opt['mejor_epoca']} de {opt['epocas']}; puntaje con la época elegida por las otras semillas",
+    "paralelo/etapa7/comparacion/optimismo_parada.json", opt["optimismo"])
+
 oc = load("paralelo/etapa8/saliencia/contrastes_oclusion.json")["contrastes"]
 add("I07", "etapa8", "ocluir NPHI (cnn_s0)", contrast(oc["NPHI"], 20),
     "cambio del puntaje al quitar la curva; negativo = la curva ayuda",
@@ -472,7 +490,10 @@ for cid, m in [("T09", "cnn_s0"), ("T10", "logistica")]:
     add(cid, "prueba", f"F1 macro de {m}, prueba", f"{de[m]['f1_macro']:.3f}",
         "promedio del F1 de las clases; de 0 a 1, más alto es mejor", "resultados_prueba.json",
         de[m]["f1_macro"])
-for cid, m in [("T11", "cnn_s0"), ("T12", "logistica")]:
+for cid, m in [("T18", "bilstm_s0"), ("T19", "cnn_r1_s0"), ("T20", "constante")]:
+    add(cid, "prueba", f"F1 macro de {m}, prueba", f"{de[m]['f1_macro']:.3f}",
+        "promedio del F1 de las clases; de 0 a 1, más alto es mejor", "resultados_prueba.json", de[m]["f1_macro"])
+for cid, m in [("T11", "cnn_s0"), ("T12", "logistica"), ("T21", "constante")]:
     add(cid, "prueba", f"caída pliegue 0 → prueba, {m}",
         f"{res['pliegue0'][m]:.3f} → {de[m]['score_pozo']:.3f} ({res['brecha'][m]:+.3f})",
         "brecha entre pozos usados en el diseño y pozos no vistos", "resultados_prueba.json",

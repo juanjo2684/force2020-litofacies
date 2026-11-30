@@ -508,26 +508,81 @@ El sistema se consume como archivo. Cada ejecución publica en S3 un Parquet con
 \label{sec:resultados}
 
 \subsection{Análisis de desempeño}
-\begin{table}[H]
+
+La Tabla~\ref{tab:resultados} y la Figura~\ref{fig:resultados} muestran los cinco modelos de la lista cerrada en el pliegue~0 y en la prueba. El puntaje es negativo porque mide un costo: 0 sería perfecto y más alto es mejor.
+
+\begin{table}[htbp]
 \centering
-\caption{Comparativa de desempeño en el conjunto de prueba (pozos no vistos).}
+\small
+\caption{Las redes ganan con claridad en el pliegue~0, pero en los 22 pozos de prueba quedan dentro del intervalo de la logística: puntaje por pozo con IC~95\,\% y F1 macro en la prueba.}
 \label{tab:resultados}
 \begin{tabular}{lccc}
 \toprule
-\textbf{Modelo} & \textbf{Accuracy} & \textbf{F1-Score Macro} & \textbf{F1-Score Ponderado} \\
+\textbf{Modelo} & \textbf{Pliegue 0 (20 pozos)} & \textbf{Prueba (22 pozos)} & \textbf{F1 macro, prueba} \\
 \midrule
-Línea Base (Punto a Punto) & -- & -- & -- \\
-Bi-LSTM Secuencial & -- & -- & -- \\
-Transformer (Atención) & -- & -- & -- \\
+CNN con contexto & $-0.637$ [$-0.730$, $-0.547$] & $-0.807$ [$-1.030$, $-0.622$] & 0.356 \\
+BiLSTM & $-0.692$ [$-0.836$, $-0.570$] & $-0.843$ [$-1.045$, $-0.666$] & 0.264 \\
+CNN sin contexto & $-0.682$ [$-0.808$, $-0.566$] & $-0.807$ [$-0.996$, $-0.653$] & 0.295 \\
+Regresión logística & $-0.820$ [$-1.018$, $-0.652$] & $-0.857$ [$-1.013$, $-0.720$] & 0.254 \\
+Constante & $-1.072$ [$-1.289$, $-0.888$] & $-1.192$ [$-1.421$, $-0.984$] & 0.086 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/etapa10_pliegue0_prueba.png}
+\caption{La ventaja de las redes medida en el diseño se redujo en pozos no vistos: puntaje por pozo de cada modelo, con su IC~95\,\%, en el pliegue~0 y en la prueba.}
+\label{fig:resultados}
+\end{figure}
+
+\paragraph{En el diseño.} Las redes superan con claridad a los modelos de referencia en el pliegue~0. La CNN con contexto mejora a la logística en +0.184 (IC [0.053, 0.334], gana en 14 de 20 pozos) y la BiLSTM en +0.128 (IC [0.032, 0.226]); las dos diferencias son reales y robustas. Pero casi toda la ganancia la consigue también la CNN sin contexto, que supera a la logística en +0.141 (IC [0.018, 0.277]). Lo que agrega el contexto es +0.033 (IC [0.007, 0.064]): una diferencia real, pero no robusta. La CNN y la BiLSTM no se distinguen entre sí (+0.035, IC [$-0.008$, 0.087]).
+
+\paragraph{En la prueba.} En los 22 pozos no vistos la CNN con contexto sigue muy por encima del constante: +0.386 (IC [0.255, 0.524]), gana en 20 de 22 pozos y la diferencia es robusta. Frente a la logística, la diferencia es +0.050 con IC [$-0.134$, 0.190]. La CNN gana en 16 de 22 pozos, pero el intervalo incluye el 0, así que la diferencia no es real. Frente a la misma red sin contexto, la diferencia es +0.0004 (IC [$-0.153$, 0.120]), es decir, ninguna. En pozos no vistos y con este número de pozos, no se pudo demostrar que el contexto vertical aporte ni que las redes superen a la logística. La CNN sí reconoce mejor las clases menos frecuentes: su F1 macro en la prueba es 0.356 frente a 0.254 de la logística, una comparación descriptiva, sin intervalo.
+
+\paragraph{Generalización.} Del pliegue~0 a la prueba, la CNN cae $-0.170$ y la logística solo $-0.037$. Una parte de la caída es común: los pozos de prueba son algo más difíciles, y hasta el constante cae $-0.121$. Otra parte es optimismo del diseño: la CNN se detuvo en la época 3 de 11 mirando la pérdida del pliegue~0, y esa sola elección explica un optimismo de 0.039. El resto indica que la ventaja aprendida en el diseño no se trasladó completa a pozos nuevos. No hay señales de fuga: ninguna de las 3 alarmas prerregistradas se activó y se cumplieron 11 de las 12 predicciones escritas antes de abrir la prueba.
+
 \subsection{Interpretación de resultados}
+
+Esta sección analiza la CNN con contexto en el pliegue~0, el modelo elegido para el despliegue. Ningún análisis usó la etiqueta de prueba más allá de la evaluación única.
+
+\paragraph{Dónde está el error.} El 66\,\% del puntaje perdido está en el continuo arenisca, arenisca arcillosa y lutita, y el 40\,\% en un solo par, arenisca arcillosa y lutita, en los dos sentidos (Figura~\ref{fig:descomposicion}). Es el par menos separable con estas curvas: la mejor curva por sí sola distingue arenisca arcillosa de lutita con un área bajo la curva ROC de 0.81 (porosidad neutrón), mientras que arenisca y lutita se separan con 0.95 (rayos gamma). La arenisca arcillosa es, por definición, una intercalación de las otras dos, así que su frontera con la lutita es la más difusa de la clasificación. La logística ya concentraba ahí el 60.5\,\% de su error.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa8_2_descomposicion.png}
+\caption{El error se concentra en la frontera entre arenisca arcillosa y lutita, y ahí la CNN gana y pierde frente a la logística: porcentaje del puntaje perdido por pareja de roca real y predicha (izquierda) y diferencia con la logística (derecha), pliegue~0.}
+\label{fig:descomposicion}
+\end{figure}
+
+\paragraph{Dónde está la ventaja.} El error de cada modelo se dividió en cuatro tipos: capas delgadas perdidas, contactos corridos, capas cortas inventadas y confusiones sostenidas a lo largo de una capa (Figura~\ref{fig:tipologia}). En la CNN pesan 19, 18, 8 y 56\,\% de su pérdida. Las capas delgadas y los contactos cuestan casi lo mismo en todos los modelos: ninguno resuelve mejor que otro lo que ocurre por debajo de la resolución de las curvas. El 78\,\% de la ventaja de la CNN sobre la logística está en las confusiones sostenidas, es decir, en reconocer mejor la roca de una capa completa. Lo único que el contexto mejora de forma visible son las capas cortas inventadas, cuyo costo baja de 0.109 en la red sin contexto a 0.046 en la red con contexto. Un suavizado semi-Markov sobre las predicciones, que imponía espesores realistas, no cambió el puntaje y no se adoptó.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/etapa8_2_tipologia.png}
+\caption{La ventaja de las redes está en las confusiones sostenidas, no en las capas delgadas ni en los contactos: pérdida de cada modelo dividida por tipo de error, pliegue~0.}
+\label{fig:tipologia}
+\end{figure}
+
+\paragraph{Qué curvas pesan.} Para medir el peso de cada curva se ocultó como si nunca se hubiera medido y se recalculó el puntaje. Sin porosidad neutrón (\texttt{NPHI}) el puntaje cae $-0.246$ (IC [$-0.345$, $-0.146$]), una caída robusta; sin factor fotoeléctrico (\texttt{PEF}) cae $-0.042$ (IC [$-0.076$, $-0.004$]), real pero no robusta. Es coherente con el error: la porosidad neutrón es la curva que mejor separa la arenisca arcillosa de la lutita.
+
+\paragraph{Confianza.} Las probabilidades de la CNN están casi calibradas (error de calibración 0.025), así que no se recalibraron. Su confianza por capa sirve para priorizar la revisión: las capas de confianza baja son el 24\,\% del espesor y concentran el 51\,\% del costo del error, y revisar el 20\,\% del espesor menos confiable encuentra el 43\,\% de ese costo, frente al 20\,\% que encontraría una revisión al azar. En la prueba la distribución de la confianza se mantuvo: 55, 21 y 24\,\% de las filas en confianza alta, media y baja, frente a 52, 26 y 22\,\% en el pliegue~0.
 
 \subsection{Limitaciones}
 \label{sec:limitaciones}
 
+Lo que el trabajo no cubre o no pudo establecer:
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Tamaño de la prueba.} Con 22 pozos, los intervalos son anchos; una ventaja de la CNN sobre la logística del orden de la medida en el diseño podría existir y no ser detectable.
+\item \textbf{Contexto vertical.} Su aporte se midió en el diseño (+0.033) y no se confirmó en la prueba. La conclusión es que no se demostró, no que no exista.
+\item \textbf{Ventana.} Con la etiqueta de los pliegues 1 a 4, el mismo criterio de la sección~\ref{sec:eda-patrones} da 563 filas (IC [431, 741]), fuera del rango usado. $W$ no se cambió, y la sensibilidad de 231 y 471 filas no mostró efecto.
+\item \textbf{Modelos.} No se probaron transformadores ni aumentación de datos.
+\item \textbf{Flujo en AWS.} La curación de la Etapa 2 no corre en AWS: un pozo nuevo en su formato original no recorre todo el flujo, y las correcciones manuales del potencial espontáneo son una tabla de configuración que un pozo nuevo no tendría. El entrenamiento tampoco corre en AWS.
+\item \textbf{Operación.} El monitoreo es un plan, no un servicio. No hay integración continua, pruebas de carga ni API: el consumo es un archivo. La reutilización del registro idempotente, corregida después de la primera ejecución, no se volvió a comprobar en AWS.
+\item \textbf{Modelo reentrenado.} Un modelo reentrenado con los 118 pozos no tendría pozos de prueba y quedaría sin evaluar.
+\end{enumerate}
+
+Lo supuesto y no verificado: que los valores altos de \texttt{PEF} se deban a la barita del lodo, que la resolución de 1~m de las curvas corresponda al volumen que mide cada herramienta, y que las señales del plan de monitoreo detecten a tiempo un cambio en los pozos nuevos.
 
 % ==========================================
 % 6. CONCLUSIONES

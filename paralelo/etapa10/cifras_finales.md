@@ -182,6 +182,11 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | I04 | error de cnn_s0 entre arena arcillosa y lutita (ambos sentidos) | 40% | fracción del puntaje perdido | `paralelo/etapa8/analisis_error/descomposicion.csv` | `087306b7` |
 | I05 | tipología del error de cnn_s0 (delgada / contacto / espuria / sostenida) | 19 / 18 / 8 / 56% | capa delgada perdida, contacto corrido, capa espuria, confusión sostenida | `paralelo/etapa8/analisis_error/tipologia.csv` | `c610a9e9` |
 | I06 | parte de la ventaja de cnn_s0 sobre la logística que está en la confusión sostenida | 78% | aritmética sobre las columnas absolutas de la tipología | `paralelo/etapa8/analisis_error/tipologia.csv` | `c610a9e9` |
+| I09 | costo del error encontrado al revisar el 20% del espesor menos confiable | 43% | cnn_s0, pliegue 0; revisar al azar encontraría el 20% | `paralelo/etapa8/calibracion/validacion_confianza.json` | `dd6688e7` |
+| I10 | capas de confianza baja: espesor y costo del error | 24% y 51% | cnn_s0, pliegue 0 | `paralelo/etapa8/calibracion/validacion_confianza.json` | `dd6688e7` |
+| I11 | separabilidad por la mejor curva: SsSh–Sh y Ss–Sh | AUC 0.81 (NPHI) y 0.95 (GR) | área bajo la curva ROC de una sola curva, etiqueta de los pliegues 1–4 | `paralelo/etapa8/analisis_error/separabilidad_pliegues1-4.csv` | `90d38bc6` |
+| I12 | costo de las capas espurias: CNN sin contexto y con contexto (medias) | 0.109 y 0.046 | el contexto reduce las capas cortas inventadas | `paralelo/etapa8/analisis_error/tipologia.csv` | `c610a9e9` |
+| I13 | optimismo de la parada temprana en cnn_s0 | 0.039 | mejor época 3 de 11; puntaje con la época elegida por las otras semillas | `paralelo/etapa7/comparacion/optimismo_parada.json` | `91a61fdc` |
 | I07 | ocluir NPHI (cnn_s0) | -0.246 [-0.345, -0.146]; gana en 4 de 20; real, robusto | cambio del puntaje al quitar la curva; negativo = la curva ayuda | `paralelo/etapa8/saliencia/contrastes_oclusion.json` | `93685d3d` |
 | I08 | ocluir PEF (cnn_s0) | -0.042 [-0.076, -0.004]; gana en 5 de 19; real | cambio del puntaje al quitar la curva; negativo = la curva ayuda | `paralelo/etapa8/saliencia/contrastes_oclusion.json` | `93685d3d` |
 
@@ -199,8 +204,12 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | T08 | cnn_s0 − CNN sin contexto, prueba | +0.0004 [-0.153, 0.120]; gana en 15 de 22; no real | diferencia pareada por pozo (A − B), IC 95% bootstrap por pozo; real si el IC excluye 0; contraste declarado | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T09 | F1 macro de cnn_s0, prueba | 0.356 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T10 | F1 macro de logistica, prueba | 0.254 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T18 | F1 macro de bilstm_s0, prueba | 0.264 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T19 | F1 macro de cnn_r1_s0, prueba | 0.295 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T20 | F1 macro de constante, prueba | 0.086 | promedio del F1 de las clases; de 0 a 1, más alto es mejor | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T11 | caída pliegue 0 → prueba, cnn_s0 | -0.637 → -0.807 (-0.170) | brecha entre pozos usados en el diseño y pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T12 | caída pliegue 0 → prueba, logistica | -0.820 → -0.857 (-0.037) | brecha entre pozos usados en el diseño y pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
+| T21 | caída pliegue 0 → prueba, constante | -1.072 → -1.192 (-0.121) | brecha entre pozos usados en el diseño y pozos no vistos | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T13 | filas por nivel de confianza, prueba (alta / media / baja) | 55% / 21% / 24% | proporción de filas en capas predichas con pureza esperada ≥ 0.80, ≥ 0.60, < 0.60 | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T14 | filas por nivel de confianza, pliegue 0 (alta / media / baja) | 52% / 26% / 22% | misma medida que T13, calculada igual | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
 | T15 | capas predichas por cnn_s0 en la prueba | 5,703 | rachas de la misma clase dentro de un sub-tramo | `Drive paralelo/etapa9/prueba/resultados_prueba.json` | `8f23e604` |
