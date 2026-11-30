@@ -121,8 +121,10 @@ pres.addSection({ title: "Nombre e integrantes" });
 pres.addSection({ title: "Problema y datos" });
 {
   const s = content(2, "Hoy un geólogo lee cada pozo a mano; queremos una primera lectura automática", "Problema y datos");
-  s.addImage({ path: path.join(FIG, "contexto_pozo.jpg"), x: 0.5, y: 1.4, w: 5.0, h: 3.6,
-    sizing: { type: "contain", w: 5.0, h: 3.6 }, altText: "Esquema: un pozo atraviesa capas, sus curvas y la roca predicha", objectName: "figura" });
+  s.addImage({ path: path.join(FIG, "contexto_pozo.jpg"), x: 0.5, y: 1.4, w: 5.1, h: 2.85,
+    altText: "Esquema: un pozo atraviesa capas, sus curvas y la roca predicha", objectName: "figura" });
+  s.addText("De izquierda a derecha: el pozo atraviesa capas; cuatro curvas (radiactividad, densidad, resistividad y sonido); el modelo; la roca predicha. Ilustración generada con IA.",
+    { x: 0.5, y: 4.35, w: 5.1, h: 0.65, fontSize: 10, italic: true, color: C.text2, valign: "top", margin: 0, isTextBox: true, objectName: "figura_pie" });
   para(s, [
     "Herramientas bajan por el pozo y miden propiedades físicas cada 15 cm: cada una forma una curva",
     "Ninguna curva identifica la roca sola; el geólogo las combina, como un médico que lee varios exámenes",
