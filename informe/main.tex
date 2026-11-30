@@ -205,48 +205,24 @@ Las hipótesis se fijaron en el informe de avance, antes de entrenar el primer m
 
 \subsubsection{Fuentes de datos}
 
-El proyecto utiliza el conjunto de datos abierto FORCE 2020 \cite{bormann2020}, publicado para una competencia de aprendizaje automático realizada en Noruega en 2020, cuyo reto era precisamente predecir el tipo de roca a partir de registros de pozo. Reúne los registros de 118 pozos perforados en el Mar del Norte, frente a la costa noruega, junto con la litofacies que interpretaron geólogos en cada profundidad. Los registros originales provienen de la autoridad petrolera de Noruega (Sodir, antes NPD), que los publica como datos abiertos.
+Los datos son el conjunto abierto FORCE 2020 \cite{bormann2020}, publicado para una competencia de aprendizaje automático celebrada en Noruega en 2020 con el mismo reto de este proyecto. Reúne los registros de 118 pozos del Mar del Norte, frente a la costa de Noruega, con la litofacies que interpretaron geólogos a cada profundidad. Los registros originales los publica como datos abiertos la autoridad petrolera noruega (Sodir).
 
-El uso de los datos en el proyecto está permitido por sus licencias. El conjunto compilado se distribuye con licencia Creative Commons Atribución 4.0 (CC BY 4.0), que permite usarlo libremente siempre que se cite a sus autores, y los registros originales están cubiertos por la Licencia Noruega de Datos Abiertos (NOLD 2.0).
+El conjunto se distribuye con licencia Creative Commons Atribución 4.0 (CC BY 4.0), que permite usarlo citando a sus autores, y los registros originales tienen la licencia noruega de datos abiertos (NOLD 2.0). La referencia oficial es su registro en Zenodo y la copia de trabajo es el repositorio público de la competencia \cite{force2020repo}. Antes de usar los cinco archivos se comparó el tamaño y la huella de cada uno con los que publica el repositorio, y todos coincidieron.
 
-La referencia oficial del conjunto es su registro en Zenodo, con identificador DOI, y la copia de trabajo es el repositorio público de la competencia en GitHub \cite{force2020repo}, donde los datos están en archivos de texto con columnas separadas por punto y coma. El cuaderno de trabajo lee los archivos directamente desde ese repositorio cada vez que se ejecuta, sin copias manuales intermedias, para que cualquier miembro del equipo parta exactamente de los mismos datos. Antes de usarlos, se verificó su integridad comparando el tamaño en bytes y la huella digital (\emph{hash}) de cada archivo con los que reporta el propio repositorio. Una huella digital es un código calculado a partir del contenido de un archivo, que cambia por completo si se altera un solo carácter. Los cinco archivos utilizados coincidieron. El mismo repositorio conserva además los archivos originales de 71 pozos en formato LAS, el formato estándar de la industria para registros de pozo, que se consultaron solo para confirmar unidades de medida y el paso de muestreo.
-
-La competencia repartió los pozos en tres grupos, resumidos en la Tabla~\ref{tab:grupos}. En el grupo de la tabla de posiciones, las mediciones y las etiquetas venían en dos archivos separados, que se unieron por nombre de pozo y profundidad sin que quedaran filas sueltas ni duplicadas.
-
-\begin{table}[htbp]
-\centering
-\caption{Grupos de pozos definidos por la competencia FORCE 2020.}
-\label{tab:grupos}
-\begin{tabular}{llrr}
-\toprule
-\textbf{Grupo} & \textbf{Papel en la competencia} & \textbf{Pozos} & \textbf{Filas} \\
-\midrule
-\texttt{train} & entrenamiento, con etiqueta & 98 & 1\,170\,511 \\
-\texttt{hidden\_test} & prueba ciega & 10 & 122\,397 \\
-\texttt{leaderboard\_test} & prueba para la tabla de posiciones & 10 & 136\,786 \\
-\midrule
-Total & & 118 & 1\,429\,694 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Durante la competencia, las etiquetas de los dos grupos de prueba eran secretas, pero se publicaron al cerrarla, y desde entonces circulan soluciones ajustadas a esos pozos. Por eso ya no pueden funcionar como una prueba ciega. En lugar de descartarlos, los 118 pozos se reunieron en un único conjunto y el equipo define su propia partición en entrenamiento, validación y prueba, siempre por pozo completo. Una vez hecho ese reparto, el grupo de origen de cada pozo en la competencia deja de tener relevancia. Como precaución adicional, el equipo evita consultar soluciones publicadas de la competencia para los pozos que terminen en el conjunto de prueba propio.
-% Pendiente Etapa 4: \ref a la subsección del protocolo de evaluación.
+La competencia repartió los pozos en tres grupos: 98 de entrenamiento y dos grupos de prueba de 10 pozos cada uno (Tabla~\ref{tab:grupos}, Anexo~\ref{anx:datos}). Las etiquetas de prueba se publicaron al cerrar la competencia y circulan soluciones ajustadas a esos pozos, así que ya no sirven como prueba ciega. Por eso los 118 pozos se reunieron en un solo conjunto y el proyecto definió su propia partición por pozos completos: 22 pozos de prueba, reservados para una sola evaluación final, y 96 pozos para el diseño (sección~\ref{sec:evaluacion}). Como 17 de los 22 pozos de prueba estaban en el entrenamiento de la competencia, no se usaron pesos ni predicciones publicados, y la regla del proyecto fue no consultar soluciones publicadas para esos pozos.
 
 \subsubsection{Descripción y naturaleza}
 
-Los datos son estructurados, es decir, están organizados en una tabla con columnas fijas, y llegan como un único lote histórico de archivos y no como un flujo continuo de mediciones. Al reunir los tres grupos de la competencia se obtiene una tabla de 1\,429\,694 filas y 30 columnas, de unos 157~MB. Cada fila corresponde a una profundidad dentro de un pozo y contiene todas las mediciones tomadas en ella. La profundidad es la profundidad medida (MD, por sus siglas en inglés), es decir, la distancia recorrida a lo largo del pozo desde la superficie, y avanza de una fila a la siguiente en pasos de 0.152~m. Un pozo tiene en promedio unas 12\,100 filas, con extremos entre 1\,734 y 25\,131.
+Los datos son estructurados y llegan como un único lote histórico, no como un flujo continuo. La tabla tiene 1\,429\,694 filas y 30 columnas. Cada fila es una profundidad de un pozo, medida a lo largo del pozo desde la superficie en pasos de 0.152~m. Un pozo tiene en promedio unas 12\,100 filas, con extremos de 1\,734 y 25\,131.
 
-Aunque la tabla es una sola, contiene 118 series apiladas una debajo de otra. Para reconstruir la serie de un pozo basta agrupar por su nombre y ordenar por profundidad. Dos filas consecutivas de la tabla pueden pertenecer a pozos distintos, por lo que cualquier cálculo que dependa del orden se hace siempre dentro de cada pozo. Dentro de un mismo pozo la profundidad siempre aumenta, pero no siempre de forma continua. En 61 pozos el registro no tiene interrupciones, mientras que los otros 57 presentan entre 1 y 11 saltos, tramos en los que no se registró ninguna medición, el mayor de ellos de 269~m. Al cortar cada pozo en esos saltos se obtienen 296 tramos continuos, que son la verdadera unidad sobre la que se analizan las series.
+La tabla apila 118 series, así que todo cálculo que dependa del orden se hace dentro de cada pozo. Además, la profundidad tiene saltos donde no se midió nada. Cada salto se trata como un límite tan firme como el final del pozo, y al cortar los pozos en sus saltos quedan 296 sub-tramos, la unidad sobre la que trabajan todos los análisis y modelos.
 
-Las 30 columnas se agrupan en cinco tipos. Cinco identifican el pozo y la posición de cada fila (\texttt{WELL}, \texttt{DEPTH\_MD} y las coordenadas \texttt{X\_LOC}, \texttt{Y\_LOC} y \texttt{Z\_LOC}). Dos son categóricas y dan el nombre oficial de la unidad de roca en la nomenclatura noruega, \texttt{GROUP} con 14 categorías y \texttt{FORMATION} con 70, que es una subdivisión de la anterior. Veinte son las curvas de registro, que constituyen las entradas de los modelos (Tabla~\ref{tab:curvas}). Dos corresponden a la etiqueta, la litofacies codificada como número (\texttt{FORCE\_2020\_LITHOFACIES\_LITHOLOGY}) y la confianza del intérprete en una escala de 1 a 3 (\texttt{FORCE\_2020\_LITHOFACIES\_CONFIDENCE}). La última, \texttt{source}, la agregó el equipo para registrar el grupo de origen en la competencia.
-
-El conjunto de datos no incluye un diccionario oficial con las unidades de cada curva. Se buscó en el registro de Zenodo, en el repositorio de la competencia y en su informe técnico, sin éxito. Por eso cada unidad se estableció combinando la convención estándar de la industria con la comprobación de que los valores observados en los 118 pozos son físicamente razonables bajo esa unidad. Por ejemplo, se verificó que la porosidad neutrón viene como fracción entre 0 y 1 y no como porcentaje.
+Las columnas son la identificación y la posición de cada fila, el nombre oficial de la unidad de roca en la nomenclatura noruega (\texttt{GROUP} y \texttt{FORMATION}), las 20 curvas de registro (Tabla~\ref{tab:curvas}), la litofacies y la confianza del intérprete. No existe un diccionario oficial de unidades. Cada unidad se fijó con la convención de la industria y se comprobó que los valores de los 118 pozos fueran físicamente razonables con ella; por ejemplo, la porosidad neutrón viene como fracción entre 0 y 1 y no como porcentaje. La Figura~\ref{fig:curvas} del Anexo~\ref{anx:datos} muestra qué curvas se midieron en cada pozo.
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Curvas de registro del conjunto de datos, agrupadas según lo que describen.}
+\footnotesize
+\caption{Las 20 curvas de registro: doce describen la roca y ocho el estado del pozo o la operación de perforación.}
 \label{tab:curvas}
 \begin{tabular}{lp{8.2cm}l}
 \toprule
@@ -275,21 +251,12 @@ El conjunto de datos no incluye un diccionario oficial con las unidades de cada 
 \end{tabular}
 \end{table}
 
-No todas las curvas se midieron en todos los pozos (Figura~\ref{fig:curvas}). Solo cinco (\texttt{GR}, \texttt{RDEP}, \texttt{NPHI}, \texttt{DTC} y \texttt{RHOB}) están presentes en los 118, y otras, como \texttt{SGR}, \texttt{DCAL} o \texttt{MUDWEIGHT}, aparecen en menos de un tercio de ellos. El patrón es coherente con la práctica de la industria, en la que un paquete básico de herramientas se corre en casi todos los pozos y las más costosas o especializadas solo en algunos.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figuras/informe_curvas_por_pozo.png}
-\caption{Curvas medidas en cada pozo. Cada columna es un pozo y cada fila una curva. En azul aparecen las curvas que se midieron en ese pozo y en gris las que nunca se midieron, y a la derecha el número de pozos que tienen cada curva. Los pozos están ordenados de más a menos curvas medidas. Datos de la Etapa 1, antes de la curación.}
-\label{fig:curvas}
-\end{figure}
-
-La etiqueta distingue 12 tipos de roca. La correspondencia entre cada código numérico y su nombre se verificó contra el cuaderno oficial del repositorio de la competencia y cubre todos los códigos presentes. La Tabla~\ref{tab:clases} los describe junto con su frecuencia y el número de pozos en que aparecen.
+La etiqueta distingue 12 tipos de roca (Tabla~\ref{tab:clases}). La correspondencia entre cada código y su nombre se verificó contra el cuaderno oficial de la competencia. Las clases raras no solo tienen pocas filas: la sal aparece en 4 pozos y el basamento en uno solo, lo que limita cómo se pueden evaluar.
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Tipos de roca de la etiqueta, porcentaje de las profundidades etiquetadas y número de pozos en que aparecen.}
+\footnotesize
+\caption{Tres clases cubren el 88.4\,\% de las filas, y las más raras aparecen en muy pocos pozos: porcentaje de filas etiquetadas y número de pozos de cada clase.}
 \label{tab:clases}
 \begin{tabular}{lp{6.6cm}rr}
 \toprule
@@ -639,6 +606,7 @@ Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
 \end{itemize}
 
 \subsubsection{Evaluación}
+\label{sec:evaluacion}
 \begin{itemize}
     \item \textbf{Métricas:}
     \item \textbf{Estrategia de validación:}
@@ -704,5 +672,34 @@ Transformer (Atención) & -- & -- & -- \\
 % 7. REFERENCIAS BIBLIOGRÁFICAS
 % ==========================================
 \printbibliography[heading=bibintoc,title={Referencias}]
+
+
+\appendix
+\section{Detalle de los datos}
+\label{anx:datos}
+
+\begin{table}[htbp]
+\centering
+\caption{Grupos de pozos definidos por la competencia FORCE 2020.}
+\label{tab:grupos}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Grupo} & \textbf{Papel en la competencia} & \textbf{Pozos} & \textbf{Filas} \\
+\midrule
+\texttt{train} & entrenamiento, con etiqueta & 98 & 1\,170\,511 \\
+\texttt{hidden\_test} & prueba ciega & 10 & 122\,397 \\
+\texttt{leaderboard\_test} & prueba para la tabla de posiciones & 10 & 136\,786 \\
+\midrule
+Total & & 118 & 1\,429\,694 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/informe_curvas_por_pozo.png}
+\caption{Curvas medidas en cada pozo. Cada columna es un pozo y cada fila una curva. En azul aparecen las curvas que se midieron en ese pozo y en gris las que nunca se midieron, y a la derecha el número de pozos que tienen cada curva. Los pozos están ordenados de más a menos curvas medidas. Datos de la Etapa 1, antes de la curación.}
+\label{fig:curvas}
+\end{figure}
 
 \end{document}

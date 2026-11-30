@@ -148,6 +148,15 @@ conf = (inv.archivo_origen != "leaderboard_test").sum()
 add("D11", "datos", "pozos con la confianza del intérprete", f"{conf} de {len(inv)}",
     "pozos fuera del grupo leaderboard de la competencia, cuyo archivo no trae esa columna",
     "etapa1_inventario_pozos.csv", conf)
+for grp, g in inv.groupby("archivo_origen", sort=False):
+    add(f"D{ {'train': 18, 'hidden_test': 19, 'leaderboard_test': 20}[grp] }", "datos", f"grupo {grp} de la competencia",
+        f"{len(g)} pozos, {g.n_filas.sum():,} filas", "pozos y filas por grupo de origen", "etapa1_inventario_pozos.csv")
+add("D21", "datos", "filas por pozo, mínimo y máximo", f"{inv.n_filas.min():,} y {inv.n_filas.max():,}",
+    "extremos de filas por pozo", "etapa1_inventario_pozos.csv")
+test_wells = set(part[part.split == "test"].WELL)
+in_train = inv[inv.pozo.isin(test_wells) & (inv.archivo_origen == "train")].shape[0]
+add("D22", "datos", "pozos de prueba que estaban en el entrenamiento de la competencia", f"{in_train} de {len(test_wells)}",
+    "cruce de la partición con el grupo de origen", "etapa1_inventario_pozos.csv", in_train)
 miss = load("etapa1_faltantes_pozo_curva.csv").set_index("WELL").drop(columns=["X_LOC", "Y_LOC", "Z_LOC"])
 never = miss == 100
 add("D12", "datos", "curvas de registro en el conjunto", f"{miss.shape[1]}", "columnas de curvas de la matriz de faltantes",
@@ -165,6 +174,14 @@ for line in cell_output(24).splitlines():
     parts = line.split()
     if len(parts) >= 3 and parts[-2].isdigit():
         classes[" ".join(parts[:-2])] = float(parts[-1])
+class_wells = {}
+for line in cell_output(24).split("clase")[1].splitlines():
+    parts = line.split()
+    if len(parts) == 2 and parts[1].isdigit():
+        class_wells[parts[0]] = int(parts[1])
+for k, (name, pct_) in enumerate(classes.items(), start=1):
+    add(f"C{k:02d}", "clases", f"{name}: filas y pozos", f"{pct_:.2f}% en {class_wells[name]} pozos",
+        "porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook)", NOTEBOOK, pct_)
 top3 = classes["Shale"] + classes["Sandstone"] + classes["Sandstone/Shale"]
 add("D16", "datos", "filas etiquetadas como lutita", f"{classes['Shale']:.1f}%",
     "proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook)", NOTEBOOK, classes["Shale"])

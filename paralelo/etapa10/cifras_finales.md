@@ -36,10 +36,37 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | D10 | filas por pozo, promedio | 12,116 | aritmética de D02 / D01 | `manifiesto_datos.json` | `790b2fe9` |
 | D08 | filas de prueba | 242,918 | filas evaluadas en la prueba | `Drive paralelo/etapa9/prueba/registro_prueba.json` | `28a2c732` |
 | D11 | pozos con la confianza del intérprete | 108 de 118 | pozos fuera del grupo leaderboard de la competencia, cuyo archivo no trae esa columna | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
+| D18 | grupo train de la competencia | 98 pozos, 1,170,511 filas | pozos y filas por grupo de origen | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
+| D19 | grupo hidden_test de la competencia | 10 pozos, 122,397 filas | pozos y filas por grupo de origen | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
+| D20 | grupo leaderboard_test de la competencia | 10 pozos, 136,786 filas | pozos y filas por grupo de origen | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
+| D21 | filas por pozo, mínimo y máximo | 1,734 y 25,131 | extremos de filas por pozo | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
+| D22 | pozos de prueba que estaban en el entrenamiento de la competencia | 17 de 22 | cruce de la partición con el grupo de origen | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
 | D12 | curvas de registro en el conjunto | 20 | columnas de curvas de la matriz de faltantes | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D13 | curvas medidas en los 118 pozos | 5 | curvas sin ningún pozo con 100% de faltante | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D14 | máximo de curvas medidas en un pozo | 18 | curvas con menos de 100% de faltante, por pozo | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
 | D15 | curvas nunca medidas por pozo, promedio | 6.7 | curvas con 100% de faltante, promedio sobre 118 pozos | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
+
+### clases
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| C01 | Shale: filas y pozos | 61.31% en 118 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C02 | Sandstone: filas y pozos | 14.48% en 118 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C03 | Sandstone/Shale: filas y pozos | 12.61% en 117 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C04 | Limestone: filas y pozos | 4.86% en 114 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C05 | Marl: filas y pozos | 2.87% en 92 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C06 | Tuff: filas y pozos | 1.22% en 67 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C07 | Halite: filas y pozos | 1.03% en 4 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C08 | Chalk: filas y pozos | 0.98% en 15 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C09 | Coal: filas y pozos | 0.33% en 63 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C10 | Dolomite: filas y pozos | 0.17% en 47 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C11 | Anhydrite: filas y pozos | 0.13% en 10 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| C12 | Basement: filas y pozos | 0.01% en 1 pozos | porcentaje de filas etiquetadas y pozos donde aparece (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+
+### datos
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
 | D16 | filas etiquetadas como lutita | 61.3% | proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
 | D17 | filas de lutita, arenisca y arenisca arcillosa | 88.4% | suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
 
