@@ -1,0 +1,303 @@
+{
+  "regla": {
+    "mecanismo": "ponderacion de la perdida; sin muestreo",
+    "peso_final_por_aparicion": "row_w (1/cobertura) x well_w x v[y]; 0 fuera de los pliegues 1-4",
+    "well_w": "(N/P) / filas de entrenamiento del pozo",
+    "v": "pi_pozo^-alfa normalizado a sum(pi_pozo * v) = 1; clase con < 2 pozos (>= 8 filas) = v de la clase elegible mas frecuente",
+    "pi_pozo": "proporcion de la clase por pozo, promediada entre pozos, etiqueta de los pliegues 1-4",
+    "alfas": [
+      0.0,
+      0.5
+    ],
+    "alfa_defecto": 0.0,
+    "eleccion_etapa7": "alfa en el pliegue 0 por la metrica principal; empate o mejora no real -> 0; F1 macro reportado",
+    "perdida": "CE con reduction='none'; lote = sum(w * CE) / (B * K); no CrossEntropyLoss(weight=)",
+    "K": 171.16304152435737,
+    "etapa8": "si alfa > 0, restar log(v) a los logits antes de calibrar"
+  },
+  "entradas_sha256": {
+    "indice_recortes.parquet": "61bd7ebfba8f660b2ece1bf5339aabb3dd2ebb68799d8042384bf4ec9fe54856",
+    "representacion.json": "3cf52a35fc887959345d1e3387b582141d327ec6850e9ffc24460b9afe11a6b5",
+    "bordes.json": "551de5e822d17a7d15c4a2a0b2dbab0f6560e72a60faf7fe1277b20c3dca48df",
+    "normalizacion.json": "b8bbd53fb4f5e29c7d6946cee8a72b4d1f2067d0f0a27798ee6cb9cd1e7e9664"
+  },
+  "N": 952180,
+  "P": 76,
+  "filas_por_pozo": {
+    "15/9-14": 20281,
+    "15/9-17": 17350,
+    "16/1-6 A": 3623,
+    "16/10-2": 2437,
+    "16/10-3": 15956,
+    "16/10-5": 2765,
+    "16/11-1 ST3": 14938,
+    "16/2-16": 10025,
+    "16/2-6": 9138,
+    "16/2-7": 11683,
+    "16/4-1": 14082,
+    "16/5-3": 3021,
+    "16/7-4": 10010,
+    "16/7-6": 10222,
+    "16/8-1": 6685,
+    "17/11-1": 20099,
+    "25/10-10": 9320,
+    "25/10-9": 10788,
+    "25/11-15": 2284,
+    "25/11-19 S": 6975,
+    "25/11-5": 5060,
+    "25/2-13 T4": 21062,
+    "25/2-7": 25131,
+    "25/3-1": 21186,
+    "25/5-1": 18473,
+    "25/5-3": 11324,
+    "25/6-1": 6209,
+    "25/6-3": 11985,
+    "25/7-2": 23879,
+    "25/9-1": 15743,
+    "29/3-1": 24213,
+    "29/6-1": 24464,
+    "30/3-5 S": 4382,
+    "31/2-1": 8274,
+    "31/2-19 S": 16455,
+    "31/2-7": 8004,
+    "31/2-8": 19025,
+    "31/3-1": 13236,
+    "31/3-2": 10750,
+    "31/4-5": 13352,
+    "31/5-4 S": 11314,
+    "31/6-5": 11098,
+    "31/6-8": 9531,
+    "32/2-1": 3049,
+    "33/5-2": 4091,
+    "33/6-3 S": 12681,
+    "33/9-1": 17278,
+    "34/10-19": 12644,
+    "34/10-21": 22491,
+    "34/10-33": 6046,
+    "34/10-35": 20619,
+    "34/11-1": 4226,
+    "34/11-2 S": 23310,
+    "34/12-1": 9350,
+    "34/2-4": 23403,
+    "34/3-1 A": 2251,
+    "34/3-3 A": 18190,
+    "34/4-10 R": 3880,
+    "34/6-1 S": 6479,
+    "34/7-20": 13157,
+    "34/8-1": 17877,
+    "34/8-3": 13341,
+    "35/11-1": 15584,
+    "35/11-11": 12844,
+    "35/11-13": 2430,
+    "35/11-15 S": 2596,
+    "35/11-5": 21604,
+    "35/11-6": 23544,
+    "35/11-7": 13005,
+    "35/12-1": 13125,
+    "35/4-1": 20823,
+    "35/8-6 S": 14378,
+    "35/9-6 S": 13094,
+    "35/9-7": 10677,
+    "7/1-1": 16241,
+    "7/1-2 S": 2040
+  },
+  "por_clase": {
+    "Sandstone": {
+      "filas": 141917,
+      "pozos": 76,
+      "pi_filas": 0.149044,
+      "pi_pozo": 0.161426,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 1.052824,
+      "part_05": 0.169953,
+      "filas_efectivas": 75688.199234,
+      "pozo_principal": 0.05494
+    },
+    "Sandstone/Shale": {
+      "filas": 134563,
+      "pozos": 76,
+      "pi_filas": 0.141321,
+      "pi_pozo": 0.139259,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 1.133525,
+      "part_05": 0.157854,
+      "filas_efectivas": 76378.598412,
+      "pozo_principal": 0.063781
+    },
+    "Shale": {
+      "filas": 569431,
+      "pozos": 76,
+      "pi_filas": 0.598029,
+      "pi_pozo": 0.581244,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 0.554835,
+      "part_05": 0.322494,
+      "filas_efectivas": 383925.429561,
+      "pozo_principal": 0.020663
+    },
+    "Marl": {
+      "filas": 24668,
+      "pozos": 58,
+      "pi_filas": 0.025907,
+      "pi_pozo": 0.029964,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 2.443665,
+      "part_05": 0.073222,
+      "filas_efectivas": 14516.177503,
+      "pozo_principal": 0.078634
+    },
+    "Dolomite": {
+      "filas": 1805,
+      "pozos": 29,
+      "pi_filas": 0.001896,
+      "pi_pozo": 0.001609,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 10.546821,
+      "part_05": 0.016965,
+      "filas_efectivas": 1426.289587,
+      "pozo_principal": 0.117336
+    },
+    "Limestone": {
+      "filas": 44447,
+      "pozos": 73,
+      "pi_filas": 0.046679,
+      "pi_pozo": 0.052646,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 1.843567,
+      "part_05": 0.097057,
+      "filas_efectivas": 24496.820257,
+      "pozo_principal": 0.125751
+    },
+    "Chalk": {
+      "filas": 10711,
+      "pozos": 10,
+      "pi_filas": 0.011249,
+      "pi_pozo": 0.010671,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 4.094854,
+      "part_05": 0.043697,
+      "filas_efectivas": 7673.098031,
+      "pozo_principal": 0.206195
+    },
+    "Halite": {
+      "filas": 8193,
+      "pozos": 2,
+      "pi_filas": 0.008604,
+      "pi_pozo": 0.006335,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 5.31467,
+      "part_05": 0.033667,
+      "filas_efectivas": 8021.790475,
+      "pozo_principal": 0.597067
+    },
+    "Anhydrite": {
+      "filas": 1315,
+      "pozos": 7,
+      "pi_filas": 0.001381,
+      "pi_pozo": 0.001254,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 11.943751,
+      "part_05": 0.014981,
+      "filas_efectivas": 1252.133668,
+      "pozo_principal": 0.359803
+    },
+    "Tuff": {
+      "filas": 11851,
+      "pozos": 44,
+      "pi_filas": 0.012446,
+      "pi_pozo": 0.01269,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 3.754944,
+      "part_05": 0.047652,
+      "filas_efectivas": 10342.654924,
+      "pozo_principal": 0.107638
+    },
+    "Coal": {
+      "filas": 3176,
+      "pozos": 39,
+      "pi_filas": 0.003336,
+      "pi_pozo": 0.002805,
+      "elegible": true,
+      "v_0": 1.0,
+      "v_05": 7.986595,
+      "part_05": 0.022404,
+      "filas_efectivas": 1976.584824,
+      "pozo_principal": 0.102113
+    },
+    "Basement": {
+      "filas": 103,
+      "pozos": 1,
+      "pi_filas": 0.000108,
+      "pi_pozo": 9.6e-05,
+      "elegible": false,
+      "v_0": 1.0,
+      "v_05": 0.554835,
+      "part_05": 5.3e-05,
+      "filas_efectivas": 103.0,
+      "pozo_principal": 1.0
+    }
+  },
+  "controles": {
+    "c1_frontera": true,
+    "c2_pozo": true,
+    "c3_clase": true,
+    "c4_recorrido": true,
+    "c5_epoca_ln12": 2.484907,
+    "c6_forma": true
+  },
+  "diagnosticos": {
+    "D1_filas_pozo": {
+      "min": 2040,
+      "mediana": 12662,
+      "max": 25131,
+      "cortos": {
+        "7/1-2 S": 2040,
+        "34/3-1 A": 2251,
+        "25/11-15": 2284,
+        "35/11-13": 2430,
+        "16/10-2": 2437
+      }
+    },
+    "D2_kish": {
+      "0.0": 0.6193,
+      "0.5": 0.3527
+    },
+    "D5_solo_prior": {
+      "0.0": {
+        "argmax": "Shale",
+        "costo_minimo": "Shale",
+        "costo": 1.2602
+      },
+      "0.5": {
+        "argmax": "Shale",
+        "costo_minimo": "Shale",
+        "costo": 2.0777
+      }
+    },
+    "perdida_por_lote_sin_barajar": {
+      "0.0": [
+        1.223,
+        6.634
+      ],
+      "0.5": [
+        0.806,
+        7.356
+      ]
+    }
+  },
+  "versiones": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "torch": "2.14.1+cpu"
+  }
+}

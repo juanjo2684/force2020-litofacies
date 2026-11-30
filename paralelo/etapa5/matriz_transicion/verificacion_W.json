@@ -1,0 +1,62 @@
+{
+  "criterio": "Q0.9 de d_hi ponderado 1/n_w, contactos de la etiqueta, pliegues 1-4 (sesion 12)",
+  "poblaciones": {
+    "todas las filas": {
+      "pozos": 76,
+      "filas": 952180,
+      "sin_contacto_%": 0.04,
+      "h_hi": 281.0,
+      "W_hi": 563.0,
+      "W_hi_m": 85.6,
+      "W_ic_lo": 431.0,
+      "W_ic_hi": 741.0,
+      "h_lo": 248.0,
+      "W_lo": 497.0
+    },
+    "tramos cp_runs": {
+      "pozos": 64,
+      "filas": 493593,
+      "sin_contacto_%": 0.0,
+      "h_hi": 205.0,
+      "W_hi": 411.0,
+      "W_hi_m": 62.5,
+      "W_ic_lo": 323.0,
+      "W_ic_hi": 519.0499999999997,
+      "h_lo": 181.0,
+      "W_lo": 363.0
+    }
+  },
+  "cobertura": {
+    "todas las filas | W=231": {
+      "cobertura_media": 0.78,
+      "pozos_ge_0.9": 0.224,
+      "cobertura_min": 0.283
+    },
+    "todas las filas | W=339": {
+      "cobertura_media": 0.838,
+      "pozos_ge_0.9": 0.421,
+      "cobertura_min": 0.318
+    },
+    "todas las filas | W=471": {
+      "cobertura_media": 0.881,
+      "pozos_ge_0.9": 0.592,
+      "cobertura_min": 0.353
+    },
+    "tramos cp_runs | W=231": {
+      "cobertura_media": 0.822,
+      "pozos_ge_0.9": 0.312,
+      "cobertura_min": 0.299
+    },
+    "tramos cp_runs | W=339": {
+      "cobertura_media": 0.877,
+      "pozos_ge_0.9": 0.469,
+      "cobertura_min": 0.359
+    },
+    "tramos cp_runs | W=471": {
+      "cobertura_media": 0.916,
+      "pozos_ge_0.9": 0.719,
+      "cobertura_min": 0.431
+    }
+  },
+  "regla": "W_etiqueta > 471: W_ref no cumple con la etiqueta; hallazgo para la Etapa 6; W_ref no se cambia"
+}

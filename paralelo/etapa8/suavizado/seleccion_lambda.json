@@ -1,0 +1,43 @@
+{
+ "regla": "mayor lambda de la rejilla con contactos/km <= D_ref en el pliegue 0, sin su etiqueta; cruda ya <= D_ref -> inf; semilla 0 de cada arquitectura, aplicado a las tres semillas",
+ "rejilla": [
+  "inf",
+  4,
+  2,
+  1,
+  0.5,
+  0.25,
+  0.125,
+  0.0625
+ ],
+ "d_ref": 184.14806576819288,
+ "lambda": {
+  "cnn": "inf",
+  "bilstm": "inf",
+  "cnn_r1": 4
+ },
+ "trazas": {
+  "cnn": [
+   {
+    "lambda": "inf",
+    "contactos_km": 145.63110063347426
+   }
+  ],
+  "bilstm": [
+   {
+    "lambda": "inf",
+    "contactos_km": 108.16467458950707
+   }
+  ],
+  "cnn_r1": [
+   {
+    "lambda": "inf",
+    "contactos_km": 254.9736119698725
+   },
+   {
+    "lambda": 4,
+    "contactos_km": 95.18042664163521
+   }
+  ]
+ }
+}

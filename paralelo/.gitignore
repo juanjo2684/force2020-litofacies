@@ -1,0 +1,5 @@
+!*.parquet
+*.npz
+*.db
+ckpt/
+mlflow/

@@ -1,0 +1,665 @@
+{
+  "etapa": 8,
+  "oficial": false,
+  "fecha": "2026-11-29T19:14:47-05:00",
+  "prerregistro": "claude/cierre-etapa8.md",
+  "controles": {
+    "K1a_suavizado": true,
+    "K1a_calibracion": true,
+    "K1a_analisis_error": true,
+    "K1a_saliencia": true,
+    "K1b_suavizado": true,
+    "K1b_calibracion": true,
+    "K1b_analisis_error": true,
+    "K1b_saliencia": true,
+    "K1c_entradas": true,
+    "K1c_salidas_suavizado": true,
+    "K1d_cierre_etapa6": true,
+    "K1d_productos_etapa6": true,
+    "K1d_cierre_etapa7": true,
+    "K1d_productos_etapa7": true,
+    "K1d_modelos_etapa7": true,
+    "K1d_tabla_etapa5": true,
+    "K2a_designacion": true,
+    "K2a_pred_designada": true,
+    "K2a_pesos_designados": true,
+    "K2a_oe1_sin_suavizado": true,
+    "K2a_oe3_argmax_T1": true,
+    "K2a_objeto_oe2_oe4": true,
+    "K2a_filas": true,
+    "K2a_pozos_pliegue0": true,
+    "K2a_suma_1": true,
+    "K2a_argmax_igual": true,
+    "K2a_capas": true,
+    "K2a_cubren_filas": true,
+    "K2a_clase_por_capa": true,
+    "K2a_pozo_por_capa": true,
+    "K2a_confianza": true,
+    "K2a_nivel": true,
+    "K2b_analisis_error": true,
+    "K2c_figuras": true,
+    "K3a_base_sin_cambios": true,
+    "K3b_inventario_global": true,
+    "K3c_etapa8": true,
+    "K3d_dos_ventaneo": true,
+    "K3d_parametros_iguales": true,
+    "K3d_metricas_iguales": true,
+    "K3d_etiquetas_iguales": true,
+    "K3d_fecha_entre_etapas_7_y_8": true,
+    "K3d_artefactos_iguales": true,
+    "K3d_resto_etapa6": true,
+    "K3e_artefactos_saliencia": true,
+    "K3f_puente_oe1_oe3": true,
+    "K4a_scan_notebook": true,
+    "K4b_prueba_sin_usar": true,
+    "K4c_equipo": true,
+    "K4c_equipo_huellas": true,
+    "K4d_notebook_referencia": true,
+    "K4d_celdas_cierre": true,
+    "K4e_reuso_pliegue0": true,
+    "K4f_sin_etiqueta_ni_prueba": true
+  },
+  "todos_los_controles": true,
+  "predicciones_finales": {
+    "nota": "producto 'predicciones finales suavizadas' de la hoja de ruta: sin suavizado (resultado negativo prerregistrado de OE1)",
+    "predicciones": {
+      "archivo": "paralelo/etapa7/pred_pliegue0_cnn_s0.parquet",
+      "sha256": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12"
+    },
+    "confianza_por_capa": {
+      "archivo": "paralelo/etapa8/calibracion/intervalos_pliegue0_cnn_s0.parquet",
+      "sha256": "7b86c9a13284c198aa2c85f9b5c74c4e98fb1ffcb098fdab296b550304bf7fac",
+      "capas": 5240,
+      "niveles": {
+        "baja": 4212,
+        "media": 713,
+        "alta": 315
+      }
+    },
+    "modelo": {
+      "archivo": "paralelo/etapa7/cnn_s0.pt",
+      "sha256": "4d133cc7fa48081929484a01118e8f4fe7968e23581145c83325a1b249641659"
+    },
+    "decision": "argmax",
+    "temperatura": 1.0,
+    "cadena": {
+      "OE1": "lambda* = inf por la regla sin etiqueta: salida cruda",
+      "OE3": "T = 1; costo minimo no adoptado; despliegue cnn_s0",
+      "OE2_OE4": "objeto cnn_s0; 0 decisiones que cambian predicciones"
+    },
+    "conjunto": "pliegue 0 (validacion, 20 pozos, 234,596 filas); no es la prueba",
+    "prueba": "solo si el equipo incluye el modelo en su lista cerrada"
+  },
+  "configs_sha256": {
+    "config_suavizado.json": "b2e64eeda9389b0b7643dd177c94a4fab326240963bdfd287f15184b15287f42",
+    "config_calibracion.json": "3e37aedeff7d03ed2d328af6fa82bdc5893edfe78f57f04146ea4d4d7e03a042",
+    "config_analisis_error.json": "0dfcb4a1587b6a99642fad919c2cbbb24aad08a555f83da46595e31b549bffcb",
+    "config_saliencia.json": "cbc93387392a3b7b6dd3dca011ff60e1cf38a30ac1280d9b6e76e0d63c3ab823"
+  },
+  "productos_sha256": {
+    "etapa8/suavizado/config_suavizado.json": "b2e64eeda9389b0b7643dd177c94a4fab326240963bdfd287f15184b15287f42",
+    "etapa8/suavizado/contrastes_suavizado.json": "f6e9058ba0a76e4973b4d368d804a8e85beeb39d90965148131916f06057241b",
+    "etapa8/suavizado/densidad_contactos.csv": "c87eaefce34687a15e684d931d5cafc7dd71e3a76cfa29fbf0c72e15e67d9c78",
+    "etapa8/suavizado/evaluate_pliegue0_cnn_r1_s0_hsmm.json": "7b4249d4460af735e43d9abb1d4b8d41e43b9d20a34ade8be562a803728cdc38",
+    "etapa8/suavizado/evaluate_pliegue0_cnn_r1_s1_hsmm.json": "9eb443221b1ca3c52f841aaf464d23b8789f002f3d6ebf67dc8427c84941d42e",
+    "etapa8/suavizado/evaluate_pliegue0_cnn_r1_s2_hsmm.json": "c36c63f6fee453e78507bab412dd4877a16a17af3fe24174cdd6347c92902a51",
+    "etapa8/suavizado/mlflow_run_ids.json": "b0933ac1146bd91b389772d7e67f8a34811512417f60ffdf4b34f09d0cad36f3",
+    "etapa8/suavizado/parametros_hsmm.json": "69fd36b2b416e5fe3f55846ba41754e4c0979cafde7f2caeee7325eab15035a0",
+    "etapa8/suavizado/pred_pliegue0_cnn_r1_s0_hsmm.parquet": "18f95c93940f26670ddeabcd02c8a18b46950f9158091daf1b8f2fe08d7ede41",
+    "etapa8/suavizado/pred_pliegue0_cnn_r1_s1_hsmm.parquet": "bf2be6247ed76cb96cd2599862b9d4edfeb793c9d3745a43ddb61427e0a645ec",
+    "etapa8/suavizado/pred_pliegue0_cnn_r1_s2_hsmm.parquet": "cde2ad7f9b594a38d442c7ed81fe0ab40a53f7411a6ae145ddef6e2ce5be6c35",
+    "etapa8/suavizado/seleccion_lambda.json": "2916dc3a97bbb3a40193bffbca05d883d639e57b69b28a0f95818fe530635322",
+    "etapa8/calibracion/calibracion.json": "3dcd19ae639b1b672bf17825d1318af6166ad98391f371169bcf8ed649b62352",
+    "etapa8/calibracion/config_calibracion.json": "3e37aedeff7d03ed2d328af6fa82bdc5893edfe78f57f04146ea4d4d7e03a042",
+    "etapa8/calibracion/costo_minimo.json": "35d0822973be4b6d64ec857b7b5bec369d2833587517890a1e66ee3473bc3529",
+    "etapa8/calibracion/designacion_despliegue.json": "16ae1ddf8ac2e004234919e180a1b90251a834884a8a30b128d36747fd367bee",
+    "etapa8/calibracion/diagnostico_temperatura.json": "67c6346557d122a29913d61b499761d8c0781f4342b5cfa08ba37dd305f02748",
+    "etapa8/calibracion/etapa8_3_columna_25-4-5.png": "c7e14b97263c6c109a4233ace2097bca337306d704d70a6ee666e36ecae87453",
+    "etapa8/calibracion/etapa8_3_confiabilidad.png": "90f0f412adfa464727dc9fdd25d38849df12d45f52f0c6900436053a38600626",
+    "etapa8/calibracion/etapa8_3_confianza_capas.png": "bb4f7492242dd8d2d3ba23f769a5ffbdcd761bd43f33bfe12361daacafd582f3",
+    "etapa8/calibracion/intervalos_pliegue0_bilstm_s0.parquet": "08d182e2819fad2a64f3572a86f4d4c0555c59faa19fd92b8e6413a308539a86",
+    "etapa8/calibracion/intervalos_pliegue0_cnn_r1_s0.parquet": "7ba0db3f28067aeb76e774c605a6db9eabac8f76a69472ee5d2dc1c12d544155",
+    "etapa8/calibracion/intervalos_pliegue0_cnn_s0.parquet": "7b86c9a13284c198aa2c85f9b5c74c4e98fb1ffcb098fdab296b550304bf7fac",
+    "etapa8/calibracion/mlflow_run_ids.json": "1f77a63627f543d31fef76e88a86d518bd43ac0e978d0d6ffd4d0711adfbf7de",
+    "etapa8/calibracion/validacion_confianza.json": "dd6688e7384ffc2f289d23bd63d5ef770561160c15d35b4c5313dec6df66539f",
+    "etapa8/analisis_error/asociaciones.json": "f671ca4a59e657da0a4cc0695439b8b09f44edfd0e37d300d5b5f2f6e51ef4a2",
+    "etapa8/analisis_error/config_analisis_error.json": "0dfcb4a1587b6a99642fad919c2cbbb24aad08a555f83da46595e31b549bffcb",
+    "etapa8/analisis_error/contactos.csv": "f75c9854da84f4dd5ed96973a9a556f8bbd624ab15f9b7b80f5dc93ff77247ec",
+    "etapa8/analisis_error/descomposicion.csv": "087306b7f729708baa36b50c733abc6a4cdddfbe01eefb9bd60864cb544374f9",
+    "etapa8/analisis_error/estratos.csv": "9b2bb5ca3e4f3c4e76f5ea5724765ae204793e0fbabd0f103a5078b8c9428e5b",
+    "etapa8/analisis_error/etapa8_2_descomposicion.png": "f7b8b903b2306189d598df6d6239866cd5612000b733bcbb871a9b2ba37490a9",
+    "etapa8/analisis_error/etapa8_2_separabilidad.png": "312104d92daedb47bf31fce1ee124227e77f14d54438555805c9a3134b147f1a",
+    "etapa8/analisis_error/etapa8_2_tipologia.png": "bed905548367f207f04d5f8f36d754f3c477378fad35deeacd68a942729906fb",
+    "etapa8/analisis_error/etiqueta.json": "ec879bd91240c728e5e8e7bfedbf85e913d6de30bb43b47b54e1f7132230f35c",
+    "etapa8/analisis_error/grupos.csv": "87051377815b419d5a78b4cc29575dc4f5ae1e3bb14e0a2ab5fbfc36920f95d4",
+    "etapa8/analisis_error/mlflow_run_ids.json": "cd49b02d4c9eecae3a22d9cdc080bfb47ce514586c7cf942ccbade6fedae75c2",
+    "etapa8/analisis_error/perfiles_pliegues1-4.csv": "2cdc8e0383b4c169c948fc8d06e5c11021ad84c3b262c1aee74e72a9528d072a",
+    "etapa8/analisis_error/pozos.parquet": "73923a7dfcd64270ede551c08102ad0d2c7a45a81f9d8c6cbf00683e6b927e34",
+    "etapa8/analisis_error/separabilidad_pliegues1-4.csv": "90d38bc61cf484af907e76a211205153d57a234fe2e0e5a77c9f1367404dc9aa",
+    "etapa8/analisis_error/tipologia.csv": "c610a9e9ee35f25284cd895373ddd60939e2d184251694deb62226fef98ff345",
+    "etapa8/analisis_error/tipologia_cruces.csv": "6ba81f184a0618204d4fc1cea81b1b878618d27a50cf3e2d4323e05efd65bcde",
+    "etapa8/saliencia/cache_ig.npz": "97c4f393129ba7f009561fa833da6f440a700bb1a279783e0973d97c02cdd07d",
+    "etapa8/saliencia/cache_oclusion.npz": "e0e68e0bc8c43353a01b106935b52c02d987175d597d28eb5bf76a4027a6ada6",
+    "etapa8/saliencia/carbon.csv": "af66812971776c1b140583445952bd931bf1a3ab5361ce3110ddfe4a8d76ff70",
+    "etapa8/saliencia/config_saliencia.json": "cbc93387392a3b7b6dd3dca011ff60e1cf38a30ac1280d9b6e76e0d63c3ab823",
+    "etapa8/saliencia/contrastes_oclusion.json": "93685d3d6217cb2e07acaf1b70df0e2b3f35052aa844155762c5450e7bc16882",
+    "etapa8/saliencia/cordura.json": "690df9042be50c606f53af839c856666a98183a72fb3afde959c962cb1b86b99",
+    "etapa8/saliencia/cuotas.csv": "520348b27ab2f0eb661d8c295d3fa81b27c4fb33b4815c3fad25c2179e753a81",
+    "etapa8/saliencia/distancia_pozos.csv": "0a41503a77d64284f0c89d616f063f3d549f614885e2c930b17ecdb09d108afa",
+    "etapa8/saliencia/etapa8_4_curvas.png": "2114ffec5a19b25bc0950dc6e7498d968e012d10e767e71e2765150bbbf456ed",
+    "etapa8/saliencia/etapa8_4_oclusion.png": "b60841396c0b6919404d10c379c51eb0e603214796ab1d238fff7a04107a2e92",
+    "etapa8/saliencia/etapa8_4_perfil.png": "4e8a94e75f69936979666f31d8a1b588433905fdcf4b835a54c193562b65eb8c",
+    "etapa8/saliencia/etapa8_4_pozo_30-3-3.png": "f095c8dcb51a7d9015272b1f5d1a518dafa81bd9f63fdbdfd40a956564fdb78c",
+    "etapa8/saliencia/etiqueta_agregada.csv": "527d68920ba1fb2df878ec5694004fbec62617ae936219ba22f1c32469f81cac",
+    "etapa8/saliencia/frontera.csv": "2db2d2087ea47b3116a98830f47b72e6d10a12037997533cd7ceb9203a9a3e86",
+    "etapa8/saliencia/ig_muestra.parquet": "a85359db4d2163542528c1c5e753de4cbd3dff783dc1f3c47aa6ef0a8459888a",
+    "etapa8/saliencia/mlflow_run_ids.json": "a52bb1fa862f48c4eda096a6089e63c026590c7629b36b8206ec3f8d76d2c963",
+    "etapa8/saliencia/oclusion.csv": "1694456b455cb962ac94d941675ba430746edf1806bbe6d7d919a065c9154cba",
+    "etapa8/saliencia/perfil_bandas.csv": "dc769c67c806ec77cafe604a672bd180f150f99f78e7613523497518f50ce156",
+    "etapa8/saliencia/perfil_vertical.csv": "3f8a8b10659712a2d864babdf0fe94bc3425c44fbc6bcd2bdc2dcaaaddc82943",
+    "etapa8/saliencia/pozo_30-3-3.csv": "11c124564a8550272abcda614190efab5f99eb513d59f19739b552f27419e0bc",
+    "etapa8/saliencia/reproduccion.json": "d9789681e9da8618eee638f46775f805fdc8666c0e15a87effad266a743a2c8e",
+    "etapa8/saliencia/semillas.csv": "0a13297eed41a729b588ec2d74b6c62bc527f041929312e236172eb9292e1319"
+  },
+  "entradas_sha256": {
+    "pred_pliegue0_cnn_s0.parquet": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12",
+    "pred_pliegue0_cnn_s1.parquet": "41ca080a855fea21743dbd92c0825f3da35da74fa29f08ff9f8667d2aaa1047f",
+    "pred_pliegue0_cnn_s2.parquet": "f03fb03970af3dcb3e235593edd873687240cbb0c5518c71a60df68edee8c248",
+    "pred_pliegue0_bilstm_s0.parquet": "97f82d58358c01b6cc60a3984fca9388b653679c85f10a8b544bb567b9c7bec9",
+    "pred_pliegue0_bilstm_s1.parquet": "a108a8dd6647262f10da8dc558332146cd29240bc2d4850030722921141309f0",
+    "pred_pliegue0_bilstm_s2.parquet": "374849b3b61efa140f126d863778a4834f56cd0d81666b534882514eec31810b",
+    "pred_pliegue0_cnn_r1_s0.parquet": "9646d0478c837ef918827b19ecf547cb0d6bc7908ec28f1e97d525dd80da8c7b",
+    "pred_pliegue0_cnn_r1_s1.parquet": "fcc592bab6b2c352a648198d5705ad374532961bfdd2fdcedd40be366202003b",
+    "pred_pliegue0_cnn_r1_s2.parquet": "f5bffd3a578908bb30c92f2063d29999c14b9abd9b85be2e96d4f94f18dbb070",
+    "pred_pliegue0_cnn_a05_s0.parquet": "013586fe65187f5bbd815c89e2b585efeb2c7e3bfc47ed77e4a8171c5e979528",
+    "pred_pliegue0_cnn_a05_s1.parquet": "fd32d0506dcd2ee845abd98ebcc9a590c662cd72b68bc0a1c0cc6a0b9978144b",
+    "pred_pliegue0_cnn_a05_s2.parquet": "44e4e41d613fafafee9e81d57073dd8da77fc7eb83202bd5c873fa5d1ebb920c",
+    "pred_pliegue0_bilstm_a05_s0.parquet": "53ec1d7d9e7791959c07695467c95fe5d22ffe8b397663ccfaa1b68cadb212c4",
+    "pred_pliegue0_bilstm_a05_s1.parquet": "f5e190187aa1a9cb8c49002c5d7015332e3d7abae6ffff7851c8d062074ef6e3",
+    "pred_pliegue0_bilstm_a05_s2.parquet": "c396972604a214ada73cdbc1af67c3692aa86d9c329c89f62bf0d6088087bed0",
+    "oof_logreg.parquet": "206eeefe2da83d14664087fc4acabc9acfb78d9b8360b566b3937507e30c4528",
+    "analisis_error_pozos.parquet": "99f7ad2aeee128c5dda5412fc4267daab28c676d108906719330bbb8eb49075f",
+    "intervalos_pliegue0_cnn_s0.parquet": "7b86c9a13284c198aa2c85f9b5c74c4e98fb1ffcb098fdab296b550304bf7fac",
+    "cortes.csv": "fbd1c570ae63dff7fde4140bd9240378e6af723763ec7b6abbc029abf0809361",
+    "descomposicion_clase.csv": "6b2c72bcf2438fd05b9046bcfa0a2b40fa218a21a02cf63664cbd0b5566049d0",
+    "cnn_s0.pt": "4d133cc7fa48081929484a01118e8f4fe7968e23581145c83325a1b249641659",
+    "cnn_s1.pt": "61f8dc77c8b2b8f3de3d98378a1bf5dab5a9aabbef3c8129578baadae30a6572",
+    "cnn_s2.pt": "d26d339e2f9c99d1fc26e81a6f9aae90384586dda70343cc6dc812b9d346bbbb",
+    "cnn_r1_s0.pt": "2cab079c5a9ce47e8229112cf0ec2af2fd47f75b0e7311794576273e3a6a0319",
+    "config_hiperparametros.json": "591cfa0911dfa568ae1c13704c4240cb73903da9403ff29dd41d90ec128887bf",
+    "desbalance.json": "2594dff265e5e3f848ef658becebfba2c3bab6d89d486d05ab406f95cfab72f1",
+    "cache_ig.npz": "97c4f393129ba7f009561fa833da6f440a700bb1a279783e0973d97c02cdd07d",
+    "cache_oclusion.npz": "e0e68e0bc8c43353a01b106935b52c02d987175d597d28eb5bf76a4027a6ada6",
+    "etapa8_4_curvas.png": "2114ffec5a19b25bc0950dc6e7498d968e012d10e767e71e2765150bbbf456ed",
+    "etapa8_4_perfil.png": "4e8a94e75f69936979666f31d8a1b588433905fdcf4b835a54c193562b65eb8c",
+    "etapa8_4_oclusion.png": "b60841396c0b6919404d10c379c51eb0e603214796ab1d238fff7a04107a2e92",
+    "etapa8_4_pozo_30-3-3.png": "f095c8dcb51a7d9015272b1f5d1a518dafa81bd9f63fdbdfd40a956564fdb78c"
+  },
+  "etapas_previas": {
+    "cierre_etapa6": "ba5a13db72a45626a9a25453ce912a6c96f9129619fb84bca7c8821369fa3a79",
+    "cierre_etapa7": "e4f875f85daf91470e910cdddd7a1ed68583700cecfebb7abdf2cbb028324713"
+  },
+  "mlflow": {
+    "base_sha256_antes_del_cierre": "41ec8e9978426c5a4fdc27f4cfd72a01021ecddf4594a50f88ec3db893717daf",
+    "corridas_por_experimento": {
+      "Default": 0,
+      "paralelo-etapa5": 21,
+      "paralelo-etapa6": 6,
+      "paralelo-etapa7": 47,
+      "paralelo-etapa8": 30
+    },
+    "etapa8_run_ids": {
+      "suavizado-hsmm": "ff73c84f226f4735862bbd3b60584054",
+      "cnn_s0_hsmm": "ca429bfdd9764c10a8a33720c8daf0af",
+      "cnn_s1_hsmm": "81b7edc443b6426a89510e44694bd0e5",
+      "cnn_s2_hsmm": "f9564e5a807d4af68e20bfb807103583",
+      "bilstm_s0_hsmm": "7ddbb099394742159b62e428303e17b4",
+      "bilstm_s1_hsmm": "e8af8541c0c447f5881087ada9d437d0",
+      "bilstm_s2_hsmm": "8b1ea26b2c224dacb88179fbdfd34285",
+      "cnn_r1_s0_hsmm": "b184e3c7f4874bb1b4654432da4fbd69",
+      "cnn_r1_s1_hsmm": "f6065bae8daf4946a8fee4d51e6cf2ef",
+      "cnn_r1_s2_hsmm": "282189595a534f14a42570daa6b3f18e",
+      "seleccion-suavizado": "493bedec281040ffa4133b725e96d42f",
+      "calibracion-costo-minimo": "b1577c3cbefe40adb9151f381dcd764a",
+      "cnn_s0_cal": "059f861301fd4ac9b5f2486d43f681e0",
+      "cnn_s1_cal": "eafe01ca180a4829a93a3ac630339cf0",
+      "cnn_s2_cal": "ecb49ade4ace4021af3406bb31272bba",
+      "bilstm_s0_cal": "ee6da53a83d64b29909b3060d671315c",
+      "bilstm_s1_cal": "b50db2132abf41d49e30c4d50a2e8b58",
+      "bilstm_s2_cal": "01b9fd37a8c14a35bf5d15f84d4781fd",
+      "cnn_r1_s0_cal": "0d6ba43ef978499baa1edd8bfb0ad5ad",
+      "cnn_r1_s1_cal": "b034aabbb7c9448c83784d908f08ade5",
+      "cnn_r1_s2_cal": "b17b87e82b1a478d81e3eb557a48595b",
+      "cnn_a05_s0_corr_cal": "478eac2451884cdbb36caf2b1c76ecbd",
+      "cnn_a05_s1_corr_cal": "a46f01fb310847548e0d21af15992353",
+      "cnn_a05_s2_corr_cal": "f5f03ee4309346eb820913361cfd94d7",
+      "bilstm_a05_s0_corr_cal": "3bf156a3de9c4bf4a5e08426cf76c51c",
+      "bilstm_a05_s1_corr_cal": "90af503007514d2bb28223a5a381be85",
+      "bilstm_a05_s2_corr_cal": "d63e7659538b4233bf755bd602642168",
+      "designacion-despliegue": "8f8de0fa481e4f3ba591a18c40169875",
+      "analisis-error": "707e5d0ad649433cb4053ba4d13d429e",
+      "saliencia": "4ad070436dd742aa8e097d4ffa7a806b"
+    },
+    "duplicada": {
+      "original": "408174bf2cf94d828c78c1e9ca21e5ed",
+      "duplicada": "8a2b5bbd12134a71b682234e98f705ac",
+      "inicio": "2026-11-28 09:59:44.635000-05:00",
+      "causa": "re-ejecucion de la celda 244 (6.1) en la sesion 30",
+      "decision": "no se borra; etiquetas duplicado_de y motivo (bloque 5)",
+      "artefactos": {
+        "indice_recortes.parquet": "61bd7ebfba8f660b2ece1bf5339aabb3dd2ebb68799d8042384bf4ec9fe54856",
+        "manifiesto_etapa6.json": "49ce6c778ead075db1f3f0f72cbc3ba1e38869f509d1eae8a13750b2c4240779",
+        "representacion.json": "3cf52a35fc887959345d1e3387b582141d327ec6850e9ffc24460b9afe11a6b5",
+        "subtramos_pool.parquet": "bff2c775ab40c064b8d5c1dc3db7669867cdf1bd8ba93b8c4b08399923fa6bee"
+      }
+    },
+    "artefactos_saliencia": {
+      "ruta": "paralelo/mlflow/artefactos/etapa8/4ad070436dd742aa8e097d4ffa7a806b",
+      "archivos": 20
+    },
+    "puente_oe1_oe3": {
+      "ff73c84f226f4735862bbd3b60584054": {
+        "nombre": "suavizado-hsmm",
+        "artifact_uri": "/content/mlruns/4/ff73c84f226f4735862bbd3b60584054/artifacts",
+        "perdido": true,
+        "archivos": {
+          "etapa8/suavizado/parametros_hsmm.json": "69fd36b2b416e5fe3f55846ba41754e4c0979cafde7f2caeee7325eab15035a0",
+          "etapa8/suavizado/densidad_contactos.csv": "c87eaefce34687a15e684d931d5cafc7dd71e3a76cfa29fbf0c72e15e67d9c78",
+          "etapa8/suavizado/seleccion_lambda.json": "2916dc3a97bbb3a40193bffbca05d883d639e57b69b28a0f95818fe530635322"
+        }
+      },
+      "ca429bfdd9764c10a8a33720c8daf0af": {
+        "nombre": "cnn_s0_hsmm",
+        "artifact_uri": "/content/mlruns/4/ca429bfdd9764c10a8a33720c8daf0af/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa7/evaluate_pliegue0_cnn_s0.json",
+            "sha256": "b84deb153630d931dc2ba1873309d051857c00d22b751777fa3b41f9e1b5b9f2",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {}
+      },
+      "81b7edc443b6426a89510e44694bd0e5": {
+        "nombre": "cnn_s1_hsmm",
+        "artifact_uri": "/content/mlruns/4/81b7edc443b6426a89510e44694bd0e5/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa7/evaluate_pliegue0_cnn_s1.json",
+            "sha256": "0fb7ce6c31345edb7302e4f36abfa46445ffba20c39e0b1820ab62db04e972de",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {}
+      },
+      "f9564e5a807d4af68e20bfb807103583": {
+        "nombre": "cnn_s2_hsmm",
+        "artifact_uri": "/content/mlruns/4/f9564e5a807d4af68e20bfb807103583/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa7/evaluate_pliegue0_cnn_s2.json",
+            "sha256": "c84fd1f626657085ae6f5cf90759535b6cc1ca4f6e119938aef3a170fce64b29",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {}
+      },
+      "7ddbb099394742159b62e428303e17b4": {
+        "nombre": "bilstm_s0_hsmm",
+        "artifact_uri": "/content/mlruns/4/7ddbb099394742159b62e428303e17b4/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa7/evaluate_pliegue0_bilstm_s0.json",
+            "sha256": "2601db44e36fffb136974ab93b19cd15aae698f475ba5dc8d6b849606e108d0e",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {}
+      },
+      "e8af8541c0c447f5881087ada9d437d0": {
+        "nombre": "bilstm_s1_hsmm",
+        "artifact_uri": "/content/mlruns/4/e8af8541c0c447f5881087ada9d437d0/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa7/evaluate_pliegue0_bilstm_s1.json",
+            "sha256": "a46dc3402cfca632771b5507889db06f075a9bb2df1b5a82d1a810252225636c",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {}
+      },
+      "8b1ea26b2c224dacb88179fbdfd34285": {
+        "nombre": "bilstm_s2_hsmm",
+        "artifact_uri": "/content/mlruns/4/8b1ea26b2c224dacb88179fbdfd34285/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa7/evaluate_pliegue0_bilstm_s2.json",
+            "sha256": "ded77692f7c85722ba398c58cd6fb47b7ce641740b71805d43e9997095ffdacc",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {}
+      },
+      "b184e3c7f4874bb1b4654432da4fbd69": {
+        "nombre": "cnn_r1_s0_hsmm",
+        "artifact_uri": "/content/mlruns/4/b184e3c7f4874bb1b4654432da4fbd69/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa8/suavizado/evaluate_pliegue0_cnn_r1_s0_hsmm.json",
+            "sha256": "7b4249d4460af735e43d9abb1d4b8d41e43b9d20a34ade8be562a803728cdc38",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {
+          "etapa8/suavizado/pred_pliegue0_cnn_r1_s0_hsmm.parquet": "18f95c93940f26670ddeabcd02c8a18b46950f9158091daf1b8f2fe08d7ede41"
+        }
+      },
+      "f6065bae8daf4946a8fee4d51e6cf2ef": {
+        "nombre": "cnn_r1_s1_hsmm",
+        "artifact_uri": "/content/mlruns/4/f6065bae8daf4946a8fee4d51e6cf2ef/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa8/suavizado/evaluate_pliegue0_cnn_r1_s1_hsmm.json",
+            "sha256": "9eb443221b1ca3c52f841aaf464d23b8789f002f3d6ebf67dc8427c84941d42e",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {
+          "etapa8/suavizado/pred_pliegue0_cnn_r1_s1_hsmm.parquet": "bf2be6247ed76cb96cd2599862b9d4edfeb793c9d3745a43ddb61427e0a645ec"
+        }
+      },
+      "282189595a534f14a42570daa6b3f18e": {
+        "nombre": "cnn_r1_s2_hsmm",
+        "artifact_uri": "/content/mlruns/4/282189595a534f14a42570daa6b3f18e/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0.json": {
+            "equivalente": "etapa8/suavizado/evaluate_pliegue0_cnn_r1_s2_hsmm.json",
+            "sha256": "c36c63f6fee453e78507bab412dd4877a16a17af3fe24174cdd6347c92902a51",
+            "metricas_iguales": true
+          }
+        },
+        "archivos": {
+          "etapa8/suavizado/pred_pliegue0_cnn_r1_s2_hsmm.parquet": "cde2ad7f9b594a38d442c7ed81fe0ab40a53f7411a6ae145ddef6e2ce5be6c35"
+        }
+      },
+      "493bedec281040ffa4133b725e96d42f": {
+        "nombre": "seleccion-suavizado",
+        "artifact_uri": "/content/mlruns/4/493bedec281040ffa4133b725e96d42f/artifacts",
+        "perdido": true,
+        "archivos": {
+          "etapa8/suavizado/contrastes_suavizado.json": "f6e9058ba0a76e4973b4d368d804a8e85beeb39d90965148131916f06057241b",
+          "etapa8/suavizado/config_suavizado.json": "b2e64eeda9389b0b7643dd177c94a4fab326240963bdfd287f15184b15287f42"
+        }
+      },
+      "b1577c3cbefe40adb9151f381dcd764a": {
+        "nombre": "calibracion-costo-minimo",
+        "artifact_uri": "/content/mlruns/4/b1577c3cbefe40adb9151f381dcd764a/artifacts",
+        "perdido": true,
+        "archivos": {
+          "etapa8/calibracion/calibracion.json": "3dcd19ae639b1b672bf17825d1318af6166ad98391f371169bcf8ed649b62352",
+          "etapa8/calibracion/diagnostico_temperatura.json": "67c6346557d122a29913d61b499761d8c0781f4342b5cfa08ba37dd305f02748",
+          "etapa8/calibracion/validacion_confianza.json": "dd6688e7384ffc2f289d23bd63d5ef770561160c15d35b4c5313dec6df66539f",
+          "etapa8/calibracion/config_calibracion.json": "3e37aedeff7d03ed2d328af6fa82bdc5893edfe78f57f04146ea4d4d7e03a042",
+          "etapa8/calibracion/etapa8_3_confiabilidad.png": "90f0f412adfa464727dc9fdd25d38849df12d45f52f0c6900436053a38600626",
+          "etapa8/calibracion/etapa8_3_confianza_capas.png": "bb4f7492242dd8d2d3ba23f769a5ffbdcd761bd43f33bfe12361daacafd582f3",
+          "etapa8/calibracion/etapa8_3_columna_25-4-5.png": "c7e14b97263c6c109a4233ace2097bca337306d704d70a6ee666e36ecae87453"
+        }
+      },
+      "059f861301fd4ac9b5f2486d43f681e0": {
+        "nombre": "cnn_s0_cal",
+        "artifact_uri": "/content/mlruns/4/059f861301fd4ac9b5f2486d43f681e0/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_s0_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {
+          "etapa8/calibracion/intervalos_pliegue0_cnn_s0.parquet": "7b86c9a13284c198aa2c85f9b5c74c4e98fb1ffcb098fdab296b550304bf7fac"
+        }
+      },
+      "eafe01ca180a4829a93a3ac630339cf0": {
+        "nombre": "cnn_s1_cal",
+        "artifact_uri": "/content/mlruns/4/eafe01ca180a4829a93a3ac630339cf0/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_s1_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "ecb49ade4ace4021af3406bb31272bba": {
+        "nombre": "cnn_s2_cal",
+        "artifact_uri": "/content/mlruns/4/ecb49ade4ace4021af3406bb31272bba/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_s2_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "ee6da53a83d64b29909b3060d671315c": {
+        "nombre": "bilstm_s0_cal",
+        "artifact_uri": "/content/mlruns/4/ee6da53a83d64b29909b3060d671315c/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/bilstm_s0_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {
+          "etapa8/calibracion/intervalos_pliegue0_bilstm_s0.parquet": "08d182e2819fad2a64f3572a86f4d4c0555c59faa19fd92b8e6413a308539a86"
+        }
+      },
+      "b50db2132abf41d49e30c4d50a2e8b58": {
+        "nombre": "bilstm_s1_cal",
+        "artifact_uri": "/content/mlruns/4/b50db2132abf41d49e30c4d50a2e8b58/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/bilstm_s1_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "01b9fd37a8c14a35bf5d15f84d4781fd": {
+        "nombre": "bilstm_s2_cal",
+        "artifact_uri": "/content/mlruns/4/01b9fd37a8c14a35bf5d15f84d4781fd/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/bilstm_s2_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "0d6ba43ef978499baa1edd8bfb0ad5ad": {
+        "nombre": "cnn_r1_s0_cal",
+        "artifact_uri": "/content/mlruns/4/0d6ba43ef978499baa1edd8bfb0ad5ad/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_r1_s0_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {
+          "etapa8/calibracion/intervalos_pliegue0_cnn_r1_s0.parquet": "7ba0db3f28067aeb76e774c605a6db9eabac8f76a69472ee5d2dc1c12d544155"
+        }
+      },
+      "b034aabbb7c9448c83784d908f08ade5": {
+        "nombre": "cnn_r1_s1_cal",
+        "artifact_uri": "/content/mlruns/4/b034aabbb7c9448c83784d908f08ade5/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_r1_s1_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "b17b87e82b1a478d81e3eb557a48595b": {
+        "nombre": "cnn_r1_s2_cal",
+        "artifact_uri": "/content/mlruns/4/b17b87e82b1a478d81e3eb557a48595b/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_r1_s2_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "478eac2451884cdbb36caf2b1c76ecbd": {
+        "nombre": "cnn_a05_s0_corr_cal",
+        "artifact_uri": "/content/mlruns/4/478eac2451884cdbb36caf2b1c76ecbd/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_a05_s0_corr_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "a46f01fb310847548e0d21af15992353": {
+        "nombre": "cnn_a05_s1_corr_cal",
+        "artifact_uri": "/content/mlruns/4/a46f01fb310847548e0d21af15992353/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_a05_s1_corr_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "f5f03ee4309346eb820913361cfd94d7": {
+        "nombre": "cnn_a05_s2_corr_cal",
+        "artifact_uri": "/content/mlruns/4/f5f03ee4309346eb820913361cfd94d7/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/cnn_a05_s2_corr_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "3bf156a3de9c4bf4a5e08426cf76c51c": {
+        "nombre": "bilstm_a05_s0_corr_cal",
+        "artifact_uri": "/content/mlruns/4/3bf156a3de9c4bf4a5e08426cf76c51c/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/bilstm_a05_s0_corr_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "90af503007514d2bb28223a5a381be85": {
+        "nombre": "bilstm_a05_s1_corr_cal",
+        "artifact_uri": "/content/mlruns/4/90af503007514d2bb28223a5a381be85/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/bilstm_a05_s1_corr_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "d63e7659538b4233bf755bd602642168": {
+        "nombre": "bilstm_a05_s2_corr_cal",
+        "artifact_uri": "/content/mlruns/4/d63e7659538b4233bf755bd602642168/artifacts",
+        "perdido": true,
+        "log_dict": {
+          "evaluate_pliegue0_costo_minimo.json": {
+            "equivalente": "etapa8/calibracion/costo_minimo.json#descriptivo/bilstm_a05_s2_corr_cm",
+            "metricas_iguales": true,
+            "no_recuperable": "confusion y metricas por clase completas (recalculables desde las predicciones con huella)"
+          }
+        },
+        "archivos": {}
+      },
+      "8f8de0fa481e4f3ba591a18c40169875": {
+        "nombre": "designacion-despliegue",
+        "artifact_uri": "/content/mlruns/4/8f8de0fa481e4f3ba591a18c40169875/artifacts",
+        "perdido": true,
+        "archivos": {
+          "etapa8/calibracion/costo_minimo.json": "35d0822973be4b6d64ec857b7b5bec369d2833587517890a1e66ee3473bc3529",
+          "etapa8/calibracion/designacion_despliegue.json": "16ae1ddf8ac2e004234919e180a1b90251a834884a8a30b128d36747fd367bee",
+          "etapa8/calibracion/config_calibracion.json": "3e37aedeff7d03ed2d328af6fa82bdc5893edfe78f57f04146ea4d4d7e03a042"
+        }
+      },
+      "707e5d0ad649433cb4053ba4d13d429e": {
+        "nombre": "analisis-error",
+        "artifact_uri": "/content/mlruns/4/707e5d0ad649433cb4053ba4d13d429e/artifacts",
+        "perdido": true,
+        "archivos": {
+          "etapa8/analisis_error/asociaciones.json": "f671ca4a59e657da0a4cc0695439b8b09f44edfd0e37d300d5b5f2f6e51ef4a2",
+          "etapa8/analisis_error/config_analisis_error.json": "0dfcb4a1587b6a99642fad919c2cbbb24aad08a555f83da46595e31b549bffcb",
+          "etapa8/analisis_error/contactos.csv": "f75c9854da84f4dd5ed96973a9a556f8bbd624ab15f9b7b80f5dc93ff77247ec",
+          "etapa8/analisis_error/descomposicion.csv": "087306b7f729708baa36b50c733abc6a4cdddfbe01eefb9bd60864cb544374f9",
+          "etapa8/analisis_error/estratos.csv": "9b2bb5ca3e4f3c4e76f5ea5724765ae204793e0fbabd0f103a5078b8c9428e5b",
+          "etapa8/analisis_error/etapa8_2_descomposicion.png": "f7b8b903b2306189d598df6d6239866cd5612000b733bcbb871a9b2ba37490a9",
+          "etapa8/analisis_error/etapa8_2_separabilidad.png": "312104d92daedb47bf31fce1ee124227e77f14d54438555805c9a3134b147f1a",
+          "etapa8/analisis_error/etapa8_2_tipologia.png": "bed905548367f207f04d5f8f36d754f3c477378fad35deeacd68a942729906fb",
+          "etapa8/analisis_error/etiqueta.json": "ec879bd91240c728e5e8e7bfedbf85e913d6de30bb43b47b54e1f7132230f35c",
+          "etapa8/analisis_error/grupos.csv": "87051377815b419d5a78b4cc29575dc4f5ae1e3bb14e0a2ab5fbfc36920f95d4",
+          "etapa8/analisis_error/perfiles_pliegues1-4.csv": "2cdc8e0383b4c169c948fc8d06e5c11021ad84c3b262c1aee74e72a9528d072a",
+          "etapa8/analisis_error/pozos.parquet": "73923a7dfcd64270ede551c08102ad0d2c7a45a81f9d8c6cbf00683e6b927e34",
+          "etapa8/analisis_error/separabilidad_pliegues1-4.csv": "90d38bc61cf484af907e76a211205153d57a234fe2e0e5a77c9f1367404dc9aa",
+          "etapa8/analisis_error/tipologia.csv": "c610a9e9ee35f25284cd895373ddd60939e2d184251694deb62226fef98ff345",
+          "etapa8/analisis_error/tipologia_cruces.csv": "6ba81f184a0618204d4fc1cea81b1b878618d27a50cf3e2d4323e05efd65bcde"
+        }
+      }
+    },
+    "limite": "la interfaz de MLflow no muestra los artefactos de las 29 corridas de OE1-OE3; fuente de verdad: productos en Drive con huella"
+  },
+  "reuso_pliegue0": {
+    "decisiones_cierre": 0,
+    "afirmaciones_cierre": 0,
+    "afirmaciones_acumuladas": 29,
+    "decisiones_oe2": 0,
+    "decisiones_oe4": 0
+  },
+  "notebook": {
+    "sha256": "e8f2dbd97e9622d8188674eec1c87d905536af4ad77e0be06406e3cb57fcb0ed",
+    "resumen_363_celdas": "069c9f91b6ca944d7152fe162d5bc20ab28cd6acbb0fa3d9aaaaa39c2609f2c7",
+    "celdas": 366
+  }
+}

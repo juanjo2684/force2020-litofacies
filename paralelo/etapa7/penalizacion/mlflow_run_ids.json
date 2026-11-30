@@ -1,0 +1,10 @@
+{
+ "cnn-dilatada-penalizacion": "a1389a3c77334077bc4fbe80376323cb",
+ "cnn_pen_s0": "6137aee0aa7145088596cb0b71c265a3",
+ "cnn_pen_s1": "778c55155d8a4893a9562d02c87a915f",
+ "cnn_pen_s2": "0bfdac177d2547c991879d8097938b93",
+ "bilstm-penalizacion": "e57e3a94bd1d40fe914332bfb059c639",
+ "bilstm_pen_s0": "ddbc21a330c343f080bafabd135ac3ce",
+ "bilstm_pen_s1": "dea18a1fb12e4abb9afd4f302aaeffe3",
+ "bilstm_pen_s2": "88fd01e30762472da134f15cbbd55386"
+}

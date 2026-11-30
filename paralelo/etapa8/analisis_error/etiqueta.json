@@ -1,0 +1,62 @@
+{
+ "regla": "exceso = A[y, yhat] - sum_i p_i A[i, yhat] (cnn_s0); techo = exceso del estrato - exceso esperado con la tasa de las filas de confianza 1 de la misma celda roca real x espesor (sin filas de confianza 1 en la celda: solo espesor)",
+ "exceso_total": 0.043832088042745534,
+ "por_confianza": {
+  "1": {
+   "exceso": 0.0038464598,
+   "techo_etiqueta": -0.0,
+   "techo_ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "2": {
+   "exceso": 0.0229708216,
+   "techo_etiqueta": 0.0111936549,
+   "techo_ic95": [
+    -0.0146,
+    0.0247
+   ]
+  },
+  "3": {
+   "exceso": 0.0129740625,
+   "techo_etiqueta": 0.0072380855,
+   "techo_ic95": [
+    0.0012,
+    0.0165
+   ]
+  },
+  "vacia": {
+   "exceso": 0.0040407441,
+   "techo_etiqueta": 0.0038430594,
+   "techo_ic95": [
+    -0.0254,
+    0.0368
+   ]
+  },
+  "2+3": {
+   "exceso": 0.0359448841,
+   "techo_etiqueta": 0.0184317404,
+   "techo_ic95": [
+    -0.0064,
+    0.0331
+   ]
+  }
+ },
+ "confianza_vacia": {
+  "pliegue0": {
+   "pozos": 20,
+   "todo_vacio": 2,
+   "parcial": 7,
+   "sin_vacio": 11,
+   "filas_vacias_%": 12.49
+  },
+  "pliegues1_4": {
+   "pozos": 76,
+   "todo_vacio": 6,
+   "parcial": 49,
+   "sin_vacio": 21,
+   "filas_vacias_%": 9.45
+  }
+ }
+}

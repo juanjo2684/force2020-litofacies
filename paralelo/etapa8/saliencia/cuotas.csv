@@ -1,0 +1,491 @@
+tabla,curva,columna,valor
+global,GR,media,0.24501092731952667
+global,RHOB,media,0.1501208245754242
+global,NPHI,media,0.07060082256793976
+global,DTC,media,0.1562139093875885
+global,DRHO,media,0.063826784491539
+global,RSHA_log10,media,0.016768325120210648
+global,RMED_log10,media,0.07874549180269241
+global,RDEP_log10,media,0.10265062749385834
+global,RMIC_log10,media,0.018646813929080963
+global,RXO_log10,media,0.018509266898036003
+global,PEF_log10,media,0.03928203880786896
+global,SP_scaled,media,0.02105397917330265
+global,SGR_scaled,media,0.0
+global,DTS_scaled,media,0.01857023313641548
+global,GR,ic_lo,0.20951821913942695
+global,RHOB,ic_lo,0.12870041051879527
+global,NPHI,ic_lo,0.057142582086380574
+global,DTC,ic_lo,0.13131460024043917
+global,DRHO,ic_lo,0.0481140954908915
+global,RSHA_log10,ic_lo,0.009301670119166374
+global,RMED_log10,ic_lo,0.06308576578041539
+global,RDEP_log10,ic_lo,0.07815089162439108
+global,RMIC_log10,ic_lo,0.006383417546749115
+global,RXO_log10,ic_lo,0.007607119621243328
+global,PEF_log10,ic_lo,0.027815194185241133
+global,SP_scaled,ic_lo,0.010785226360894741
+global,SGR_scaled,ic_lo,0.0
+global,DTS_scaled,ic_lo,0.0072458647191524506
+global,GR,ic_hi,0.27943118061870337
+global,RHOB,ic_hi,0.17220751130953432
+global,NPHI,ic_hi,0.08435759098967537
+global,DTC,ic_hi,0.18224634269252418
+global,DRHO,ic_hi,0.08266106189927083
+global,RSHA_log10,ic_hi,0.024681473830714815
+global,RMED_log10,ic_hi,0.0985988496406935
+global,RDEP_log10,ic_hi,0.12969910779967903
+global,RMIC_log10,ic_hi,0.03322944166604429
+global,RXO_log10,ic_hi,0.03052706854417918
+global,PEF_log10,ic_hi,0.051620536518748844
+global,SP_scaled,ic_hi,0.03252073816605843
+global,SGR_scaled,ic_hi,0.0
+global,DTS_scaled,ic_hi,0.03266265904530883
+global,GR,con_signo,0.27380499243736267
+global,RHOB,con_signo,-0.06461776793003082
+global,NPHI,con_signo,0.18524783849716187
+global,DTC,con_signo,0.23807764053344727
+global,DRHO,con_signo,0.029234925284981728
+global,RSHA_log10,con_signo,0.009686044417321682
+global,RMED_log10,con_signo,0.09402112662792206
+global,RDEP_log10,con_signo,0.13781942427158356
+global,RMIC_log10,con_signo,0.04100102186203003
+global,RXO_log10,con_signo,0.008784106001257896
+global,PEF_log10,con_signo,0.01768551394343376
+global,SP_scaled,con_signo,0.024710750207304955
+global,SGR_scaled,con_signo,0.0
+global,DTS_scaled,con_signo,0.01965300180017948
+global,GR,cuota si presente,0.24511215090751648
+global,RHOB,cuota si presente,0.1588115394115448
+global,NPHI,cuota si presente,0.08881638944149017
+global,DTC,cuota si presente,0.15918220579624176
+global,DRHO,cuota si presente,0.07412125915288925
+global,RSHA_log10,cuota si presente,0.035130273550748825
+global,RMED_log10,cuota si presente,0.0790899246931076
+global,RDEP_log10,cuota si presente,0.10301823914051056
+global,RMIC_log10,cuota si presente,0.06518696248531342
+global,RXO_log10,cuota si presente,0.08026289939880371
+global,PEF_log10,cuota si presente,0.04794618487358093
+global,SP_scaled,cuota si presente,0.04289795085787773
+global,SGR_scaled,cuota si presente,
+global,DTS_scaled,cuota si presente,0.0564148835837841
+global,GR,pozos con curva,20.0
+global,RHOB,pozos con curva,20.0
+global,NPHI,pozos con curva,20.0
+global,DTC,pozos con curva,20.0
+global,DRHO,pozos con curva,19.0
+global,RSHA_log10,pozos con curva,13.0
+global,RMED_log10,pozos con curva,20.0
+global,RDEP_log10,pozos con curva,20.0
+global,RMIC_log10,pozos con curva,7.0
+global,RXO_log10,pozos con curva,8.0
+global,PEF_log10,pozos con curva,19.0
+global,SP_scaled,pozos con curva,10.0
+global,SGR_scaled,pozos con curva,0.0
+global,DTS_scaled,pozos con curva,7.0
+cuota_vs_aleatoria,GR,cuota original,0.24501092731952667
+cuota_vs_aleatoria,RHOB,cuota original,0.1501208245754242
+cuota_vs_aleatoria,NPHI,cuota original,0.07060082256793976
+cuota_vs_aleatoria,DTC,cuota original,0.1562139093875885
+cuota_vs_aleatoria,DRHO,cuota original,0.063826784491539
+cuota_vs_aleatoria,RSHA_log10,cuota original,0.016768325120210648
+cuota_vs_aleatoria,RMED_log10,cuota original,0.07874549180269241
+cuota_vs_aleatoria,RDEP_log10,cuota original,0.10265062749385834
+cuota_vs_aleatoria,RMIC_log10,cuota original,0.018646813929080963
+cuota_vs_aleatoria,RXO_log10,cuota original,0.018509266898036003
+cuota_vs_aleatoria,PEF_log10,cuota original,0.03928203880786896
+cuota_vs_aleatoria,SP_scaled,cuota original,0.02105397917330265
+cuota_vs_aleatoria,SGR_scaled,cuota original,0.0
+cuota_vs_aleatoria,DTS_scaled,cuota original,0.01857023313641548
+cuota_vs_aleatoria,GR,cuota aleatoria,0.10380544513463974
+cuota_vs_aleatoria,RHOB,cuota aleatoria,0.0735107809305191
+cuota_vs_aleatoria,NPHI,cuota aleatoria,0.08919195830821991
+cuota_vs_aleatoria,DTC,cuota aleatoria,0.0619991198182106
+cuota_vs_aleatoria,DRHO,cuota aleatoria,0.12597361207008362
+cuota_vs_aleatoria,RSHA_log10,cuota aleatoria,0.056161217391490936
+cuota_vs_aleatoria,RMED_log10,cuota aleatoria,0.10942927747964859
+cuota_vs_aleatoria,RDEP_log10,cuota aleatoria,0.11781170219182968
+cuota_vs_aleatoria,RMIC_log10,cuota aleatoria,0.033389411866664886
+cuota_vs_aleatoria,RXO_log10,cuota aleatoria,0.02445095032453537
+cuota_vs_aleatoria,PEF_log10,cuota aleatoria,0.08982443064451218
+cuota_vs_aleatoria,SP_scaled,cuota aleatoria,0.07427709549665451
+cuota_vs_aleatoria,SGR_scaled,cuota aleatoria,0.0
+cuota_vs_aleatoria,DTS_scaled,cuota aleatoria,0.04017498344182968
+cuota_vs_aleatoria,GR,exceso,0.14120548963546753
+cuota_vs_aleatoria,RHOB,exceso,0.07661004364490509
+cuota_vs_aleatoria,NPHI,exceso,-0.01859113574028015
+cuota_vs_aleatoria,DTC,exceso,0.0942147895693779
+cuota_vs_aleatoria,DRHO,exceso,-0.06214682757854462
+cuota_vs_aleatoria,RSHA_log10,exceso,-0.03939289227128029
+cuota_vs_aleatoria,RMED_log10,exceso,-0.030683785676956177
+cuota_vs_aleatoria,RDEP_log10,exceso,-0.015161074697971344
+cuota_vs_aleatoria,RMIC_log10,exceso,-0.014742597937583923
+cuota_vs_aleatoria,RXO_log10,exceso,-0.005941683426499367
+cuota_vs_aleatoria,PEF_log10,exceso,-0.05054239183664322
+cuota_vs_aleatoria,SP_scaled,exceso,-0.05322311818599701
+cuota_vs_aleatoria,SGR_scaled,exceso,0.0
+cuota_vs_aleatoria,DTS_scaled,exceso,-0.0216047503054142
+cuota_vs_aleatoria,GR,signo original,0.27380499243736267
+cuota_vs_aleatoria,RHOB,signo original,-0.06461776793003082
+cuota_vs_aleatoria,NPHI,signo original,0.18524783849716187
+cuota_vs_aleatoria,DTC,signo original,0.23807764053344727
+cuota_vs_aleatoria,DRHO,signo original,0.029234925284981728
+cuota_vs_aleatoria,RSHA_log10,signo original,0.009686044417321682
+cuota_vs_aleatoria,RMED_log10,signo original,0.09402112662792206
+cuota_vs_aleatoria,RDEP_log10,signo original,0.13781942427158356
+cuota_vs_aleatoria,RMIC_log10,signo original,0.04100102186203003
+cuota_vs_aleatoria,RXO_log10,signo original,0.008784106001257896
+cuota_vs_aleatoria,PEF_log10,signo original,0.01768551394343376
+cuota_vs_aleatoria,SP_scaled,signo original,0.024710750207304955
+cuota_vs_aleatoria,SGR_scaled,signo original,0.0
+cuota_vs_aleatoria,DTS_scaled,signo original,0.01965300180017948
+cuota_vs_aleatoria,GR,signo aleatoria,-0.024434495717287064
+cuota_vs_aleatoria,RHOB,signo aleatoria,-0.004934936296194792
+cuota_vs_aleatoria,NPHI,signo aleatoria,0.04799148812890053
+cuota_vs_aleatoria,DTC,signo aleatoria,-0.0074783749878406525
+cuota_vs_aleatoria,DRHO,signo aleatoria,-0.08309292793273926
+cuota_vs_aleatoria,RSHA_log10,signo aleatoria,-0.017115002498030663
+cuota_vs_aleatoria,RMED_log10,signo aleatoria,-0.04911097511649132
+cuota_vs_aleatoria,RDEP_log10,signo aleatoria,-0.016367608681321144
+cuota_vs_aleatoria,RMIC_log10,signo aleatoria,0.008358815684914589
+cuota_vs_aleatoria,RXO_log10,signo aleatoria,0.006515601184219122
+cuota_vs_aleatoria,PEF_log10,signo aleatoria,-0.015415373258292675
+cuota_vs_aleatoria,SP_scaled,signo aleatoria,-0.012769441120326519
+cuota_vs_aleatoria,SGR_scaled,signo aleatoria,0.0
+cuota_vs_aleatoria,DTS_scaled,signo aleatoria,-0.010052261874079704
+por_clase,GR,Shale (20p/2766f),0.2618413269519806
+por_clase,RHOB,Shale (20p/2766f),0.15166470408439636
+por_clase,NPHI,Shale (20p/2766f),0.060956716537475586
+por_clase,DTC,Shale (20p/2766f),0.1750100702047348
+por_clase,DRHO,Shale (20p/2766f),0.06945779174566269
+por_clase,RSHA_log10,Shale (20p/2766f),0.015966888517141342
+por_clase,RMED_log10,Shale (20p/2766f),0.06752725690603256
+por_clase,RDEP_log10,Shale (20p/2766f),0.09598218649625778
+por_clase,RMIC_log10,Shale (20p/2766f),0.011220029555261135
+por_clase,RXO_log10,Shale (20p/2766f),0.020584043115377426
+por_clase,PEF_log10,Shale (20p/2766f),0.031584642827510834
+por_clase,SP_scaled,Shale (20p/2766f),0.019150707870721817
+por_clase,SGR_scaled,Shale (20p/2766f),0.0
+por_clase,DTS_scaled,Shale (20p/2766f),0.019053664058446884
+por_clase,GR,Sandstone (19p/492f),0.18808358907699585
+por_clase,RHOB,Sandstone (19p/492f),0.17077334225177765
+por_clase,NPHI,Sandstone (19p/492f),0.12379235029220581
+por_clase,DTC,Sandstone (19p/492f),0.07663016021251678
+por_clase,DRHO,Sandstone (19p/492f),0.03297922760248184
+por_clase,RSHA_log10,Sandstone (19p/492f),0.022530537098646164
+por_clase,RMED_log10,Sandstone (19p/492f),0.12262449413537979
+por_clase,RDEP_log10,Sandstone (19p/492f),0.08696546405553818
+por_clase,RMIC_log10,Sandstone (19p/492f),0.05524930730462074
+por_clase,RXO_log10,Sandstone (19p/492f),0.015127644874155521
+por_clase,PEF_log10,Sandstone (19p/492f),0.061945293098688126
+por_clase,SP_scaled,Sandstone (19p/492f),0.036243513226509094
+por_clase,SGR_scaled,Sandstone (19p/492f),0.0
+por_clase,DTS_scaled,Sandstone (19p/492f),0.007055126596242189
+por_clase,GR,Sandstone/Shale (15p/514f),0.15653981268405914
+por_clase,RHOB,Sandstone/Shale (15p/514f),0.1383960247039795
+por_clase,NPHI,Sandstone/Shale (15p/514f),0.06694189459085464
+por_clase,DTC,Sandstone/Shale (15p/514f),0.12883393466472626
+por_clase,DRHO,Sandstone/Shale (15p/514f),0.08414816856384277
+por_clase,RSHA_log10,Sandstone/Shale (15p/514f),0.023365678265690804
+por_clase,RMED_log10,Sandstone/Shale (15p/514f),0.11255812644958496
+por_clase,RDEP_log10,Sandstone/Shale (15p/514f),0.16111640632152557
+por_clase,RMIC_log10,Sandstone/Shale (15p/514f),0.013851728290319443
+por_clase,RXO_log10,Sandstone/Shale (15p/514f),0.020753979682922363
+por_clase,PEF_log10,Sandstone/Shale (15p/514f),0.05549345165491104
+por_clase,SP_scaled,Sandstone/Shale (15p/514f),0.02297232113778591
+por_clase,SGR_scaled,Sandstone/Shale (15p/514f),0.0
+por_clase,DTS_scaled,Sandstone/Shale (15p/514f),0.015028471127152443
+por_clase,GR,Limestone (7p/135f),0.3264862596988678
+por_clase,RHOB,Limestone (7p/135f),0.11991064995527267
+por_clase,NPHI,Limestone (7p/135f),0.13588406145572662
+por_clase,DTC,Limestone (7p/135f),0.18395423889160156
+por_clase,DRHO,Limestone (7p/135f),0.025363972410559654
+por_clase,RSHA_log10,Limestone (7p/135f),0.017151176929473877
+por_clase,RMED_log10,Limestone (7p/135f),0.04499455541372299
+por_clase,RDEP_log10,Limestone (7p/135f),0.06755827367305756
+por_clase,RMIC_log10,Limestone (7p/135f),0.02442769519984722
+por_clase,RXO_log10,Limestone (7p/135f),0.008971876464784145
+por_clase,PEF_log10,Limestone (7p/135f),0.015551543794572353
+por_clase,SP_scaled,Limestone (7p/135f),0.01924949511885643
+por_clase,SGR_scaled,Limestone (7p/135f),0.0
+por_clase,DTS_scaled,Limestone (7p/135f),0.010496222414076328
+por_clase,GR,Marl (4p/41f),0.18684960901737213
+por_clase,RHOB,Marl (4p/41f),0.15085381269454956
+por_clase,NPHI,Marl (4p/41f),0.1873796433210373
+por_clase,DTC,Marl (4p/41f),0.1238253191113472
+por_clase,DRHO,Marl (4p/41f),0.01726478338241577
+por_clase,RSHA_log10,Marl (4p/41f),0.006123669911175966
+por_clase,RMED_log10,Marl (4p/41f),0.07361042499542236
+por_clase,RDEP_log10,Marl (4p/41f),0.09782187640666962
+por_clase,RMIC_log10,Marl (4p/41f),0.022803273051977158
+por_clase,RXO_log10,Marl (4p/41f),0.04066038876771927
+por_clase,PEF_log10,Marl (4p/41f),0.007090331055223942
+por_clase,SP_scaled,Marl (4p/41f),0.04009754955768585
+por_clase,SGR_scaled,Marl (4p/41f),0.0
+por_clase,DTS_scaled,Marl (4p/41f),0.045619312673807144
+por_estrato,GR,borde (16p/388f),0.2801009714603424
+por_estrato,RHOB,borde (16p/388f),0.15482038259506226
+por_estrato,NPHI,borde (16p/388f),0.07878508418798447
+por_estrato,DTC,borde (16p/388f),0.12850891053676605
+por_estrato,DRHO,borde (16p/388f),0.06232710927724838
+por_estrato,RSHA_log10,borde (16p/388f),0.017993800342082977
+por_estrato,RMED_log10,borde (16p/388f),0.07417590916156769
+por_estrato,RDEP_log10,borde (16p/388f),0.09623247385025024
+por_estrato,RMIC_log10,borde (16p/388f),0.012821488082408905
+por_estrato,RXO_log10,borde (16p/388f),0.01134356576949358
+por_estrato,PEF_log10,borde (16p/388f),0.03411990404129028
+por_estrato,SP_scaled,borde (16p/388f),0.02241729199886322
+por_estrato,SGR_scaled,borde (16p/388f),0.0
+por_estrato,DTS_scaled,borde (16p/388f),0.02635311335325241
+por_estrato,GR,interior (20p/3590f),0.243667334318161
+por_estrato,RHOB,interior (20p/3590f),0.15160688757896423
+por_estrato,NPHI,interior (20p/3590f),0.06924553960561752
+por_estrato,DTC,interior (20p/3590f),0.15724192559719086
+por_estrato,DRHO,interior (20p/3590f),0.06363403052091599
+por_estrato,RSHA_log10,interior (20p/3590f),0.01676136814057827
+por_estrato,RMED_log10,interior (20p/3590f),0.07906431704759598
+por_estrato,RDEP_log10,interior (20p/3590f),0.10184524208307266
+por_estrato,RMIC_log10,interior (20p/3590f),0.019307900220155716
+por_estrato,RXO_log10,interior (20p/3590f),0.01861344836652279
+por_estrato,PEF_log10,interior (20p/3590f),0.04032783955335617
+por_estrato,SP_scaled,interior (20p/3590f),0.02047976292669773
+por_estrato,SGR_scaled,interior (20p/3590f),0.0
+por_estrato,DTS_scaled,interior (20p/3590f),0.018204376101493835
+por_contacto,GR,lejos>8 (20p/3101f),0.25609299540519714
+por_contacto,RHOB,lejos>8 (20p/3101f),0.15380235016345978
+por_contacto,NPHI,lejos>8 (20p/3101f),0.06732761859893799
+por_contacto,DTC,lejos>8 (20p/3101f),0.1610150933265686
+por_contacto,DRHO,lejos>8 (20p/3101f),0.06390225142240524
+por_contacto,RSHA_log10,lejos>8 (20p/3101f),0.01533034909516573
+por_contacto,RMED_log10,lejos>8 (20p/3101f),0.07250674068927765
+por_contacto,RDEP_log10,lejos>8 (20p/3101f),0.0976925790309906
+por_contacto,RMIC_log10,lejos>8 (20p/3101f),0.017441146075725555
+por_contacto,RXO_log10,lejos>8 (20p/3101f),0.018044400960206985
+por_contacto,PEF_log10,lejos>8 (20p/3101f),0.036153461784124374
+por_contacto,SP_scaled,lejos>8 (20p/3101f),0.01993517018854618
+por_contacto,SGR_scaled,lejos>8 (20p/3101f),0.0
+por_contacto,DTS_scaled,lejos>8 (20p/3101f),0.020755868405103683
+por_contacto,GR,cerca<=8 (20p/899f),0.20490160584449768
+por_contacto,RHOB,cerca<=8 (20p/899f),0.14232052862644196
+por_contacto,NPHI,cerca<=8 (20p/899f),0.09208616614341736
+por_contacto,DTC,cerca<=8 (20p/899f),0.12498128414154053
+por_contacto,DRHO,cerca<=8 (20p/899f),0.05998881533741951
+por_contacto,RSHA_log10,cerca<=8 (20p/899f),0.022031698375940323
+por_contacto,RMED_log10,cerca<=8 (20p/899f),0.09954164922237396
+por_contacto,RDEP_log10,cerca<=8 (20p/899f),0.1122879758477211
+por_contacto,RMIC_log10,cerca<=8 (20p/899f),0.023770850151777267
+por_contacto,RXO_log10,cerca<=8 (20p/899f),0.0205082930624485
+por_contacto,PEF_log10,cerca<=8 (20p/899f),0.054370831698179245
+por_contacto,SP_scaled,cerca<=8 (20p/899f),0.02676524594426155
+por_contacto,SGR_scaled,cerca<=8 (20p/899f),0.0
+por_contacto,DTS_scaled,cerca<=8 (20p/899f),0.016445063054561615
+por_nivel,GR,media (19p/926f),0.22731339931488037
+por_nivel,RHOB,media (19p/926f),0.1616966277360916
+por_nivel,NPHI,media (19p/926f),0.08892200142145157
+por_nivel,DTC,media (19p/926f),0.1433684229850769
+por_nivel,DRHO,media (19p/926f),0.05680341646075249
+por_nivel,RSHA_log10,media (19p/926f),0.01936980150640011
+por_nivel,RMED_log10,media (19p/926f),0.08976142108440399
+por_nivel,RDEP_log10,media (19p/926f),0.08947595208883286
+por_nivel,RMIC_log10,media (19p/926f),0.021888749673962593
+por_nivel,RXO_log10,media (19p/926f),0.01558765023946762
+por_nivel,PEF_log10,media (19p/926f),0.04990926384925842
+por_nivel,SP_scaled,media (19p/926f),0.02035062573850155
+por_nivel,SGR_scaled,media (19p/926f),0.0
+por_nivel,DTS_scaled,media (19p/926f),0.015552707016468048
+por_nivel,GR,alta (20p/2088f),0.2750259041786194
+por_nivel,RHOB,alta (20p/2088f),0.14865991473197937
+por_nivel,NPHI,alta (20p/2088f),0.06295432150363922
+por_nivel,DTC,alta (20p/2088f),0.16138459742069244
+por_nivel,DRHO,alta (20p/2088f),0.06652091443538666
+por_nivel,RSHA_log10,alta (20p/2088f),0.015080615878105164
+por_nivel,RMED_log10,alta (20p/2088f),0.06280287355184555
+por_nivel,RDEP_log10,alta (20p/2088f),0.09074582904577255
+por_nivel,RMIC_log10,alta (20p/2088f),0.017201635986566544
+por_nivel,RXO_log10,alta (20p/2088f),0.02249395288527012
+por_nivel,PEF_log10,alta (20p/2088f),0.034178055822849274
+por_nivel,SP_scaled,alta (20p/2088f),0.022979509085416794
+por_nivel,SGR_scaled,alta (20p/2088f),0.0
+por_nivel,DTS_scaled,alta (20p/2088f),0.019971895962953568
+por_nivel,GR,baja (20p/984f),0.1895059049129486
+por_nivel,RHOB,baja (20p/984f),0.15235036611557007
+por_nivel,NPHI,baja (20p/984f),0.09649479389190674
+por_nivel,DTC,baja (20p/984f),0.12402429431676865
+por_nivel,DRHO,baja (20p/984f),0.054941147565841675
+por_nivel,RSHA_log10,baja (20p/984f),0.020207786932587624
+por_nivel,RMED_log10,baja (20p/984f),0.10194282233715057
+por_nivel,RDEP_log10,baja (20p/984f),0.11951178312301636
+por_nivel,RMIC_log10,baja (20p/984f),0.02324574813246727
+por_nivel,RXO_log10,baja (20p/984f),0.01755879819393158
+por_nivel,PEF_log10,baja (20p/984f),0.059304963797330856
+por_nivel,SP_scaled,baja (20p/984f),0.022683944553136826
+por_nivel,SGR_scaled,baja (20p/984f),0.0
+por_nivel,DTS_scaled,baja (20p/984f),0.01822766661643982
+por_PEF,GR,con_PEF (19p/3112f),0.23884236812591553
+por_PEF,RHOB,con_PEF (19p/3112f),0.1503087431192398
+por_PEF,NPHI,con_PEF (19p/3112f),0.07490061223506927
+por_PEF,DTC,con_PEF (19p/3112f),0.14551667869091034
+por_PEF,DRHO,con_PEF (19p/3112f),0.07147224992513657
+por_PEF,RSHA_log10,con_PEF (19p/3112f),0.013179419562220573
+por_PEF,RMED_log10,con_PEF (19p/3112f),0.08305574953556061
+por_PEF,RDEP_log10,con_PEF (19p/3112f),0.10225089639425278
+por_PEF,RMIC_log10,con_PEF (19p/3112f),0.017467694357037544
+por_PEF,RXO_log10,con_PEF (19p/3112f),0.014895054511725903
+por_PEF,PEF_log10,con_PEF (19p/3112f),0.04794618487358093
+por_PEF,SP_scaled,con_PEF (19p/3112f),0.02050100825726986
+por_PEF,SGR_scaled,con_PEF (19p/3112f),0.0
+por_PEF,DTS_scaled,con_PEF (19p/3112f),0.019663361832499504
+por_PEF,GR,sin_PEF (10p/876f),0.32395339012145996
+por_PEF,RHOB,sin_PEF (10p/876f),0.1149866133928299
+por_PEF,NPHI,sin_PEF (10p/876f),0.037091370671987534
+por_PEF,DTC,sin_PEF (10p/876f),0.16010163724422455
+por_PEF,DRHO,sin_PEF (10p/876f),0.06936611235141754
+por_PEF,RSHA_log10,sin_PEF (10p/876f),0.020185237750411034
+por_PEF,RMED_log10,sin_PEF (10p/876f),0.06276081502437592
+por_PEF,RDEP_log10,sin_PEF (10p/876f),0.12130390107631683
+por_PEF,RMIC_log10,sin_PEF (10p/876f),0.01718870922923088
+por_PEF,RXO_log10,sin_PEF (10p/876f),0.033656828105449677
+por_PEF,PEF_log10,sin_PEF (10p/876f),0.00457636546343565
+por_PEF,SP_scaled,sin_PEF (10p/876f),0.031204232946038246
+por_PEF,SGR_scaled,sin_PEF (10p/876f),0.0
+por_PEF,DTS_scaled,sin_PEF (10p/876f),0.003624744014814496
+por_PEF_sin_PEF,GR,con_PEF (19p/3112f),0.24995575845241547
+por_PEF_sin_PEF,RHOB,con_PEF (19p/3112f),0.1581319123506546
+por_PEF_sin_PEF,NPHI,con_PEF (19p/3112f),0.07869593799114227
+por_PEF_sin_PEF,DTC,con_PEF (19p/3112f),0.1534232795238495
+por_PEF_sin_PEF,DRHO,con_PEF (19p/3112f),0.07538294047117233
+por_PEF_sin_PEF,RSHA_log10,con_PEF (19p/3112f),0.01370702963322401
+por_PEF_sin_PEF,RMED_log10,con_PEF (19p/3112f),0.08737751096487045
+por_PEF_sin_PEF,RDEP_log10,con_PEF (19p/3112f),0.10707741975784302
+por_PEF_sin_PEF,RMIC_log10,con_PEF (19p/3112f),0.01838476024568081
+por_PEF_sin_PEF,RXO_log10,con_PEF (19p/3112f),0.015584585256874561
+por_PEF_sin_PEF,PEF_log10,con_PEF (19p/3112f),0.0
+por_PEF_sin_PEF,SP_scaled,con_PEF (19p/3112f),0.021578172221779823
+por_PEF_sin_PEF,SGR_scaled,con_PEF (19p/3112f),0.0
+por_PEF_sin_PEF,DTS_scaled,con_PEF (19p/3112f),0.020700665190815926
+por_PEF_sin_PEF,GR,sin_PEF (10p/876f),0.3261280655860901
+por_PEF_sin_PEF,RHOB,sin_PEF (10p/876f),0.11521706730127335
+por_PEF_sin_PEF,NPHI,sin_PEF (10p/876f),0.037163931876420975
+por_PEF_sin_PEF,DTC,sin_PEF (10p/876f),0.1605617254972458
+por_PEF_sin_PEF,DRHO,sin_PEF (10p/876f),0.06979537010192871
+por_PEF_sin_PEF,RSHA_log10,sin_PEF (10p/876f),0.020189661532640457
+por_PEF_sin_PEF,RMED_log10,sin_PEF (10p/876f),0.0630200207233429
+por_PEF_sin_PEF,RDEP_log10,sin_PEF (10p/876f),0.12210725247859955
+por_PEF_sin_PEF,RMIC_log10,sin_PEF (10p/876f),0.017201777547597885
+por_PEF_sin_PEF,RXO_log10,sin_PEF (10p/876f),0.033668048679828644
+por_PEF_sin_PEF,PEF_log10,sin_PEF (10p/876f),0.0
+por_PEF_sin_PEF,SP_scaled,sin_PEF (10p/876f),0.03127902001142502
+por_PEF_sin_PEF,SGR_scaled,sin_PEF (10p/876f),0.0
+por_PEF_sin_PEF,DTS_scaled,sin_PEF (10p/876f),0.003668028162792325
+perfil_por_curva,GR,fuera de 8,0.3479354977607727
+perfil_por_curva,RHOB,fuera de 8,0.5256516337394714
+perfil_por_curva,NPHI,fuera de 8,0.44275686144828796
+perfil_por_curva,DTC,fuera de 8,0.39934659004211426
+perfil_por_curva,DRHO,fuera de 8,0.48476487398147583
+perfil_por_curva,RSHA_log10,fuera de 8,0.46202149987220764
+perfil_por_curva,RMED_log10,fuera de 8,0.5693101286888123
+perfil_por_curva,RDEP_log10,fuera de 8,0.45006683468818665
+perfil_por_curva,RMIC_log10,fuera de 8,0.5338014364242554
+perfil_por_curva,RXO_log10,fuera de 8,0.4141260087490082
+perfil_por_curva,PEF_log10,fuera de 8,0.5563265085220337
+perfil_por_curva,SP_scaled,fuera de 8,0.5257488489151001
+perfil_por_curva,SGR_scaled,fuera de 8,
+perfil_por_curva,DTS_scaled,fuera de 8,0.5918920040130615
+perfil_por_curva,GR,masa,0.24114210903644562
+perfil_por_curva,RHOB,masa,0.12760795652866364
+perfil_por_curva,NPHI,masa,0.07727440446615219
+perfil_por_curva,DTC,masa,0.12668366730213165
+perfil_por_curva,DRHO,masa,0.0573703870177269
+perfil_por_curva,RSHA_log10,masa,0.02397284097969532
+perfil_por_curva,RMED_log10,masa,0.09409207105636597
+perfil_por_curva,RDEP_log10,masa,0.09691129624843597
+perfil_por_curva,RMIC_log10,masa,0.03142625838518143
+perfil_por_curva,RXO_log10,masa,0.019065769389271736
+perfil_por_curva,PEF_log10,masa,0.055443231016397476
+perfil_por_curva,SP_scaled,masa,0.03252405300736427
+perfil_por_curva,SGR_scaled,masa,0.0
+perfil_por_curva,DTS_scaled,masa,0.016485948115587234
+exceso_ic95,GR,media,0.14120547473430634
+exceso_ic95,RHOB,media,0.0766100287437439
+exceso_ic95,NPHI,media,-0.018591128289699554
+exceso_ic95,DTC,media,0.0942147895693779
+exceso_ic95,DRHO,media,-0.06214684993028641
+exceso_ic95,RSHA_log10,media,-0.03939289599657059
+exceso_ic95,RMED_log10,media,-0.030683791264891624
+exceso_ic95,RDEP_log10,media,-0.015161070041358471
+exceso_ic95,RMIC_log10,media,-0.014742602594196796
+exceso_ic95,RXO_log10,media,-0.005941684357821941
+exceso_ic95,PEF_log10,media,-0.05054239183664322
+exceso_ic95,SP_scaled,media,-0.05322312191128731
+exceso_ic95,SGR_scaled,media,0.0
+exceso_ic95,DTS_scaled,media,-0.0216047503054142
+exceso_ic95,GR,lo,0.11518858920782805
+exceso_ic95,RHOB,lo,0.058544572927057746
+exceso_ic95,NPHI,lo,-0.033104767908807835
+exceso_ic95,DTC,lo,0.07206581893377006
+exceso_ic95,DRHO,lo,-0.08166109182406217
+exceso_ic95,RSHA_log10,lo,-0.06136258343118243
+exceso_ic95,RMED_log10,lo,-0.04527434535091743
+exceso_ic95,RDEP_log10,lo,-0.03120252472348511
+exceso_ic95,RMIC_log10,lo,-0.03074491688050329
+exceso_ic95,RXO_log10,lo,-0.010913686858839354
+exceso_ic95,PEF_log10,lo,-0.07476475575618678
+exceso_ic95,SP_scaled,lo,-0.07834725622087717
+exceso_ic95,SGR_scaled,lo,0.0
+exceso_ic95,DTS_scaled,lo,-0.037021578890271474
+exceso_ic95,GR,hi,0.16573148497380316
+exceso_ic95,RHOB,hi,0.09579404675401745
+exceso_ic95,NPHI,hi,-0.005146488966420295
+exceso_ic95,DTC,hi,0.11612420237623153
+exceso_ic95,DRHO,hi,-0.04546727815642954
+exceso_ic95,RSHA_log10,hi,-0.020973711063852547
+exceso_ic95,RMED_log10,hi,-0.014074427662417302
+exceso_ic95,RDEP_log10,hi,0.0014702472230419437
+exceso_ic95,RMIC_log10,hi,-0.0031809208914637564
+exceso_ic95,RXO_log10,hi,-0.0016773493826622212
+exceso_ic95,PEF_log10,hi,-0.02994847556838069
+exceso_ic95,SP_scaled,hi,-0.028588405363261706
+exceso_ic95,SGR_scaled,hi,0.0
+exceso_ic95,DTS_scaled,hi,-0.008572631049901256
+signo_ic95,GR,media,0.27380499243736267
+signo_ic95,RHOB,media,-0.06461776793003082
+signo_ic95,NPHI,media,0.18524783849716187
+signo_ic95,DTC,media,0.23807764053344727
+signo_ic95,DRHO,media,0.029234925284981728
+signo_ic95,RSHA_log10,media,0.009686044417321682
+signo_ic95,RMED_log10,media,0.09402112662792206
+signo_ic95,RDEP_log10,media,0.13781942427158356
+signo_ic95,RMIC_log10,media,0.04100102186203003
+signo_ic95,RXO_log10,media,0.008784106001257896
+signo_ic95,PEF_log10,media,0.01768551394343376
+signo_ic95,SP_scaled,media,0.024710750207304955
+signo_ic95,SGR_scaled,media,0.0
+signo_ic95,DTS_scaled,media,0.01965300180017948
+signo_ic95,GR,lo,0.1824005241901614
+signo_ic95,RHOB,lo,-0.1474109478248283
+signo_ic95,NPHI,lo,0.1342064628319349
+signo_ic95,DTC,lo,0.14006751558161346
+signo_ic95,DRHO,lo,-0.02035287596809212
+signo_ic95,RSHA_log10,lo,0.001914650256803725
+signo_ic95,RMED_log10,lo,0.014938540308503442
+signo_ic95,RDEP_log10,lo,0.06536346355103888
+signo_ic95,RMIC_log10,lo,0.007181867212057114
+signo_ic95,RXO_log10,lo,-0.0012235903344117087
+signo_ic95,PEF_log10,lo,-0.013217500840546563
+signo_ic95,SP_scaled,lo,0.009186085118562917
+signo_ic95,SGR_scaled,lo,0.0
+signo_ic95,DTS_scaled,lo,-0.0016450800001621246
+signo_ic95,GR,hi,0.3612400704529136
+signo_ic95,RHOB,hi,0.02046610757242878
+signo_ic95,NPHI,hi,0.2345349417970283
+signo_ic95,DTC,hi,0.3376850952126551
+signo_ic95,DRHO,hi,0.09183434312348251
+signo_ic95,RSHA_log10,hi,0.018459360943816134
+signo_ic95,RMED_log10,hi,0.19689928103936835
+signo_ic95,RDEP_log10,hi,0.2501672615681308
+signo_ic95,RMIC_log10,hi,0.08815970860887318
+signo_ic95,RXO_log10,hi,0.02194154059165157
+signo_ic95,PEF_log10,hi,0.055562477939529335
+signo_ic95,SP_scaled,hi,0.041894684201106425
+signo_ic95,SGR_scaled,hi,0.0
+signo_ic95,DTS_scaled,hi,0.04645685256924477

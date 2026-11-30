@@ -1,0 +1,41 @@
+{
+ "regla": "D_w = S_w(ocluida) - S_w(original) en las filas con la curva observada, pozos con >= 8 filas; bootstrap de pozos B = 2000, semilla 0; real si el IC 95% excluye 0; robusto si lo excluye el IC de Bonferroni (1 - 0.05/2)",
+ "contrastes": {
+  "PEF_log10": {
+   "diferencia": -0.04204137837796603,
+   "ic95": [
+    -0.0759235755986875,
+    -0.004363864668190129
+   ],
+   "real": true,
+   "gana_a": 5,
+   "gana_b": 14,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.08133305882006993,
+    0.0013982565415223502
+   ],
+   "robusto": false
+  },
+  "NPHI": {
+   "diferencia": -0.24624137496663207,
+   "ic95": [
+    -0.3451623283115592,
+    -0.1455106077342619
+   ],
+   "real": true,
+   "gana_a": 4,
+   "gana_b": 16,
+   "empates": 0,
+   "ic_bonferroni": [
+    -0.3577887056009473,
+    -0.1341179328706618
+   ],
+   "robusto": true
+  }
+ },
+ "pozos": {
+  "PEF_log10": 19,
+  "NPHI": 20
+ }
+}

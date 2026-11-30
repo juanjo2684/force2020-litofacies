@@ -1,0 +1,20 @@
+{
+  "indice": {
+    "archivo": "indice_recortes.parquet",
+    "sha256": "61bd7ebfba8f660b2ece1bf5339aabb3dd2ebb68799d8042384bf4ec9fe54856"
+  },
+  "subtramos": {
+    "archivo": "subtramos_pool.parquet",
+    "sha256": "bff2c775ab40c064b8d5c1dc3db7669867cdf1bd8ba93b8c4b08399923fa6bee"
+  },
+  "representacion": {
+    "archivo": "representacion.json",
+    "sha256": "3cf52a35fc887959345d1e3387b582141d327ec6850e9ffc24460b9afe11a6b5"
+  },
+  "prueba_estructura": {
+    "pozos": 22,
+    "filas": 242918,
+    "subtramos": 58,
+    "etiqueta": "no leida"
+  }
+}

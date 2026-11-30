@@ -1,0 +1,131 @@
+{
+ "etapa": 7,
+ "objetivo": 1,
+ "oficial": false,
+ "alpha": 0.0,
+ "entrenamiento": {
+  "batch": 32,
+  "lr": 0.001,
+  "weight_decay": 0.01,
+  "clip_norm": 1.0,
+  "max_epochs": 60,
+  "patience": 8,
+  "alpha": 0.0,
+  "optimizer": "AdamW",
+  "parada": "perdida del pliegue 0, un voto por pozo",
+  "cabeza": "pesos x 0.1, sesgo 0 (D7)"
+ },
+ "arquitecturas": {
+  "cnn": {
+   "width": 64,
+   "dilations": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    42
+   ],
+   "dropout": 0.1
+  },
+  "bilstm": {
+   "hidden": 64,
+   "layers": 2,
+   "dropout": 0.2,
+   "bidirectional": true
+  }
+ },
+ "campo_receptivo_cnn": 339,
+ "prediccion": {
+  "cnn": "sub-tramo completo",
+  "bilstm": "completo"
+ },
+ "concordancia_mosaico": {
+  "bilstm_s0": 0.9855240498559226,
+  "bilstm_s1": 0.9859375266415454,
+  "bilstm_s2": 0.9977194837081621
+ },
+ "candidatas": [
+  "cnn_s0",
+  "bilstm_s0"
+ ],
+ "alarma": -0.35,
+ "entradas_sha256": {
+  "representacion.json": "3cf52a35fc887959345d1e3387b582141d327ec6850e9ffc24460b9afe11a6b5",
+  "bordes.json": "551de5e822d17a7d15c4a2a0b2dbab0f6560e72a60faf7fe1277b20c3dca48df",
+  "desbalance.json": "2594dff265e5e3f848ef658becebfba2c3bab6d89d486d05ab406f95cfab72f1"
+ },
+ "corridas": {
+  "cnn_s0": {
+   "arch": "cnn",
+   "seed": 0,
+   "best_epoch": 3,
+   "epochs": 11,
+   "minutes": 0.8,
+   "val_loss": 0.7071781158447266,
+   "score_pozo": -0.6365736464803491,
+   "pesos_sha256": "4d133cc7fa48081929484a01118e8f4fe7968e23581145c83325a1b249641659",
+   "pred_sha256": "ea453cf004fb05af41c7827c8ed6a93ce2135de6e2750b2a0a7c284d3fffcf12"
+  },
+  "cnn_s1": {
+   "arch": "cnn",
+   "seed": 1,
+   "best_epoch": 2,
+   "epochs": 10,
+   "minutes": 0.7,
+   "val_loss": 0.7514632940292358,
+   "score_pozo": -0.6762396424634214,
+   "pesos_sha256": "61f8dc77c8b2b8f3de3d98378a1bf5dab5a9aabbef3c8129578baadae30a6572",
+   "pred_sha256": "41ca080a855fea21743dbd92c0825f3da35da74fa29f08ff9f8667d2aaa1047f"
+  },
+  "cnn_s2": {
+   "arch": "cnn",
+   "seed": 2,
+   "best_epoch": 3,
+   "epochs": 11,
+   "minutes": 0.8,
+   "val_loss": 0.6981921195983887,
+   "score_pozo": -0.6263539800173539,
+   "pesos_sha256": "d26d339e2f9c99d1fc26e81a6f9aae90384586dda70343cc6dc812b9d346bbbb",
+   "pred_sha256": "f03fb03970af3dcb3e235593edd873687240cbb0c5518c71a60df68edee8c248"
+  },
+  "bilstm_s0": {
+   "arch": "bilstm",
+   "seed": 0,
+   "best_epoch": 6,
+   "epochs": 14,
+   "minutes": 5.1,
+   "val_loss": 0.7631261348724365,
+   "score_pozo": -0.692126794039695,
+   "pesos_sha256": "7f16185a07b82fc1d2516d12c434eae41e11466038ecbae43eca1fdce8d231b4",
+   "pred_sha256": "97f82d58358c01b6cc60a3984fca9388b653679c85f10a8b544bb567b9c7bec9"
+  },
+  "bilstm_s1": {
+   "arch": "bilstm",
+   "seed": 1,
+   "best_epoch": 5,
+   "epochs": 13,
+   "minutes": 4.8,
+   "val_loss": 0.7183806896209717,
+   "score_pozo": -0.6508149060375535,
+   "pesos_sha256": "9ba269a003d9d9e86edc60f1062cc9ffcb060c5632b07d568f6b6894f95e22a7",
+   "pred_sha256": "a108a8dd6647262f10da8dc558332146cd29240bc2d4850030722921141309f0"
+  },
+  "bilstm_s2": {
+   "arch": "bilstm",
+   "seed": 2,
+   "best_epoch": 3,
+   "epochs": 11,
+   "minutes": 4.1,
+   "val_loss": 0.7777264714241028,
+   "score_pozo": -0.6997550327376525,
+   "pesos_sha256": "bb87194034be8f6fb395ba83cfc2283d04a94ba7b436d5ccea81246e987cf216",
+   "pred_sha256": "374849b3b61efa140f126d863778a4834f56cd0d81666b534882514eec31810b"
+  }
+ },
+ "desviaciones": {
+  "D7": "cabeza x 0.1 y sesgo 0, antes de entrenar"
+ }
+}

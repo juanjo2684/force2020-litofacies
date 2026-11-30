@@ -1,0 +1,13 @@
+{
+ "suavizado-hsmm": "ff73c84f226f4735862bbd3b60584054",
+ "cnn_s0_hsmm": "ca429bfdd9764c10a8a33720c8daf0af",
+ "cnn_s1_hsmm": "81b7edc443b6426a89510e44694bd0e5",
+ "cnn_s2_hsmm": "f9564e5a807d4af68e20bfb807103583",
+ "bilstm_s0_hsmm": "7ddbb099394742159b62e428303e17b4",
+ "bilstm_s1_hsmm": "e8af8541c0c447f5881087ada9d437d0",
+ "bilstm_s2_hsmm": "8b1ea26b2c224dacb88179fbdfd34285",
+ "cnn_r1_s0_hsmm": "b184e3c7f4874bb1b4654432da4fbd69",
+ "cnn_r1_s1_hsmm": "f6065bae8daf4946a8fee4d51e6cf2ef",
+ "cnn_r1_s2_hsmm": "282189595a534f14a42570daa6b3f18e",
+ "seleccion-suavizado": "493bedec281040ffa4133b725e96d42f"
+}

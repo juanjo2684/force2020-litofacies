@@ -1,0 +1,274 @@
+{
+ "cascada": {
+  "original (control)": {
+   "rho mediana": 1.0,
+   "P25": 1.0,
+   "P75": 1.0,
+   "filas": 199.0
+  },
+  "cabeza": {
+   "rho mediana": 0.8305084746,
+   "P25": 0.722693032,
+   "P75": 0.9103578154,
+   "filas": 199.0
+  },
+  "bloque 8": {
+   "rho mediana": 0.829787234,
+   "P25": 0.7210860531,
+   "P75": 0.9265536723,
+   "filas": 199.0
+  },
+  "bloque 7": {
+   "rho mediana": 0.8277777778,
+   "P25": 0.7123048669,
+   "P75": 0.9096045198,
+   "filas": 199.0
+  },
+  "bloque 6": {
+   "rho mediana": 0.8611111111,
+   "P25": 0.7427456382,
+   "P75": 0.9187853107,
+   "filas": 199.0
+  },
+  "bloque 5": {
+   "rho mediana": 0.8457300275,
+   "P25": 0.7294205538,
+   "P75": 0.9152542373,
+   "filas": 199.0
+  },
+  "bloque 4": {
+   "rho mediana": 0.8531073446,
+   "P25": 0.7255178908,
+   "P75": 0.915960452,
+   "filas": 199.0
+  },
+  "bloque 3": {
+   "rho mediana": 0.811550152,
+   "P25": 0.6833333333,
+   "P75": 0.8879472693,
+   "filas": 199.0
+  },
+  "bloque 2": {
+   "rho mediana": 0.8079096045,
+   "P25": 0.6694915254,
+   "P75": 0.9103578154,
+   "filas": 199.0
+  },
+  "bloque 1": {
+   "rho mediana": 0.7611111111,
+   "P25": 0.6214689266,
+   "P75": 0.8662613982,
+   "filas": 199.0
+  },
+  "proyeccion": {
+   "rho mediana": 0.7166666667,
+   "P25": 0.5823002755,
+   "P75": 0.8308386529,
+   "filas": 199.0
+  }
+ },
+ "diagnostico_E7": {
+  "original": {
+   "rho 13 curvas (bloque 6)": 1.0,
+   "rho solo presentes": 1.0,
+   "rho con signo, presentes": 1.0,
+   "rho con |entrada|, presentes": 0.4545454545,
+   "argmax = clase original": 1.0
+  },
+  "cabeza": {
+   "rho 13 curvas (bloque 6)": 0.8305084746,
+   "rho solo presentes": 0.5590909091,
+   "rho con signo, presentes": -0.3651515152,
+   "rho con |entrada|, presentes": 0.4651515152,
+   "argmax = clase original": 0.0
+  },
+  "bloque 8": {
+   "rho 13 curvas (bloque 6)": 0.829787234,
+   "rho solo presentes": 0.5766233766,
+   "rho con signo, presentes": -0.396969697,
+   "rho con |entrada|, presentes": 0.4666666667,
+   "argmax = clase original": 0.02
+  },
+  "bloque 7": {
+   "rho 13 curvas (bloque 6)": 0.8277777778,
+   "rho solo presentes": 0.5712121212,
+   "rho con signo, presentes": -0.4318181818,
+   "rho con |entrada|, presentes": 0.4666666667,
+   "argmax = clase original": 0.05
+  },
+  "bloque 6": {
+   "rho 13 curvas (bloque 6)": 0.8611111111,
+   "rho solo presentes": 0.6174242424,
+   "rho con signo, presentes": -0.4916666667,
+   "rho con |entrada|, presentes": 0.4666666667,
+   "argmax = clase original": 0.035
+  },
+  "bloque 5": {
+   "rho 13 curvas (bloque 6)": 0.8457300275,
+   "rho solo presentes": 0.5787878788,
+   "rho con signo, presentes": -0.5378787879,
+   "rho con |entrada|, presentes": 0.4545454545,
+   "argmax = clase original": 0.05
+  },
+  "bloque 4": {
+   "rho 13 curvas (bloque 6)": 0.8531073446,
+   "rho solo presentes": 0.5856060606,
+   "rho con signo, presentes": -0.5174242424,
+   "rho con |entrada|, presentes": 0.4666666667,
+   "argmax = clase original": 0.06
+  },
+  "bloque 3": {
+   "rho 13 curvas (bloque 6)": 0.811550152,
+   "rho solo presentes": 0.5,
+   "rho con signo, presentes": -0.4053030303,
+   "rho con |entrada|, presentes": 0.5348484848,
+   "argmax = clase original": 0.045
+  },
+  "bloque 2": {
+   "rho 13 curvas (bloque 6)": 0.8079096045,
+   "rho solo presentes": 0.5015151515,
+   "rho con signo, presentes": -0.5333333333,
+   "rho con |entrada|, presentes": 0.430952381,
+   "argmax = clase original": 0.05
+  },
+  "bloque 1": {
+   "rho 13 curvas (bloque 6)": 0.7611111111,
+   "rho solo presentes": 0.35,
+   "rho con signo, presentes": 0.0439393939,
+   "rho con |entrada|, presentes": 0.4909090909,
+   "argmax = clase original": 0.16
+  },
+  "proyeccion": {
+   "rho 13 curvas (bloque 6)": 0.7166666667,
+   "rho solo presentes": 0.2492424242,
+   "rho con signo, presentes": -0.0303030303,
+   "rho con |entrada|, presentes": 0.5757575758,
+   "argmax = clase original": 0.19
+  }
+ },
+ "cuota_vs_aleatoria_E7": {
+  "GR": {
+   "cuota original": 0.2450109273,
+   "cuota aleatoria": 0.1038054451,
+   "exceso": 0.1412054896,
+   "signo original": 0.2738049924,
+   "signo aleatoria": -0.0244344957
+  },
+  "DTC": {
+   "cuota original": 0.1562139094,
+   "cuota aleatoria": 0.0619991198,
+   "exceso": 0.0942147896,
+   "signo original": 0.2380776405,
+   "signo aleatoria": -0.007478375
+  },
+  "RHOB": {
+   "cuota original": 0.1501208246,
+   "cuota aleatoria": 0.0735107809,
+   "exceso": 0.0766100436,
+   "signo original": -0.0646177679,
+   "signo aleatoria": -0.0049349363
+  },
+  "SGR_scaled": {
+   "cuota original": 0.0,
+   "cuota aleatoria": 0.0,
+   "exceso": 0.0,
+   "signo original": 0.0,
+   "signo aleatoria": 0.0
+  },
+  "RXO_log10": {
+   "cuota original": 0.0185092669,
+   "cuota aleatoria": 0.0244509503,
+   "exceso": -0.0059416834,
+   "signo original": 0.008784106,
+   "signo aleatoria": 0.0065156012
+  },
+  "RMIC_log10": {
+   "cuota original": 0.0186468139,
+   "cuota aleatoria": 0.0333894119,
+   "exceso": -0.0147425979,
+   "signo original": 0.0410010219,
+   "signo aleatoria": 0.0083588157
+  },
+  "RDEP_log10": {
+   "cuota original": 0.1026506275,
+   "cuota aleatoria": 0.1178117022,
+   "exceso": -0.0151610747,
+   "signo original": 0.1378194243,
+   "signo aleatoria": -0.0163676087
+  },
+  "NPHI": {
+   "cuota original": 0.0706008226,
+   "cuota aleatoria": 0.0891919583,
+   "exceso": -0.0185911357,
+   "signo original": 0.1852478385,
+   "signo aleatoria": 0.0479914881
+  },
+  "DTS_scaled": {
+   "cuota original": 0.0185702331,
+   "cuota aleatoria": 0.0401749834,
+   "exceso": -0.0216047503,
+   "signo original": 0.0196530018,
+   "signo aleatoria": -0.0100522619
+  },
+  "RMED_log10": {
+   "cuota original": 0.0787454918,
+   "cuota aleatoria": 0.1094292775,
+   "exceso": -0.0306837857,
+   "signo original": 0.0940211266,
+   "signo aleatoria": -0.0491109751
+  },
+  "RSHA_log10": {
+   "cuota original": 0.0167683251,
+   "cuota aleatoria": 0.0561612174,
+   "exceso": -0.0393928923,
+   "signo original": 0.0096860444,
+   "signo aleatoria": -0.0171150025
+  },
+  "PEF_log10": {
+   "cuota original": 0.0392820388,
+   "cuota aleatoria": 0.0898244306,
+   "exceso": -0.0505423918,
+   "signo original": 0.0176855139,
+   "signo aleatoria": -0.0154153733
+  },
+  "SP_scaled": {
+   "cuota original": 0.0210539792,
+   "cuota aleatoria": 0.0742770955,
+   "exceso": -0.0532231182,
+   "signo original": 0.0247107502,
+   "signo aleatoria": -0.0127694411
+  },
+  "DRHO": {
+   "cuota original": 0.0638267845,
+   "cuota aleatoria": 0.1259736121,
+   "exceso": -0.0621468276,
+   "signo original": 0.0292349253,
+   "signo aleatoria": -0.0830929279
+  }
+ },
+ "perfil_vs_aleatoria_E7": {
+  "|h|<=1": {
+   "original": 0.3343097568,
+   "aleatoria": 0.0725031048
+  },
+  "2-8": {
+   "original": 0.2345048487,
+   "aleatoria": 0.1715738326
+  },
+  "9-25": {
+   "original": 0.120756492,
+   "aleatoria": 0.2003506124
+  },
+  "26-169": {
+   "original": 0.3104289174,
+   "aleatoria": 0.5555724502
+  },
+  "h80 agregado": {
+   "original": 41.0,
+   "aleatoria": 65.0
+  }
+ },
+ "filas": 199,
+ "semilla_aleatorizacion": 0,
+ "lectura": "la cuota sin signo no pasa la prueba (magnitud de entrada y ceros compartidos); pasan el signo, el exceso sobre la red aleatoria y la oclusion"
+}
