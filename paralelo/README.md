@@ -1,12 +1,21 @@
-# Trabajo paralelo del custodio (no oficial)
+# Trabajo del custodio, Etapas 5 a 8 (oficial desde el 30 de noviembre de 2026)
 
-Etapas 5 a 8 desarrolladas en paralelo por Juan José Morales, custodio de los datos. **Lo oficial es lo que el equipo publica en `main`.** Esta rama no se integra a `main` sin acuerdo del equipo.
+Etapas 5 a 8 desarrolladas por Juan José Morales, custodio de los datos, inicialmente en paralelo al trabajo del equipo.
+
+## Adopción oficial
+- El 30 de noviembre de 2026 el equipo (Andrés Velasco, Daniel Pareja, Juan Morales, Santiago Molano y David Gómez) decidió que este trabajo es el oficial y que solo se trabaja con los modelos del custodio.
+- Se adoptan los productos tal como quedaron cerrados, sin copiarlos ni recalcularlos: `etapa5/tabla_comparativa.csv` (`a0c92481`), `etapa6/cierre_etapa6.json` (`ba5a13db`), `etapa7/comparacion/cierre_etapa7.json` (`e4f875f8`), `etapa8/cierre/cierre_etapa8.json` (`74a84861`) y el modelo de despliegue `cnn_s0` (`etapa7/cnn_s0.pt`, `4d133cc7`).
+- Registro en MLflow: experimento `etapa9`, corrida `adopcion-oficial` (`038e794ceaf44c27a34ee4904e73addf`). Las corridas anteriores (`paralelo-etapa5` a `paralelo-etapa8`) conservan la etiqueta `oficial = false`, con la que se crearon; no se reescriben.
+- Las rutas `paralelo/` y `docs/paralelo/` se conservan por trazabilidad.
 
 ## Reglas con las que se hizo
 - Nada se escribió en `equipo/`; se usaron sin cambios `load_split`, `load_partition`, `evaluate`, `strata` y `paired_difference`.
-- Sin `evaluate_test` (ni en ensayo) y sin predicciones sobre los pozos de prueba. Un modelo de esta rama solo llega a la prueba si el equipo lo incluye en su lista cerrada.
+- Hasta el cierre de la Etapa 8: sin `evaluate_test` (ni en ensayo) y sin predicciones sobre los pozos de prueba.
 - Todo el ajuste con los pliegues 1–4; el pliegue 0 como validación fija; decisiones prerregistradas antes de ejecutar.
-- MLflow propio (experimentos `paralelo-etapa5` a `paralelo-etapa8`, etiqueta `oficial = false`); la base no está en el repositorio.
+- MLflow propio; la base no está en el repositorio.
+
+## Prueba (desde la adopción)
+- La lista cerrada de modelos y los contrastes se declaran en `docs/paralelo/evaluacion-prueba.md` antes de correr código. La prueba se evalúa una sola vez con `evaluate_test`; `cnn_s0` ya estaba designado por validación y la prueba no elige nada.
 
 ## Contenido
 - `notebook/Proyecto_Integrador_II.ipynb`: notebook del custodio (368 celdas, con salidas). Necesita los datos de Drive, que no están aquí.

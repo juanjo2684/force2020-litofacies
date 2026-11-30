@@ -4,7 +4,7 @@ Proyecto Integrador II, Maestría en Ciencia de Datos y Analítica, Universidad 
 
 El objetivo es predecir el tipo de roca (litofacies) a lo largo de un pozo a partir de sus registros geofísicos. Cada pozo se trata como una serie multivariada indexada por profundidad, y la evaluación se hace siempre sobre pozos completos que el modelo no vio durante el entrenamiento.
 
-## Estado (5 de noviembre de 2026)
+## Estado (30 de noviembre de 2026)
 
 | etapa | estado |
 |---|---|
@@ -12,12 +12,16 @@ El objetivo es predecir el tipo de roca (litofacies) a lo largo de un pozo a par
 | 2. Curación y control de calidad | completa |
 | 3. Análisis exploratorio como series (ventana W = 339 filas, 51.5 m) | completa |
 | 4. Protocolo de evaluación (partición, prueba sellada, métricas) | completa, 12 controles de cierre cumplidos |
-| 5. Modelos de referencia | en curso |
-| 6. Preparación de datos para aprendizaje profundo | en curso |
-| 7. Modelado profundo y comparación | en curso |
-| 8 a 10 | pendientes |
+| 5. Modelos de referencia | completa (`paralelo/etapa5/`) |
+| 6. Preparación de datos para aprendizaje profundo | completa (`paralelo/etapa6/`) |
+| 7. Modelado profundo y comparación | completa (`paralelo/etapa7/`) |
+| 8. Interpretabilidad, incertidumbre y análisis de error | completa (`paralelo/etapa8/`) |
+| 9. Industrialización | en curso |
+| 10. Consolidación y comunicación | pendiente |
 
-Exposición final: 3 de diciembre de 2026.
+Desde el 30 de noviembre de 2026 el trabajo de las Etapas 5 a 8 del custodio (`paralelo/` y `docs/paralelo/`) es el trabajo oficial del equipo, por decisión de los cinco integrantes; ver `paralelo/README.md`. Las rutas `paralelo/` se conservan por trazabilidad.
+
+Exposición final: 2 de diciembre de 2026.
 
 El protocolo de evaluación se publicó en este repositorio antes de entrenar el primer modelo. Las reglas de `docs/protocolo/protocolo-evaluacion.md` no se cambian después de ver resultados.
 
