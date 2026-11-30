@@ -9,6 +9,14 @@ D07,datos,pozos de entrenamiento (pliegues 1–4),76,pozos con fold 1–4,etapa4
 D09,datos,paso de muestreo en profundidad,0.152 m,diferencia de profundidad más frecuente entre filas consecutivas (pozos del pliegue 0),paralelo/etapa7/pred_pliegue0_cnn_s0.parquet,ea453cf0,0.152
 D10,datos,"filas por pozo, promedio","12,116",aritmética de D02 / D01,manifiesto_datos.json,790b2fe9,12116.050847457627
 D08,datos,filas de prueba,"242,918",filas evaluadas en la prueba,Drive paralelo/etapa9/prueba/registro_prueba.json,28a2c732,
+D11,datos,pozos con la confianza del intérprete,108 de 118,"pozos fuera del grupo leaderboard de la competencia, cuyo archivo no trae esa columna",Drive etapa1_inventario_pozos.csv,74d140d4,108
+D12,datos,curvas de registro en el conjunto,20,columnas de curvas de la matriz de faltantes,Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,
+D13,datos,curvas medidas en los 118 pozos,5,curvas sin ningún pozo con 100% de faltante,Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,
+D14,datos,máximo de curvas medidas en un pozo,18,"curvas con menos de 100% de faltante, por pozo",Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,
+D15,datos,"curvas nunca medidas por pozo, promedio",6.7,"curvas con 100% de faltante, promedio sobre 118 pozos",Drive etapa1_faltantes_pozo_curva.csv,9c5ee0aa,6.745762711864407
+D16,datos,filas etiquetadas como lutita,61.3%,"proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,cad7661e,61.31
+D17,datos,"filas de lutita, arenisca y arenisca arcillosa",88.4%,"suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,cad7661e,88.4
+E01,eda,autocorrelación de GR entre lecturas consecutivas,0.991,"ACF agregada a 0.152 m (Etapa 3, celda 117 del notebook)",paralelo/notebook/Proyecto_Integrador_II.ipynb,cad7661e,0.991
 W01,ventana,ventana W_ref,339 filas (51.5 m),"largo del recorte de entrenamiento, fijado en la Etapa 3 antes de modelar; paso de 0.1524 m de FORCE 2020",paralelo/etapa6/representacion.json,3cf52a35,
 W02,ventana,W con los contactos de la etiqueta (pliegues 1–4),"563 filas [431, 741]",mismo criterio de la Etapa 3 aplicado a la etiqueta; IC por pozos,paralelo/etapa5/matriz_transicion/verificacion_W.json,f4c9f36a,
 W03,ventana,campo receptivo de la CNN,339 filas,filas de contexto vertical que ve cada predicción,paralelo/etapa7/config.json,7b58a652,

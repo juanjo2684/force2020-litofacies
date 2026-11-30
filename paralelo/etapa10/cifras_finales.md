@@ -5,7 +5,7 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 - **Puntaje**: puntaje de penalización de FORCE 2020 promediado por pozo. Cada error cuesta según qué tan distintas son las dos rocas (confundir arena con arena arcillosa cuesta menos que arena con sal). 0 es perfecto; más alto (menos negativo) es mejor.
 - **Diferencia**: A − B por pozo, con IC 95% por bootstrap de pozos. *Real* si el IC excluye 0; *robusto* si también lo excluye el IC corregido por comparaciones múltiples (Bonferroni).
 - **Conjuntos**: validación cruzada = 96 pozos del pool; pliegue 0 = 20 pozos usados en el diseño; prueba = 22 pozos no vistos, evaluados una sola vez (2026-11-30 09:05).
-- **Huella**: primeros 8 caracteres del SHA-256 del archivo. Los archivos de la prueba no están en el repositorio: Drive `paralelo/etapa9/prueba/`, `registro_prueba.json` `28a2c732…` y `resultados_prueba.json` `8f23e604…` (huellas completas en el script).
+- **Huella**: primeros 8 caracteres del SHA-256 del archivo. Los archivos marcados "Drive" no están en el repositorio: los de la prueba (`registro_prueba.json` `28a2c732…`, `resultados_prueba.json` `8f23e604…`) y los dos productos de la Etapa 1 (inventario de pozos y matriz de faltantes). Las cifras de las Etapas 1 a 3 que no tienen archivo propio se leen de las salidas del notebook versionado, con el número de celda.
 - **Grupo aws**: sus cifras vienen del registro de ejecución versionado (`docs/paralelo/etapa9-aws.md`), no de un archivo de salida; las salidas están en S3.
 
 ## Mensaje central, verificado contra los archivos
@@ -35,6 +35,19 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 | D09 | paso de muestreo en profundidad | 0.152 m | diferencia de profundidad más frecuente entre filas consecutivas (pozos del pliegue 0) | `paralelo/etapa7/pred_pliegue0_cnn_s0.parquet` | `ea453cf0` |
 | D10 | filas por pozo, promedio | 12,116 | aritmética de D02 / D01 | `manifiesto_datos.json` | `790b2fe9` |
 | D08 | filas de prueba | 242,918 | filas evaluadas en la prueba | `Drive paralelo/etapa9/prueba/registro_prueba.json` | `28a2c732` |
+| D11 | pozos con la confianza del intérprete | 108 de 118 | pozos fuera del grupo leaderboard de la competencia, cuyo archivo no trae esa columna | `Drive etapa1_inventario_pozos.csv` | `74d140d4` |
+| D12 | curvas de registro en el conjunto | 20 | columnas de curvas de la matriz de faltantes | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
+| D13 | curvas medidas en los 118 pozos | 5 | curvas sin ningún pozo con 100% de faltante | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
+| D14 | máximo de curvas medidas en un pozo | 18 | curvas con menos de 100% de faltante, por pozo | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
+| D15 | curvas nunca medidas por pozo, promedio | 6.7 | curvas con 100% de faltante, promedio sobre 118 pozos | `Drive etapa1_faltantes_pozo_curva.csv` | `9c5ee0aa` |
+| D16 | filas etiquetadas como lutita | 61.3% | proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+| D17 | filas de lutita, arenisca y arenisca arcillosa | 88.4% | suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
+
+### eda
+
+| id | cifra | valor | qué mide | fuente | huella |
+|---|---|---|---|---|---|
+| E01 | autocorrelación de GR entre lecturas consecutivas | 0.991 | ACF agregada a 0.152 m (Etapa 3, celda 117 del notebook) | `paralelo/notebook/Proyecto_Integrador_II.ipynb` | `cad7661e` |
 
 ### ventana
 

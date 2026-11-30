@@ -1,7 +1,9 @@
 """Genera cifras_finales.md y cifras_finales.csv a partir de los archivos registrados.
 
-Uso: python cifras_finales.py <raiz_repo> <carpeta_prueba>
-<carpeta_prueba> contiene registro_prueba.json y resultados_prueba.json (Drive, paralelo/etapa9/prueba/).
+Uso: python cifras_finales.py <raiz_repo> <carpeta_drive>
+<carpeta_drive> contiene las copias de los archivos que solo están en el Drive del custodio:
+registro_prueba.json y resultados_prueba.json (paralelo/etapa9/prueba/),
+etapa1_inventario_pozos.csv y etapa1_faltantes_pozo_curva.csv (raíz de la carpeta).
 """
 import csv
 import hashlib
@@ -12,7 +14,14 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(sys.argv[1])
-PRUEBA = Path(sys.argv[2])
+DRIVE = Path(sys.argv[2])
+DRIVE_PATHS = {
+    "registro_prueba.json": "paralelo/etapa9/prueba/registro_prueba.json",
+    "resultados_prueba.json": "paralelo/etapa9/prueba/resultados_prueba.json",
+    "etapa1_inventario_pozos.csv": "etapa1_inventario_pozos.csv",
+    "etapa1_faltantes_pozo_curva.csv": "etapa1_faltantes_pozo_curva.csv",
+}
+NOTEBOOK = "paralelo/notebook/Proyecto_Integrador_II.ipynb"
 OUT = ROOT / "paralelo" / "etapa10"
 
 REGISTRO_SHA = "28a2c732ba82fc84ebafc51f3e5c82556c3bb51cb8f4e2792d300eac5abb3b6d"
@@ -25,7 +34,7 @@ Generado por `cifras_finales.py` a partir de archivos registrados. No se edita a
 - **Puntaje**: puntaje de penalización de FORCE 2020 promediado por pozo. Cada error cuesta según qué tan distintas son las dos rocas (confundir arena con arena arcillosa cuesta menos que arena con sal). 0 es perfecto; más alto (menos negativo) es mejor.
 - **Diferencia**: A − B por pozo, con IC 95% por bootstrap de pozos. *Real* si el IC excluye 0; *robusto* si también lo excluye el IC corregido por comparaciones múltiples (Bonferroni).
 - **Conjuntos**: validación cruzada = 96 pozos del pool; pliegue 0 = 20 pozos usados en el diseño; prueba = 22 pozos no vistos, evaluados una sola vez (2026-11-30 09:05).
-- **Huella**: primeros 8 caracteres del SHA-256 del archivo. Los archivos de la prueba no están en el repositorio: Drive `paralelo/etapa9/prueba/`, `registro_prueba.json` `28a2c732…` y `resultados_prueba.json` `8f23e604…` (huellas completas en el script).
+- **Huella**: primeros 8 caracteres del SHA-256 del archivo. Los archivos marcados "Drive" no están en el repositorio: los de la prueba (`registro_prueba.json` `28a2c732…`, `resultados_prueba.json` `8f23e604…`) y los dos productos de la Etapa 1 (inventario de pozos y matriz de faltantes). Las cifras de las Etapas 1 a 3 que no tienen archivo propio se leen de las salidas del notebook versionado, con el número de celda.
 - **Grupo aws**: sus cifras vienen del registro de ejecución versionado (`docs/paralelo/etapa9-aws.md`), no de un archivo de salida; las salidas están en S3.
 
 ## Mensaje central, verificado contra los archivos
@@ -53,8 +62,7 @@ def sha(path):
 
 
 def src(rel):
-    p = PRUEBA / rel if rel.endswith("_prueba.json") else ROOT / rel
-    return p
+    return DRIVE / rel if rel in DRIVE_PATHS else ROOT / rel
 
 
 def load(rel):
@@ -62,8 +70,16 @@ def load(rel):
     return json.loads(p.read_text(encoding="utf-8")) if p.suffix == ".json" else pd.read_csv(p)
 
 
+def cell_output(i):
+    nb = json.loads(src(NOTEBOOK).read_text(encoding="utf-8"))
+    text = ""
+    for o in nb["cells"][i].get("outputs", []):
+        text += "".join(o.get("text", [])) if "text" in o else "".join(o.get("data", {}).get("text/plain", []))
+    return text
+
+
 def add(cid, grupo, cifra, valor, mide, rel, exacto=""):
-    fuente = f"Drive paralelo/etapa9/prueba/{rel}" if rel.endswith("_prueba.json") else rel
+    fuente = f"Drive {DRIVE_PATHS[rel]}" if rel in DRIVE_PATHS else rel
     rows.append(dict(id=cid, grupo=grupo, cifra=cifra, valor=valor, mide=mide,
                      fuente=fuente, huella=sha(src(rel))[:8], exacto=str(exacto)))
 
@@ -126,6 +142,42 @@ add("D10", "datos", "filas por pozo, promedio", f"{cons['filas'] / cons['pozos']
 reg = load("registro_prueba.json")[0]
 add("D08", "datos", "filas de prueba", f"{reg['filas']:,}", "filas evaluadas en la prueba",
     "registro_prueba.json")
+
+inv = load("etapa1_inventario_pozos.csv")
+conf = (inv.archivo_origen != "leaderboard_test").sum()
+add("D11", "datos", "pozos con la confianza del intérprete", f"{conf} de {len(inv)}",
+    "pozos fuera del grupo leaderboard de la competencia, cuyo archivo no trae esa columna",
+    "etapa1_inventario_pozos.csv", conf)
+miss = load("etapa1_faltantes_pozo_curva.csv").set_index("WELL").drop(columns=["X_LOC", "Y_LOC", "Z_LOC"])
+never = miss == 100
+add("D12", "datos", "curvas de registro en el conjunto", f"{miss.shape[1]}", "columnas de curvas de la matriz de faltantes",
+    "etapa1_faltantes_pozo_curva.csv")
+add("D13", "datos", "curvas medidas en los 118 pozos", f"{(never.sum() == 0).sum()}",
+    "curvas sin ningún pozo con 100% de faltante", "etapa1_faltantes_pozo_curva.csv")
+add("D14", "datos", "máximo de curvas medidas en un pozo", f"{(~never).sum(axis=1).max()}",
+    "curvas con menos de 100% de faltante, por pozo", "etapa1_faltantes_pozo_curva.csv")
+add("D15", "datos", "curvas nunca medidas por pozo, promedio", f"{never.sum(axis=1).mean():.1f}",
+    "curvas con 100% de faltante, promedio sobre 118 pozos", "etapa1_faltantes_pozo_curva.csv",
+    never.sum(axis=1).mean())
+
+classes = {}
+for line in cell_output(24).splitlines():
+    parts = line.split()
+    if len(parts) >= 3 and parts[-2].isdigit():
+        classes[" ".join(parts[:-2])] = float(parts[-1])
+top3 = classes["Shale"] + classes["Sandstone"] + classes["Sandstone/Shale"]
+add("D16", "datos", "filas etiquetadas como lutita", f"{classes['Shale']:.1f}%",
+    "proporción de filas de los 118 pozos (Etapa 1, celda 24 del notebook)", NOTEBOOK, classes["Shale"])
+add("D17", "datos", "filas de lutita, arenisca y arenisca arcillosa", f"{top3:.1f}%",
+    "suma de las tres clases mayoritarias (Etapa 1, celda 24 del notebook)", NOTEBOOK, top3)
+
+rho = {}
+for line in cell_output(117).splitlines():
+    parts = line.split()
+    if parts and parts[0].startswith("rho_"):
+        rho[parts[0]] = float(parts[1])
+add("E01", "eda", "autocorrelación de GR entre lecturas consecutivas", f"{rho['rho_1']:.3f}",
+    "ACF agregada a 0.152 m (Etapa 3, celda 117 del notebook)", NOTEBOOK, rho["rho_1"])
 
 # Ventana W (Etapa 3) y su verificación con la etiqueta
 rep = load("paralelo/etapa6/representacion.json")

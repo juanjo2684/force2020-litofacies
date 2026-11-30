@@ -165,38 +165,36 @@ El conjunto de datos es el de la competencia FORCE 2020 \cite{bormann2020, force
 \subsubsection{Definición del problema}
 \label{sec:definicion-problema}
 
-Desde el punto de vista del negocio, el problema es producir de forma automática una primera interpretación del tipo de roca a lo largo de un pozo a partir de sus registros, consistente entre pozos, que el geólogo pueda revisar en lugar de elaborar desde cero. Su valor depende de una condición que guía todo el proyecto. El sistema debe funcionar sobre pozos que no formaron parte de su entrenamiento, porque en la práctica cada pozo que llega para ser interpretado es un pozo nuevo.
+Desde el punto de vista del negocio, el problema es producir una primera interpretación del tipo de roca a lo largo de un pozo, consistente entre pozos, que el geólogo revise en lugar de hacerla desde cero. Solo tiene valor si funciona en pozos que no se usaron para entrenar.
 
-Desde el punto de vista técnico, se trata de un problema de clasificación supervisada. Es de clasificación porque la respuesta es una categoría, una de 12 clases de roca, y no un número, y es supervisada porque el modelo aprende de ejemplos cuya respuesta correcta ya se conoce, en este caso la litofacies que interpretaron geólogos en 118 pozos del Mar del Norte. Lo que lo distingue de una clasificación corriente es que los ejemplos no son independientes entre sí. Las mediciones de un pozo forman una secuencia ordenada por profundidad, y la notación de las series de tiempo describe bien esa estructura si el índice $t$ se interpreta como la posición a lo largo del pozo en lugar de un instante de tiempo.
+Desde el punto de vista técnico, es una clasificación supervisada en 12 clases. Es de clasificación porque la respuesta es una categoría y no un número. Es supervisada porque el modelo aprende de pozos cuya litofacies ya interpretaron geólogos. Lo que la distingue de una clasificación corriente es que las filas de un pozo no son independientes: forman una secuencia ordenada por profundidad.
 
 Para un pozo $w$ con $n_w$ profundidades medidas y $p$ curvas, las mediciones forman la serie multivariada
 \begin{equation}
 \mathbf{x}_{w,t} = \left(x_{w,t}^{(1)}, \dots, x_{w,t}^{(p)}\right)^{\top}, \qquad t = 1, \dots, n_w ,
 \end{equation}
-donde $x_{w,t}^{(j)}$ es el valor de la curva $j$ en la posición $t$ del pozo $w$, y dos posiciones consecutivas están separadas por 0.152~m. A cada posición le corresponde una etiqueta $y_{w,t} \in \{1, \dots, 12\}$, que es la litofacies interpretada. Un modelo punto a punto predice la etiqueta de cada profundidad usando solo las mediciones de esa misma profundidad, $\hat{y}_{w,t} = f(\mathbf{x}_{w,t})$. Un modelo con contexto vertical usa además las $h$ posiciones de arriba y las $h$ de abajo,
+donde $x_{w,t}^{(j)}$ es el valor de la curva $j$ en la posición $t$, y dos posiciones consecutivas están separadas por 0.152~m. A cada posición le corresponde una etiqueta $y_{w,t} \in \{1, \dots, 12\}$, la litofacies interpretada. Un modelo sin contexto predice cada fila solo con sus propias mediciones, $\hat{y}_{w,t} = f(\mathbf{x}_{w,t})$. Un modelo con contexto recibe el sub-tramo completo que contiene a $t$, desde su primera fila $a$ hasta la última $b$, y entrega una clase por fila,
 \begin{equation}
-\hat{y}_{w,t} = f\left(\mathbf{x}_{w,t-h}, \dots, \mathbf{x}_{w,t}, \dots, \mathbf{x}_{w,t+h}\right),
+\left(\hat{y}_{w,a}, \dots, \hat{y}_{w,b}\right) = f\left(\mathbf{x}_{w,a}, \dots, \mathbf{x}_{w,b}\right).
 \end{equation}
-de modo que observa una ventana de $W = 2h + 1$ posiciones centrada en la profundidad que se quiere clasificar. El tamaño de esa ventana no se elige por ensayo y error, sino que se deriva con evidencia estadística en el análisis exploratorio de este documento.
-% Pendiente: agregar \ref a la subsección donde se deriva W cuando exista su etiqueta.
+Cuánto contexto usa de verdad cada predicción lo fija el modelo. La CNN con contexto ve las 339 filas centradas en $t$ (51.5~m), recortadas en los bordes del sub-tramo; la BiLSTM ve todo el sub-tramo; la regresión logística y la CNN sin contexto ven solo la fila $t$. El tamaño de 339 filas se derivó del análisis exploratorio antes de entrenar cualquier modelo (sección~\ref{sec:eda-patrones}).
 
-Los modelos se ajustan con un conjunto de pozos de entrenamiento $\mathcal{W}_{\text{ent}}$ y se evalúan sobre un conjunto de pozos de prueba $\mathcal{W}_{\text{prueba}}$ que no comparte ningún pozo con el primero, $\mathcal{W}_{\text{ent}} \cap \mathcal{W}_{\text{prueba}} = \varnothing$. Ningún pozo aporta filas a más de un conjunto.
+Los modelos se ajustan con un conjunto de pozos de entrenamiento $\mathcal{W}_{\text{ent}}$ y se evalúan en un conjunto de pozos de prueba $\mathcal{W}_{\text{prueba}}$ que no comparte ningún pozo con el primero, $\mathcal{W}_{\text{ent}} \cap \mathcal{W}_{\text{prueba}} = \varnothing$.
 
-Desde el punto de vista científico, la pregunta es cuánto mejora la predicción al incorporar el contexto vertical y si esa mejora se mantiene en pozos no vistos. Responderla exige comparar, bajo un mismo protocolo de evaluación, modelos que no usan contexto con modelos que sí lo usan.
+Desde el punto de vista científico, la pregunta es si el contexto vertical mejora la predicción y si esa mejora se mantiene en pozos no vistos. Responderla exige comparar, con el mismo protocolo, modelos con y sin contexto.
 
-El problema presenta cuatro dificultades que condicionan las decisiones del proyecto.
+El problema tiene cuatro dificultades que condicionan las decisiones del proyecto:
 
-La primera es la fuerte dependencia entre profundidades vecinas. En la curva GR, que mide la radiactividad natural de la roca, la correlación entre cada medición y la siguiente, 0.152~m más abajo, es de 0.991 en el conjunto de pozos (a esta correlación de una serie consigo misma desplazada se le llama autocorrelación). Si las filas de un mismo pozo se repartieran al azar entre entrenamiento y prueba, casi cada fila de prueba tendría una vecina prácticamente idéntica en el entrenamiento, y el modelo obtendría un resultado alto sin haber aprendido a generalizar. Este fenómeno se conoce como fuga de información y es la razón por la que la partición se hace siempre por pozo completo.
-
-La segunda es el desbalance de clases. La lutita (\emph{Shale}, roca de grano muy fino formada por arcilla compactada) ocupa el 61.3\,\% de las profundidades etiquetadas, y junto con la arenisca (\emph{Sandstone}, arena compactada y cementada) y la intercalación fina de ambas (\emph{Sandstone/Shale}) suma el 88.4\,\%. Un modelo que respondiera siempre lutita acertaría seis de cada diez veces sin haber aprendido nada, por lo que el porcentaje global de aciertos no basta para medir el desempeño. Además, las clases raras se concentran en muy pocos pozos. El basamento (\emph{Basement}, roca cristalina antigua situada debajo de las capas sedimentarias) aparece en un único pozo, la sal (\emph{Halite}) en 4, la anhidrita (\emph{Anhydrite}, sulfato de calcio emparentado con el yeso) en 10 y la creta (\emph{Chalk}, carbonato muy fino y blando) en 15. Como cada pozo pertenece a un solo conjunto, no todas las clases pueden estar presentes a la vez en entrenamiento, validación y prueba.
-
-La tercera es la heterogeneidad de las mediciones. El conjunto de datos incluye 20 curvas, pero no todas se midieron en todos los pozos, porque cada operador decide qué herramientas usar según el costo y el propósito del pozo. Solo cinco curvas están presentes en los 118 pozos, ningún pozo tiene las 20 (el más completo tiene 18) y a cada pozo le faltan en promedio casi siete curvas que nunca se registraron. A esto se suman tramos sin dato dentro de curvas que sí se midieron y saltos de profundidad sin ningún registro. El modelo debe trabajar, por lo tanto, con entradas incompletas y que cambian de un pozo a otro.
-
-La cuarta es que la etiqueta es una interpretación y no una medición directa. La litofacies de referencia la asignaron geólogos, con el grado de subjetividad descrito en la introducción, y en 108 de los 118 pozos el conjunto de datos registra la confianza del intérprete en una escala de 1 a 3. El modelo aprende a reproducir esa interpretación, con sus posibles inconsistencias.
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Dependencia entre profundidades vecinas.} En los rayos gamma (\texttt{GR}), la autocorrelación entre una lectura y la siguiente es 0.991. Si las filas de un pozo se repartieran al azar entre entrenamiento y prueba, el modelo vería en entrenamiento casi la misma lectura que debe predecir, y el resultado sería engañosamente bueno.
+\item \textbf{Desbalance de clases.} La lutita (\emph{Shale}, roca de grano muy fino formada por arcilla compactada) ocupa el 61.3\,\% de las filas, y junto con la arenisca (\emph{Sandstone}) y la arenisca arcillosa (\emph{Sandstone/Shale}) suma el 88.4\,\%. Un modelo que respondiera siempre lutita acertaría en seis de cada diez filas sin aprender nada.
+\item \textbf{Curvas faltantes.} El conjunto tiene 20 curvas, pero cada operador decide cuáles medir. Solo 5 están en los 118 pozos, ningún pozo tiene más de 18 y a cada pozo le faltan en promedio 6.7 curvas que nunca se midieron.
+\item \textbf{La etiqueta es una interpretación.} La litofacies de referencia la asignaron geólogos, con la subjetividad descrita en la introducción. En 108 de los 118 pozos los datos traen la confianza del intérprete, en una escala de 1 a 3. El modelo aprende a reproducir esa interpretación, con sus inconsistencias.
+\end{enumerate}
 
 \subsubsection{Hipótesis}
 
-Las hipótesis se plantean como comparaciones entre modelos evaluados sobre pozos completos que no se usaron en el entrenamiento, con las mismas particiones y las mismas métricas para todos.
+Las hipótesis se fijaron en el informe de avance, antes de entrenar el primer modelo. Se plantean como comparaciones entre modelos evaluados en pozos completos que no se usaron para entrenar, con las mismas particiones y las mismas métricas para todos. Las secciones~\ref{sec:resultados} y~\ref{sec:conclusiones} las responden.
 
 \begin{enumerate}[label=\textbf{H\arabic*.}, leftmargin=*]
     \item Incorporar el contexto vertical, es decir, las mediciones de las profundidades vecinas, mejora la predicción del tipo de roca frente a un modelo que clasifica cada profundidad solo con sus propias mediciones.
@@ -669,6 +667,7 @@ Escala de formación & Más de 76\,m (43 a 72\,\% de la varianza) & Espectro \\
 % 5. RESULTADOS
 % ==========================================
 \section{Resultados}
+\label{sec:resultados}
 
 \subsection{Análisis de desempeño}
 \begin{table}[H]
@@ -695,6 +694,7 @@ Transformer (Atención) & -- & -- & -- \\
 % 6. CONCLUSIONES
 % ==========================================
 \section{Conclusiones}
+\label{sec:conclusiones}
 
 \subsection{Aportes del proyecto}
 
