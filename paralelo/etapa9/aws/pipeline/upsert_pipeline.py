@@ -1,4 +1,4 @@
-import argparse, hashlib, io, json, subprocess, tarfile, tempfile, time
+import argparse, gzip, hashlib, io, json, subprocess, tarfile, tempfile, time
 from pathlib import Path
 import boto3
 from botocore.exceptions import ClientError
@@ -27,17 +27,25 @@ def content_version():
     return f"{commit}-{digest.hexdigest()[:12]}"
 
 
+def deterministic_tar(path, members):
+    # sin mtimes ni duenos: mismo contenido -> mismo SHA-256, que es la llave del registro idempotente
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz, \
+            tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as t:
+        for src, arcname in members:
+            data = Path(src).read_bytes()
+            info = tarfile.TarInfo(arcname)
+            info.size, info.mode, info.mtime = len(data), 0o644, 0
+            t.addfile(info, io.BytesIO(data))
+
+
 version = content_version()
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     for name in ("cnn_s0.pt", "representacion.json"):
         s3.download_file(BUCKET, f"{custodio_prefix}/{name}", str(tmp / name))
     model_tar = tmp / "model.tar.gz"
-    with tarfile.open(model_tar, "w:gz") as t:
-        t.add(tmp / "cnn_s0.pt", "cnn_s0.pt")
-        t.add(tmp / "representacion.json", "representacion.json")
-        for name in ("inference.py", "litho_core.py", "features_core.py", "requirements.txt"):
-            t.add(model_code / name, f"code/{name}")
+    deterministic_tar(model_tar, [(tmp / "cnn_s0.pt", "cnn_s0.pt"), (tmp / "representacion.json", "representacion.json")]
+                      + [(model_code / n, f"code/{n}") for n in ("inference.py", "litho_core.py", "features_core.py", "requirements.txt")])
     model_sha = hashlib.sha256(model_tar.read_bytes()).hexdigest()
     model_key = f"models/force2020/cnn_s0/{model_sha[:12]}/model.tar.gz"
     s3.upload_file(str(model_tar), BUCKET, model_key)
