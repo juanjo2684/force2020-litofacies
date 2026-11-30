@@ -21,7 +21,7 @@ Flujo de la Etapa 9 del proyecto (FORCE 2020, litofacies por pozo) en AWS Academ
 1. **Colab (cuenta del custodio, CPU)**: celda del paquete → `paralelo/etapa9/traslado/aws_paquete_c9.zip`. Se sube a `s3://force2020-litofacies-<cuenta>/raw/custodio/`. El archivo sellado de la prueba no sale de Drive.
 2. **CloudShell**:
    ```bash
-   git clone -b paralelo-custodio https://github.com/juanjo2684/force2020-litofacies.git f2020
+   git clone https://github.com/juanjo2684/force2020-litofacies.git f2020
    cd f2020/paralelo/etapa9/aws
    pip install -r requirements-cloudshell.txt "sagemaker>=2.254.1,<3"
    python3 d1_bucket.py <correo>

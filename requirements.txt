@@ -1,9 +1,11 @@
-numpy
-pandas
+numpy==2.4.6
+pandas==2.2.3
 pyarrow
 scipy
 statsmodels
 scikit-learn
 matplotlib
 requests
+torch==2.14.1
 mlflow==3.18.0
+pypdf
